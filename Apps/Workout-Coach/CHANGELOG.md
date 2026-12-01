@@ -1,0 +1,18 @@
+# Changelog
+
+## v0.2.0 — 1 Dec 2026 — Daily workout companion
+- Installable app: manifest, icons and an offline service worker. Install button and instructions are under More.
+- Per-set tracking: a big check button plus a weight and reps value for every set, each with large − / + buttons and typed entry. Fractional weights (17.5, 27.5) work.
+- Changing a set's weight or reps fills the later sets that aren't checked yet, so there's less typing.
+- "Last time" weight is shown for each exercise. New sessions start at the weight you last used and never increase it automatically.
+- Permanent history (IndexedDB). Finished workouts stay, and you can view or delete them.
+- Ends with "Did you do your best today?" (best / solid / took it easy). There's no penalty for any answer.
+- Routines: create, edit, duplicate, delete, add/remove/reorder exercises, and set sets, reps, weight and rep range (6–8, 10–12, 15–20).
+- Exercise library: equipment, muscles trained, exercise type, personal technique notes (separate from general instructions) and an optional video link (defaults to a YouTube search).
+- Correct volume by type: paired dumbbells, one side at a time, cable/machine, bodyweight.
+- JSON backup and restore. CSV export of history.
+- The 1 Dec 2026 workout is preloaded as history (8,467.5 lb), and the technique notes are preserved.
+- Version number shown in the app.
+
+## v0.1 — 1 Dec 2026 — Prototype (ChatGPT)
+- One day's five exercises, set checkmarks and technique notes. Kept in `original/`.
