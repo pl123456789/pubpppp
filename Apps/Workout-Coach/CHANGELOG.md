@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.1 — 3 Dec 2026 — Kilometres
+- New Kilometres card in every workout: **warm-up** (with activity: walk, treadmill, track, bike, elliptical, run), **gym total** and **end-of-day walking**. Large − / + buttons (0.1 km) or type exact numbers like 7.85.
+- After finishing, today's workout shows a "Today's kilometres" card on the Today screen so the end-of-day total can be added that evening. Any day can also be edited later in History.
+- History shows the km for each workout, plus km over the last 7 days (each day counted once: the end-of-day total, or gym/warm-up if that's missing).
+- CSV export adds warm-up activity, warm-up km, gym km and day km.
+- Existing workouts and history are kept as they are. Tested by updating from v0.2.0 with saved data.
+
 ## v0.2.0 — 1 Dec 2026 — Daily workout companion
 - Installable app: manifest, icons and an offline service worker. Install button and instructions are under More.
 - Per-set tracking: a big check button plus a weight and reps value for every set, each with large − / + buttons and typed entry. Fractional weights (17.5, 27.5) work.

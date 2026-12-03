@@ -77,6 +77,10 @@ a{color:#8fd8ff}
 .toast[hidden]{display:none}
 .warn{border:1px solid var(--amber);color:var(--amber)}
 @media (max-width:380px){main{padding-left:8px;padding-right:8px}.card{padding:12px 10px}.set{grid-template-columns:50px 1.35fr 1fr;gap:6px}.check{width:50px}.step{grid-template-columns:32px minmax(0,1fr) 32px}.step input{font-size:19px}}
+.kmrow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;margin:10px 0}
+.kmrow>span{font-weight:700}
+.kmrow select{margin-top:4px;padding:6px;font-size:15px}
+.stats.four{grid-template-columns:repeat(2,1fr);row-gap:14px}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -94,7 +98,7 @@ a{color:#8fd8ff}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -208,6 +212,46 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/* ---------- Kilometres: warm-up, gym total, end-of-day walking ---------- */
+const KM_FIELDS = [['warm', 'Warm-up'], ['gym', 'Gym total'], ['day', 'End-of-day walking']];
+const WARM_ACTS = ['Walk', 'Treadmill', 'Track', 'Bike', 'Elliptical', 'Run', 'Other'];
+const kmOf = o => (o.km && typeof o.km === 'object') ? o.km : (o.km = {});
+const fmtKm = n => (Math.round(n * 100) / 100).toLocaleString('en-CA', { maximumFractionDigits: 2 });
+function kmSummary(o) {
+  const k = o.km || {}, parts = [];
+  if (k.warm != null) parts.push(`${fmtKm(k.warm)} km warm-up`);
+  if (k.gym != null) parts.push(`${fmtKm(k.gym)} km gym`);
+  if (k.day != null) parts.push(`${fmtKm(k.day)} km day`);
+  return parts.join(' · ');
+}
+function kmCard(o, title) {
+  const k = kmOf(o);
+  return `<div class="card" data-kmcard><h2>🚶 ${title}</h2>
+    ${KM_FIELDS.map(([f, label]) => `<div class="kmrow"><div><span>${label}</span>${f === 'warm' ? `<select data-kact aria-label="Warm-up activity">${WARM_ACTS.map(a => `<option ${k.warmAct === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
+      <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>`).join('')}
+  </div>`;
+}
+function bindKm(root, o, onSave) {
+  const k = kmOf(o);
+  const sel = root.querySelector('[data-kact]');
+  if (sel) { if (!k.warmAct) k.warmAct = sel.value; sel.onchange = () => { k.warmAct = sel.value; onSave(); }; }
+  root.querySelectorAll('input[data-kf]').forEach(inp => {
+    const f = inp.dataset.kf;
+    inp.onfocus = () => inp.select();
+    inp.onchange = () => {
+      if (inp.value.trim() === '') { k[f] = null; onSave(); return; }
+      const n = parseNum(inp.value, 0, 300);
+      if (n === null) { inp.value = k[f] ?? ''; toast('Please enter a valid distance'); return; }
+      k[f] = Math.round(n * 100) / 100; inp.value = k[f]; onSave();
+    };
+  });
+  root.querySelectorAll('button[data-kf]').forEach(b => b.onclick = () => {
+    const f = b.dataset.kf;
+    k[f] = Math.max(0, Math.round(((k[f] || 0) + Number(b.dataset.kd)) * 100) / 100);
+    root.querySelector(`input[data-kf="${f}"]`).value = k[f]; onSave();
+  });
+}
+
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
 function render() {
@@ -228,18 +272,22 @@ function renderToday() {
         <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}
       ${S.templates.length ? '' : '<p class="muted">No routines yet. Make one in Routines.</p>'}
       ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
-        <p class="muted small">${sessionTotals(last).done} sets · ${fmt(sessionTotals(last).vol)} lb lifted</p></div>` : ''}`;
+        <p class="muted small">${sessionTotals(last).done} sets · ${fmt(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p></div>` : ''}
+      ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}`;
     v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startSession(b.dataset.start));
+    const kc = v.querySelector('[data-kmcard]'); if (kc) bindKm(kc, last, () => save('history'));
     return;
   }
   const a = S.active;
   v.innerHTML = `
     <div class="card" id="summary"></div>
+    ${kmCard(a, 'Kilometres')}
     ${a.entries.map((e, i) => exerciseCard(e, i)).join('')}
     <button class="primary wide" id="finish" style="margin-top:8px;min-height:60px;font-size:20px">Finish workout</button>
     <button class="ghost wide danger" id="discard" style="margin-top:10px">Discard this session</button>`;
   updateSummary();
   bindSession();
+  bindKm(v.querySelector('[data-kmcard]'), a, saveActiveSoon);
 }
 function exerciseCard(e, i) {
   const ex = exById(e.exId) || { name: e.name, notes: '', guide: '', equipment: '', muscles: '' };
@@ -325,7 +373,7 @@ function startSession(tid) {
 async function finishSession() {
   const t = sessionTotals(S.active);
   if (!t.done && !await ask('No sets are checked yet. Save this workout anyway?')) return;
-  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb</p>
+  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
     <div class="best">
       <button data-best="yes">💪 Yes — I gave it my best</button>
       <button data-best="mostly">👍 Mostly — solid effort</button>
@@ -437,12 +485,14 @@ function renderHistory() {
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   const recent = hist.filter(h => h.date.slice(0, 10) >= weekAgo);
   const bestE = { yes: '💪', mostly: '👍', easy: '😌' };
-  v.innerHTML = `<div class="card stats"><div><b>${hist.length}</b><span>workouts</span></div><div><b>${recent.length}</b><span>last 7 days</span></div>
-      <div><b>${fmt(recent.reduce((a, h) => a + sessionTotals(h).vol, 0))}</b><span>lb, 7 days</span></div></div>
+  const dayKm = h => { const k = h.km || {}; return k.day ?? k.gym ?? k.warm ?? 0; };
+  v.innerHTML = `<div class="card stats four"><div><b>${hist.length}</b><span>workouts</span></div><div><b>${recent.length}</b><span>last 7 days</span></div>
+      <div><b>${fmt(recent.reduce((a, h) => a + sessionTotals(h).vol, 0))}</b><span>lb, 7 days</span></div>
+      <div><b>${fmtKm(Object.values(recent.reduce((m, h) => { const d = h.date.slice(0, 10); m[d] = Math.max(m[d] || 0, dayKm(h)); return m; }, {})).reduce((a, x) => a + x, 0))}</b><span>km, 7 days</span></div></div>
     ${hist.length ? '' : '<p class="muted">No workouts yet. Your finished sessions land here.</p>'}
     <div class="card">${hist.map(h => { const t = sessionTotals(h); return `<div class="list-item" data-h="${h.id}" role="button" tabindex="0">
-      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb</div></div><span class="muted">›</span></div>`; }).join('')}</div>
-    <p class="muted small">Workload (lb × reps) is a tally of work done, not a strength score. Numbers aren’t comparable across different machines.</p>`;
+      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb${kmSummary(h) ? '<br>' + kmSummary(h) : ''}</div></div><span class="muted">›</span></div>`; }).join('')}</div>
+    <p class="muted small">km, 7 days uses each day’s end-of-day total, or the gym total if that’s missing. Workload (lb × reps) is a tally of work done, not a strength score. Numbers aren’t comparable across different machines.</p>`;
   v.querySelectorAll('[data-h]').forEach(el => el.onclick = () => showSession(el.dataset.h));
 }
 function showSession(id) {
@@ -451,9 +501,11 @@ function showSession(id) {
   const bestTxt = { yes: '💪 Gave it my best', mostly: '👍 Solid effort', easy: '😌 Took it easy' }[h.best] || '';
   openSheet(`<h2>${esc(h.name)}</h2><p class="muted">${fmtDate(h.date)}${bestTxt ? ' · ' + bestTxt : ''}</p>
     <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmt(t.vol)}</b> lb</p>
+    ${kmCard(h, 'Kilometres')}
     ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
     <div class="row" style="margin-top:14px"><button id="hc">Close</button><button class="danger" id="hd">Delete</button></div>`);
-  $('#hc').onclick = closeSheet;
+  bindKm($('#sheet').querySelector('[data-kmcard]'), h, () => save('history'));
+  $('#hc').onclick = () => { closeSheet(); renderHistory(); };
   $('#hd').onclick = async () => { if (!await ask('Delete this workout from history? This cannot be undone (unless you have a backup).')) return; S.history = S.history.filter(x => x !== h); await save('history'); closeSheet(); renderHistory(); };
 }
 
@@ -500,9 +552,9 @@ function renderMore() {
   };
   $('#csv').onclick = () => {
     const q = x => `"${String(x).replace(/"/g, '""')}"`;
-    const rows = [['date', 'routine', 'exercise', 'type', 'set', 'weight_lb', 'weight_basis', 'reps', 'done', 'workload_lb', 'did_my_best']];
+    const rows = [['date', 'routine', 'exercise', 'type', 'set', 'weight_lb', 'weight_basis', 'reps', 'done', 'workload_lb', 'did_my_best', 'warmup_activity', 'warmup_km', 'gym_km', 'day_km']];
     [...S.history].sort((a, b) => a.date.localeCompare(b.date)).forEach(h => h.entries.forEach(e => e.sets.forEach((s, j) =>
-      rows.push([h.date.slice(0, 10), h.name, e.name, e.kind, j + 1, s.w, unit(e.kind), s.r, s.done ? 'yes' : 'no', s.done ? s.w * s.r * mult(e.kind) : 0, h.best || '']))));
+      rows.push([h.date.slice(0, 10), h.name, e.name, e.kind, j + 1, s.w, unit(e.kind), s.r, s.done ? 'yes' : 'no', s.done ? s.w * s.r * mult(e.kind) : 0, h.best || '', (h.km || {}).warmAct || '', (h.km || {}).warm ?? '', (h.km || {}).gym ?? '', (h.km || {}).day ?? '']))));
     download(`workout-coach-history-${localISO().slice(0, 10)}.csv`, rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
     toast('CSV exported');
   };
