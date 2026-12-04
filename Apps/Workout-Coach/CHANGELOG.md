@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.4 — 3 Dec 2026 — Scoreboard and summaries
+- Today screen scoreboard: lb lifted, km walked and workouts for today, the last 7 days and the last 30 days, a 30-day fun comparison, and all-time totals.
+- 📋 Copy summary and 📤 Share buttons (on the last workout and in History) give a plain-text summary for trainers: sets per exercise, totals, km, the 7-day total and the "did my best" answer.
+- Totals show at most 1 decimal. Set weights and km stay as entered.
+
 ## v0.2.2 — 3 Dec 2026 — How heavy is that?
 - Fun weight comparisons: a live "≈ 2.9 Honda Civics 🚗" line under the workload number, plus four comparisons when you finish (a vehicle or giant, an animal, food, something fun) and in each History entry. They're picked to give friendly numbers and use approximate typical weights.
 - The finish screen shows totals for the last 7 and 30 days (workouts, lb and two comparisons).

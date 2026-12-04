@@ -81,6 +81,12 @@ a{color:#8fd8ff}
 .kmrow>span{font-weight:700}
 .kmrow select{margin-top:4px;padding:6px;font-size:15px}
 .stats.four{grid-template-columns:repeat(2,1fr);row-gap:14px}
+.tot{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:6px 8px;align-items:baseline}
+.tot .h{color:var(--muted);font-size:13px;text-align:right}
+.tot .l{color:var(--muted);font-size:14px}
+.tot b{text-align:right;font-size:19px}
+.tot b.g{color:var(--green)}
+@media (max-width:380px){.tot{grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr));gap:6px 5px}.tot b{font-size:17px}.tot .l{font-size:13px}}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -98,7 +104,7 @@ a{color:#8fd8ff}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.2.2';
+const VERSION = '0.2.4';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -176,6 +182,7 @@ function saveActiveSoon() { clearTimeout(activeTimer); activeTimer = setTimeout(
 const $ = s => document.querySelector(s);
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtLb = n => (Math.round(n * 10) / 10).toLocaleString('en-CA', { maximumFractionDigits: 1 }); // totals: max 1 decimal
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString('en-CA');
 const exById = id => S.exercises.find(e => e.id === id);
 const mult = kind => (KINDS[kind] || KINDS.machine).mult;
@@ -254,6 +261,74 @@ function funList(vol, seed) {
   return f.length ? `<div class="item-edit"><b>That’s about the same as…</b>${f.map(x => `<div style="font-size:18px;margin:6px 0">${esc(x)}</div>`).join('')}<div class="muted small">Fun estimates using typical weights.</div></div>` : '';
 }
 
+/* Scoreboard on the Today screen: today, last 7 days, last 30 days (local dates) */
+const localDay = back => new Date(Date.now() - back * 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function periodStats(fromDay) {
+  const hs = S.history.filter(h => h.date.slice(0, 10) >= fromDay);
+  const perDay = {};
+  hs.forEach(h => { const k = h.km || {}, v = k.day ?? k.gym ?? k.warm ?? 0, d = h.date.slice(0, 10); perDay[d] = Math.max(perDay[d] || 0, v); });
+  return { n: hs.length, vol: hs.reduce((a, h) => a + sessionTotals(h).vol, 0), km: Object.values(perDay).reduce((a, x) => a + x, 0) };
+}
+function totalsCard() {
+  if (!S.history.length) return '';
+  const p = [periodStats(localDay(0)), periodStats(localDay(6)), periodStats(localDay(29))];
+  const all = periodStats('0000');
+  const f = funFacts(p[2].vol, 'month' + localDay(0), 1)[0];
+  const cell = (x, g) => `<b class="${g ? 'g' : ''}">${x}</b>`;
+  return `<div class="card"><div class="tot">
+      <span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
+      <span class="l">lb lifted</span>${p.map(x => cell(x.vol >= 100000 ? Math.round(x.vol / 1000) + 'k' : fmtLb(x.vol), 1)).join('')}
+      <span class="l">km walked</span>${p.map(x => cell(fmtKm(x.km))).join('')}
+      <span class="l">workouts</span>${p.map(x => cell(x.n)).join('')}
+    </div>
+    ${f ? `<p class="small" style="margin-top:10px">30 days ≈ ${esc(f)}</p>` : ''}
+    <p class="muted small">All-time: ${fmtLb(all.vol)} lb · ${fmtKm(all.km)} km · ${all.n} workouts</p></div>`;
+}
+
+/* ---------- Copy / share a workout summary (for trainers) ---------- */
+function summaryText(h) {
+  const t = sessionTotals(h), k = h.km || {}, L = [];
+  L.push(`💪 Workout — ${fmtDate(h.date)}`, h.name, '');
+  h.entries.forEach(e => {
+    const done = e.sets.filter(x => x.done);
+    if (!done.length) { L.push(`${e.name}: not done`); return; }
+    const groups = [];
+    done.forEach(x => { const g = groups[groups.length - 1]; if (g && g.w === x.w) g.r.push(x.r); else groups.push({ w: x.w, r: [x.r] }); });
+    const u = unit(e.kind);
+    L.push(`${e.name}: ` + groups.map(g => `${fmt(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
+  });
+  const fun = funFacts(t.vol, h.id, 1)[0];
+  L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
+  const km = [];
+  if (k.warm != null) km.push(`Warm-up${k.warmAct ? ' (' + k.warmAct + ')' : ''}: ${fmtKm(k.warm)} km`);
+  if (k.gym != null) km.push(`Gym: ${fmtKm(k.gym)} km`);
+  if (k.day != null) km.push(`Day total: ${fmtKm(k.day)} km`);
+  if (km.length) L.push(km.join(' · '));
+  const end = h.date.slice(0, 10), start = new Date(new Date(end + 'T12:00:00') - 6 * 864e5).toISOString().slice(0, 10);
+  const wk = S.history.filter(x => { const d = x.date.slice(0, 10); return d >= start && d <= end; });
+  if (wk.length > 1) L.push(`7 days to date: ${wk.length} workouts · ${fmtLb(wk.reduce((a, x) => a + sessionTotals(x).vol, 0))} lb`);
+  const best = { yes: 'Yes 💪', mostly: 'Mostly 👍', easy: 'Took it easy 😌' }[h.best];
+  if (best) L.push(`Did my best? ${best}`);
+  return L.join('\n');
+}
+function shareButtons(id) {
+  return `<div class="row" style="margin-top:10px"><button data-copy="${esc(id)}">📋 Copy summary</button>${navigator.share ? `<button data-share="${esc(id)}">📤 Share</button>` : ''}</div>`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('Summary copied 📋 Paste it anywhere'); return; } catch {}
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove();
+  toast(ok ? 'Summary copied 📋 Paste it anywhere' : '⚠️ Could not copy on this browser');
+}
+function bindShare(root) {
+  const find = id => S.history.find(x => x.id === id);
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const h = find(b.dataset.copy); if (h) copyText(summaryText(h)); });
+  root.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
+    const h = find(b.dataset.share); if (!h) return;
+    try { await navigator.share({ title: 'Workout summary', text: summaryText(h) }); } catch (e) { if (e && e.name !== 'AbortError') copyText(summaryText(h)); }
+  });
+}
+
 /* Week and month totals (rolling 7 / 30 days), including the workout being finished */
 function periodTotals(extraVol, seed) {
   const since = days => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
@@ -262,7 +337,7 @@ function periodTotals(extraVol, seed) {
     const vol = hs.reduce((a, h) => a + sessionTotals(h).vol, 0) + extraVol;
     const n = hs.length + 1, f = funFacts(vol, seed + d, 2);
     return `<div style="margin:10px 0"><div class="between"><b>${label}</b><span class="muted small">${n} workout${n === 1 ? '' : 's'}</span></div>
-      <div style="font-size:22px;font-weight:800;color:var(--green)">${fmt(vol)} lb</div>${f.length ? `<div class="small">≈ ${f.map(esc).join(' · ')}</div>` : ''}</div>`;
+      <div style="font-size:22px;font-weight:800;color:var(--green)">${fmtLb(vol)} lb</div>${f.length ? `<div class="small">≈ ${f.map(esc).join(' · ')}</div>` : ''}</div>`;
   }).join('');
   return `<div class="item-edit">${rows}</div>`;
 }
@@ -322,15 +397,17 @@ function renderToday() {
   if (!S.active) {
     const last = [...S.history].sort((a, b) => b.date.localeCompare(a.date))[0];
     v.innerHTML = `
+      ${totalsCard()}
       <div class="card"><h2>Ready when you are 💪</h2><p class="muted">Pick a routine to start today's workout.</p></div>
       ${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
         <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}
       ${S.templates.length ? '' : '<p class="muted">No routines yet. Make one in Routines.</p>'}
       ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
-        <p class="muted small">${sessionTotals(last).done} sets · ${fmt(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p></div>` : ''}
+        <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${shareButtons(last.id)}</div>` : ''}
       ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}`;
     v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startSession(b.dataset.start));
     const kc = v.querySelector('[data-kmcard]'); if (kc) bindKm(kc, last, () => save('history'));
+    bindShare(v);
     return;
   }
   const a = S.active;
@@ -368,7 +445,7 @@ function exerciseCard(e, i) {
 function updateSummary() {
   const a = S.active; if (!a) return;
   const t = sessionTotals(a);
-  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmt(t.vol)} lb</div>${t.vol ? `<div class="muted small">≈ ${esc(funFacts(t.vol, a.id, 1)[0] || '')}</div>` : ''}</div>
+  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmtLb(t.vol)} lb</div>${t.vol ? `<div class="muted small">≈ ${esc(funFacts(t.vol, a.id, 1)[0] || '')}</div>` : ''}</div>
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
     <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>`;
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
@@ -428,7 +505,7 @@ function startSession(tid) {
 async function finishSession() {
   const t = sessionTotals(S.active);
   if (!t.done && !await ask('No sets are checked yet. Save this workout anyway?')) return;
-  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
+  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
     ${funList(t.vol, S.active.id)}
     ${periodTotals(t.vol, S.active.id)}
     <div class="best">
@@ -544,11 +621,11 @@ function renderHistory() {
   const bestE = { yes: '💪', mostly: '👍', easy: '😌' };
   const dayKm = h => { const k = h.km || {}; return k.day ?? k.gym ?? k.warm ?? 0; };
   v.innerHTML = `<div class="card stats four"><div><b>${hist.length}</b><span>workouts</span></div><div><b>${recent.length}</b><span>last 7 days</span></div>
-      <div><b>${fmt(recent.reduce((a, h) => a + sessionTotals(h).vol, 0))}</b><span>lb, 7 days</span></div>
+      <div><b>${fmtLb(recent.reduce((a, h) => a + sessionTotals(h).vol, 0))}</b><span>lb, 7 days</span></div>
       <div><b>${fmtKm(Object.values(recent.reduce((m, h) => { const d = h.date.slice(0, 10); m[d] = Math.max(m[d] || 0, dayKm(h)); return m; }, {})).reduce((a, x) => a + x, 0))}</b><span>km, 7 days</span></div></div>
     ${hist.length ? '' : '<p class="muted">No workouts yet. Your finished sessions land here.</p>'}
     <div class="card">${hist.map(h => { const t = sessionTotals(h); return `<div class="list-item" data-h="${h.id}" role="button" tabindex="0">
-      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb${kmSummary(h) ? '<br>' + kmSummary(h) : ''}</div></div><span class="muted">›</span></div>`; }).join('')}</div>
+      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${kmSummary(h) ? '<br>' + kmSummary(h) : ''}</div></div><span class="muted">›</span></div>`; }).join('')}</div>
     <p class="muted small">km, 7 days uses each day’s end-of-day total, or the gym total if that’s missing. Workload (lb × reps) is a tally of work done, not a strength score. Numbers aren’t comparable across different machines.</p>`;
   v.querySelectorAll('[data-h]').forEach(el => el.onclick = () => showSession(el.dataset.h));
 }
@@ -557,11 +634,13 @@ function showSession(id) {
   const t = sessionTotals(h);
   const bestTxt = { yes: '💪 Gave it my best', mostly: '👍 Solid effort', easy: '😌 Took it easy' }[h.best] || '';
   openSheet(`<h2>${esc(h.name)}</h2><p class="muted">${fmtDate(h.date)}${bestTxt ? ' · ' + bestTxt : ''}</p>
-    <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmt(t.vol)}</b> lb</p>
+    <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmtLb(t.vol)}</b> lb</p>
     ${funList(t.vol, h.id)}
     ${kmCard(h, 'Kilometres')}
     ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
+    ${shareButtons(h.id)}
     <div class="row" style="margin-top:14px"><button id="hc">Close</button><button class="danger" id="hd">Delete</button></div>`);
+  bindShare($('#sheet'));
   bindKm($('#sheet').querySelector('[data-kmcard]'), h, () => save('history'));
   $('#hc').onclick = () => { closeSheet(); renderHistory(); };
   $('#hd').onclick = async () => { if (!await ask('Delete this workout from history? This cannot be undone (unless you have a backup).')) return; S.history = S.history.filter(x => x !== h); await save('history'); closeSheet(); renderHistory(); };
