@@ -30,6 +30,8 @@ h1,h2{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
 
 <style>
 #thumb,#start{justify-content:center;align-items:center;text-align:center;gap:16px}
+#start{padding-bottom:calc(env(safe-area-inset-bottom) + 200px)}
+body.right #cardv{padding-right:76px}body.left #cardv{padding-left:76px}
 .hero{width:min(240px,56vw);height:auto}
 #thumb h1,#start h1{font-size:clamp(32px,8vw,48px);max-width:14ch}
 .sub{color:var(--soft);font-size:17px;max-width:32ch;margin:0}
@@ -131,7 +133,7 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .side{display:flex;flex-direction:column;align-items:center;transition:transform .08s}
 .side:active{transform:scale(.97)}
 .side .pulse svg{height:min(42dvh,330px)}
-.arena{padding-bottom:76px}
+.arena{padding-bottom:calc(env(safe-area-inset-bottom) + 236px)}
 </style>
 <section class="screen" id="war">
   <div class="top"><span class="round">Round 2 · Colour War</span><span class="count" id="warCount"></span></div>
@@ -179,6 +181,60 @@ ol.rank{list-style:none;margin:0;padding:0}
 textarea{width:100%;min-height:96px;font:16px/1.4 ui-monospace,monospace;border-radius:14px;padding:12px;background:var(--chip);color:var(--ink);border:2px solid var(--line)}
 .empty{text-align:center;padding:60px 0}
 </style>
+<style>
+#style{display:none;padding-bottom:0}
+#style.on{display:block}
+body.right #style{padding-right:72px}body.left #style{padding-left:72px}
+.sg{margin:22px 0 0}.sg h2{font-size:22px;margin:0 0 8px}
+.lab{font-weight:800;margin:14px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px 6px}
+.st{position:relative;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-weight:800;font-size:14px;line-height:1.15;border-radius:14px;color:var(--soft)}
+.st svg,.picks svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.st[aria-pressed=true]{color:var(--ink)}
+.st[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900;font-size:16px;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:nowrap;gap:0;justify-content:space-between;max-width:320px}
+.chips button{flex:0 0 42px;width:42px;height:42px;border-radius:50%;font-weight:800;font-size:13px;letter-spacing:-.02em;padding:0;color:var(--soft)}
+.chips button[aria-pressed=true]{color:var(--ink);font-weight:900;box-shadow:inset 0 0 0 3px var(--ink)}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=text]{font:inherit;font-size:16px;min-height:48px;border-radius:14px;padding:0 12px;background:var(--chip);color:var(--ink);border:2px solid var(--line)}
+input[type=text]{width:100%}
+.stybar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:24px;display:grid;gap:10px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.25)}
+body[data-screen=style] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+.pstrip{display:grid;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:14px}
+.pstrip button{min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:0;padding:8px 18px;text-align:left;line-height:1.15}
+.pstrip b{font-weight:900;font-size:20px}
+.pstrip span{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;opacity:.85}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:14px 0 6px}
+.picks div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px}
+.picks span{font-weight:900;font-size:14px;line-height:1.2}.picks em{display:inline-block;white-space:nowrap;font-style:normal;font-weight:900;font-size:13px;margin-top:4px;padding:2px 8px;border-radius:99px;box-shadow:inset 0 0 0 2.5px var(--ink)}.picks small{display:block;font-weight:700;font-size:13px;color:var(--soft)}
+#sheet .picks div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px}#sheet .picks small{color:#555}
+.lines{margin:8px 0 0;padding-left:20px;line-height:1.7}
+.sub3{font-size:19px;font-weight:900;margin:20px 0 4px}
+</style>
+<section class="screen" id="style">
+  <div class="wrap">
+    <p class="round" style="margin:0">Add-on</p>
+    <h1 style="font-size:clamp(32px,9vw,46px)">Your size &amp; style</h1>
+    <p class="sub">Shirts, pants, hoodies. Tap everything you like, then your size right under it. Crew <em>and</em> V is fine. Skip anything you don't care about.</p>
+    <div id="styleBody"></div>
+    <div class="stybar"><button class="btn" id="styDone">Make my card</button><button class="btn ghost" id="stySkip">Not now</button></div>
+  </div>
+</section>
+<style>
+#cardv{display:none;padding-bottom:0}#cardv.on{display:block}
+
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:14px 0 6px}
+.picks div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px}
+.picks svg{width:58px;height:58px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.picks span{font-weight:900;font-size:14px;line-height:1.2}.picks em{display:inline-block;white-space:nowrap;font-style:normal;font-weight:900;font-size:13px;margin-top:4px;padding:2px 8px;border-radius:99px;box-shadow:inset 0 0 0 2.5px var(--ink)}.picks small{display:block;font-weight:700;font-size:13px;color:var(--soft)}
+.lines{margin:10px 0 0;padding-left:20px;line-height:1.7}
+.sub3{font-size:19px;font-weight:900;margin:20px 0 6px}
+.cvbar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:22px;display:grid;gap:10px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.25)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body[data-screen=cardv] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+@media print{body>*:not(#cardv){display:none!important}#cardv{display:block!important;padding:0}.cvbar,.dock{display:none!important}}
+</style>
+<section class="screen" id="cardv"><div class="wrap"><div id="cardBody"></div><div class="cvbar" id="cardBar"></div></div></section>
 <section class="screen" id="res"><div class="wrap" id="resBody"></div></section>
 
 <style>
@@ -284,8 +340,8 @@ body.right #res{padding-right:72px}body.left #res{padding-left:72px}
 #ck>div:first-child{padding:0 60px}
 body:not([data-screen=thumb]) .dock{display:flex}
 /* thumb zone: buttons fan along the thumb's arc, mirrored for lefties */
-body.right #dHome{transform:translateX(-26px)}body.right #dSound{transform:translateX(-15px)}body.right #dUndo,body.right #dStop{transform:translateX(-6px)}
-body.left #dHome{transform:translateX(26px)}body.left #dSound{transform:translateX(15px)}body.left #dUndo,body.left #dStop{transform:translateX(6px)}
+body.right:is([data-screen=yn],[data-screen=arc]) #dHome{transform:translateX(-26px)}body.right:is([data-screen=yn],[data-screen=arc]) #dSound{transform:translateX(-15px)}body.right:is([data-screen=yn],[data-screen=arc]) #dUndo{transform:translateX(-6px)}
+body.left:is([data-screen=yn],[data-screen=arc]) #dHome{transform:translateX(26px)}body.left:is([data-screen=yn],[data-screen=arc]) #dSound{transform:translateX(15px)}body.left:is([data-screen=yn],[data-screen=arc]) #dUndo{transform:translateX(6px)}
 body[data-screen=yn] .dock{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 body[data-screen=ck] .dock{bottom:calc(env(safe-area-inset-bottom) + 228px)}
 body[data-screen=arc] .dock{bottom:calc(env(safe-area-inset-bottom) + 196px)}
@@ -394,7 +450,7 @@ function drawStart(){$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.d
  $('#stMe').textContent=store.me?'Done ✓':'Not played yet';$('#stFriend').textContent=store.friend?'Done ✓':'Not played yet';$('#seeLast').hidden=!store[player]}
 $$('[data-p]').forEach(b=>b.onclick=()=>{player=b.dataset.p;drawStart()});
 $('#go').onclick=()=>{unlock();startYN()};
-$('#seeLast').onclick=()=>results();
+$('#seeLast').onclick=()=>store[player].style?showCard():results();
 
 /* ---------- round 1: every colour, names revealed after each choice, undo ---------- */
 let hist=[],q=[],qi=0,liked=[],noes=[],splashT=null,warSplash=false;
@@ -477,12 +533,12 @@ document.addEventListener('keydown',e=>{if(typing(e))return;const s=document.bod
  if(s==='yn'){e.preventDefault();answer(r)}else if(s==='war'){e.preventDefault();pick(!r)}});
 
 /* ---------- results + Colour Passport ---------- */
-function finish(game,un,full){store[player]={lib:LIB,game,user:game.slice(),untested:un,full:!!full,battles:battle,at:Date.now()};save();results()}
+function finish(game,un,full){store[player]={lib:LIB,game,user:game.slice(),untested:un,full:!!full,battles:battle,at:Date.now(),style:(store[player]||{}).style};save();results()}
 function tartan(cols,id){const c=[0,1,2,3].map(i=>(cols[i]||cols[i%Math.max(1,cols.length)]).h);
  let s=[[c[0],22],[c[1],6],[c[0],5],[c[2],14],[c[3],4],[c[2],14]];s=s.concat(s.slice().reverse());const T=s.reduce((a,x)=>a+x[1],0);let p=0,h='',v='';
  for(const [col,w] of s){h+=`<rect x="0" y="${p}" width="${T}" height="${w}" fill="${col}"/>`;v+=`<rect x="${p}" y="0" width="${w}" height="${T}" fill="${col}" opacity=".55"/>`;p+=w}
  return `<svg viewBox="0 0 400 220" role="img" aria-label="Your tartan"><defs><pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${h}${v}</pattern><pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-width="1" opacity=".14"/></pattern></defs><rect width="400" height="220" fill="url(#${id})"/><rect width="400" height="220" fill="url(#${id}t)"/></svg>`}
-const shareCode=ids=>'CW3:'+btoa(JSON.stringify({v:3,lib:LIB,r:ids.slice(0,10)}));
+const shareCode=(ids,st)=>'CW3:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:LIB,r:ids.slice(0,10),st:st||undefined}))));
 const list=(t,arr)=>`${t}\n`+arr.map((c,i)=>`${i+1}. ${c.n}  ${c.h}  ${rgb(c.h)}${c.std?'':'  (studio shade)'}`).join('\n');
 function passport(){const p=store[player];return JSON.stringify({type:'colour-war-passport',version:1,library:LIB,player:PN[player],created:new Date(p.at).toISOString(),
  fullyCompared:p.full,battles:p.battles,gameOrder:p.game,yourOrder:p.user,notCompared:p.untested,
@@ -490,63 +546,126 @@ function passport(){const p=store[player];return JSON.stringify({type:'colour-wa
 /* strict decoder for a friend's code or passport file: known ids only, no duplicates, max 60 */
 function decodeFriend(txt){txt=String(txt||'').trim();if(txt.length>20000)throw 'too big';let ids;
  const m=txt.match(/CW(\d):([A-Za-z0-9+/=]+)/);
- if(m){if(m[1]!=='3')throw 'old';const d=JSON.parse(atob(m[2]));if(d.v!==3||d.lib!==LIB||!Array.isArray(d.r))throw 'bad';ids=d.r}
- else{const d=JSON.parse(txt);if(d.type!=='colour-war-passport'||d.version!==1||d.library!==LIB||!Array.isArray(d.yourOrder))throw 'bad';ids=d.yourOrder}
+ if(m){if(m[1]!=='3')throw 'old';const d=JSON.parse(decodeURIComponent(escape(atob(m[2]))));decodeFriend.st=cleanStyle(d.st);if(d.v!==3||d.lib!==LIB||!Array.isArray(d.r))throw 'bad';ids=d.r}
+ else{decodeFriend.st=null;const d=JSON.parse(txt);if(d.type!=='colour-war-passport'||d.version!==1||d.library!==LIB||!Array.isArray(d.yourOrder))throw 'bad';ids=d.yourOrder}
  ids=ids.filter(x=>typeof x==='string');if(!ids.length||ids.length>60||new Set(ids).size!==ids.length||!ids.every(x=>CI[x]))throw 'bad';return ids}
 function results(){show('res');const p=store[player],body=$('#resBody');
  const R=(p?p.user:[]).map(id=>CI[id]).filter(Boolean);
  if(!R.length){body.innerHTML=`<div class="empty"><h1>Nothing made the cut.</h1><p class="sub" style="margin:12px auto">Tough crowd. Try again and go with your gut.</p><div class="big"><button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="switch">Switch player</button></div></div>`;return bind()}
- const ch=R[0],top5=R.slice(0,5),other=player==='me'?'friend':'me',un=new Set(p.untested||[]),moved=p.user.join()!==p.game.join();
- const crown=p.full||moved?(moved?'your pick for #1':'champion colour'):'current leader';
+ const top5=R.slice(0,5),other=player==='me'?'friend':'me',un=new Set(p.untested||[]),moved=p.user.join()!==p.game.join();
  let both='';if(store.me&&store.friend){const A=store.me.user.slice(0,10),B=store.friend.user.slice(0,10),x=A.filter(id=>B.includes(id)).sort((a,b)=>(A.indexOf(a)+B.indexOf(b))-(A.indexOf(b)+B.indexOf(a)));
-  both=`<h2 class="sec">Colours you both love</h2><p class="note">In both top 10s. Safe bets for gifts.</p>`+(x.length?`<ol class="rank">${x.map((id,i)=>simpleRow(CI[id],i+1)).join('')}</ol>`:`<p class="note">No overlap. Opposites attract.</p>`)}
- else both=`<p class="note" style="margin-top:28px">When ${PN[other]} plays too, the colours you both love show up here.</p>`;
- body.innerHTML=`<div class="champ"><div class="crown">${PN[player]} · ${crown}</div><h1>${esc(ch.n)}</h1><button class="pulse" data-lens="${ch.id}" aria-label="Show ${esc(ch.n)} full screen">${chip(ch,'c')}</button><p class="hex">${ch.h} · ${rgb(ch.h)} · ${esc(ch.src)}</p>
- <p class="note">${p.full?`Fully compared in ${p.battles} battles.`:`A quick read: ${p.battles} battles, ${R.length-un.size} of ${R.length} colours compared.`}</p></div>
- <h2 class="sec">Your top 5</h2><p class="note">Tap a swatch to fill the screen, then point Google Lens at it. Visual search won't always match exactly.</p>
- <div class="palette">${top5.map(c=>`<button data-lens="${c.id}" style="background:${c.h}" aria-label="Show ${esc(c.n)} full screen"></button>`).join('')}</div>
- <ol class="rank" style="margin-top:8px">${top5.map((c,i)=>`<li><span class="n">${i+1}</span><button class="sw" style="background:${c.h}" data-lens="${c.id}" aria-label="Show ${esc(c.n)} full screen"></button><div><b>${esc(c.n)}</b><span class="hex">${c.h}</span></div><a class="mini" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(c.n+' colour')}" target="_blank" rel="noopener">Shop</a></li>`).join('')}</ol>
- <h2 class="sec">Your tartan</h2><p class="note">A custom plaid woven from your top colours. An illustration, not a fabric spec.</p><div class="tart">${tartan(top5,'tt')}</div>
+  both=`<h3 class="sub3">Colours you both love</h3>`+(x.length?strip(x.map(id=>CI[id])):`<p class="note">No overlap. Opposites attract.</p>`)}
+ const SL2=styleLines(p.style);
+ body.innerHTML=`<div class="champ" style="text-align:left"><div class="crown">${PN[player]} · ${p.full?'fully compared':`quick read, ${R.length-un.size} of ${R.length} compared`}</div><h1>There you go.</h1><p class="sub" style="max-width:none;margin-top:6px">Here's your favourite colours.</p></div>
+ ${strip(top5)}
  <h2 class="sec">Your palette</h2><p class="note">Every colour you liked, in order. Nudge them until it feels right.</p>
- <div class="palette" style="height:90px">${R.slice(0,10).map(c=>`<button data-lens="${c.id}" style="background:${c.h}" aria-label="Show ${esc(c.n)} full screen"></button>`).join('')}</div>
- <ol class="rank" style="margin-top:8px">${R.map((c,i)=>`<li><span class="n">${i+1}</span><button class="sw" style="background:${c.h}" data-lens="${c.id}" aria-label="Show ${esc(c.n)} full screen"></button><div><b>${esc(c.n)}${c.std?'':'<span class="tag">studio</span>'}${un.has(c.id)?'<span class="tag">not compared</span>':''}</b><span class="hex">${c.h} · ${rgb(c.h)}</span></div><span class="mv"><button data-mv="-1" data-i="${i}" aria-label="Move ${esc(c.n)} up" ${i?'':'disabled'}><svg viewBox="0 0 10 10"><path d="M1 7l4-5 4 5z"/></svg></button><button data-mv="1" data-i="${i}" aria-label="Move ${esc(c.n)} down" ${i<R.length-1?'':'disabled'}><svg viewBox="0 0 10 10"><path d="M1 3l4 5 4-5z"/></svg></button></span></li>`).join('')}</ol>
+ <ol class="rank">${R.map((c,i)=>`<li><span class="n">${i+1}</span><button class="sw" style="background:${c.h}" data-lens="${c.id}" aria-label="Show ${esc(c.n)} full screen"></button><div><b>${esc(c.n)}${c.std?'':'<span class="tag">studio</span>'}${un.has(c.id)?'<span class="tag">not compared</span>':''}</b><span class="hex">${c.h} · ${rgb(c.h)}</span></div><span class="mv"><button data-mv="-1" data-i="${i}" aria-label="Move ${esc(c.n)} up" ${i?'':'disabled'}><svg viewBox="0 0 10 10"><path d="M1 7l4-5 4 5z"/></svg></button><button data-mv="1" data-i="${i}" aria-label="Move ${esc(c.n)} down" ${i<R.length-1?'':'disabled'}><svg viewBox="0 0 10 10"><path d="M1 3l4 5 4-5z"/></svg></button></span></li>`).join('')}</ol>
  <div class="acts">${moved?'<button class="mini" data-a="reset">Reset to game order</button>':''}<button class="mini" data-a="pal">Copy palette</button><button class="mini" data-a="css">Copy for designers (CSS)</button><a class="mini" href="https://coolors.co/${R.slice(0,10).map(c=>c.h.slice(1).toLowerCase()).join('-')}" target="_blank" rel="noopener">Open in Coolors</a></div>
- <p class="note" style="margin-top:10px">"Studio" shades are close matches for designer names like Sage or Charcoal. They aren't an official standard; the hex code is exact.</p>
- <h2 class="sec">Colour Passport</h2><p class="note">Your whole ranked palette as one file, for future apps, gifts and design work. Keep it in your notes or send it.</p>
- <div class="acts"><button class="mini" data-a="sheet">Printable sheet</button><button class="mini" data-a="json">Copy passport file</button></div>
- ${both}
- <h2 class="sec">Share and compare</h2><p class="note">Copy your top colours and a code. A friend plays, sends theirs back, and you paste their code or passport here.</p>
+ <h2 class="sec">Share and compare</h2><p class="note">Copy your colours (and your size &amp; style card, if you've made it) with a code. A friend plays and sends theirs back; paste it here.</p>
  <button class="mini" data-a="share" style="font-size:16px;min-height:48px">Copy my colours + code</button>
  <textarea id="paste" placeholder="Paste a friend's code or passport here" aria-label="Friend's code or passport" style="margin-top:12px"></textarea>
  <button class="mini" data-a="load" style="margin-top:8px">Show their colours</button>
  <div id="theirs">${store.imported?theirs():''}</div>
- <div class="big"><button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="switch">Switch player</button><button class="btn ghost" data-a="copy">Copy top 5</button></div>`;
+ ${both}
+ <h2 class="sec" id="cardSec">Your size &amp; style</h2>
+ ${SL2.length?`<p class="note">Your one-page card: colours, styles and sizes, so somebody can get you exactly what you want.</p>${picksGrid(p.style)}<ul class="lines">${SL2.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  <div class="acts"><button class="mini" data-a="card">Open my share page</button><button class="mini" data-a="copycard">Copy card</button><button class="mini" data-a="editstyle">Edit size &amp; style</button></div>`
+ :`<p class="note">Tell people what you actually wear: shirts, pants and hoodies, plus your sizes. Pick as many as you like.</p><button class="btn" data-a="editstyle" style="width:100%">Next: your size &amp; style</button>`}
+ <h2 class="sec">More with your colours</h2>
+ <h3 class="sub3">Your tartan</h3><div class="tart">${tartan(top5,'tt')}</div>
+ <h3 class="sub3">Colour Passport</h3><p class="note">Your whole ranked palette as one file, for future apps and design work.</p>
+ <div class="acts"><button class="mini" data-a="sheet">Printable sheet</button><button class="mini" data-a="json">Copy passport file</button></div>
+ <div class="big"><button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="switch">Switch player</button></div>`;
  bind();
- function simpleRow(c,n){return `<li><span class="n">${n}</span><button class="sw" style="background:${c.h}" data-lens="${c.id}" aria-label="Show ${esc(c.n)} full screen"></button><div><b>${esc(c.n)}</b><span class="hex">${c.h}</span></div><span></span></li>`}
- function theirs(){const t=store.imported.map(id=>CI[id]).filter(Boolean).slice(0,5);return `<h2 class="sec">Their top 5</h2><div class="palette">${t.map(c=>`<button data-lens="${c.id}" style="background:${c.h}" aria-label="Show ${esc(c.n)} full screen"></button>`).join('')}</div><ol class="rank" style="margin-top:8px">${t.map((c,i)=>`<li><span class="n">${i+1}</span><span class="sw" style="background:${c.h}"></span><div><b>${esc(c.n)}</b><span class="hex">${c.h}</span></div><a class="mini" href="https://www.amazon.com/s?k=${encodeURIComponent(c.n+' gift')}" target="_blank" rel="noopener">Amazon</a></li>`).join('')}</ol>`}
+ function theirs(){const t=store.imported.map(id=>CI[id]).filter(Boolean).slice(0,5),tl=styleLines(store.importedStyle);return `<h3 class="sub3">Their colours</h3>${strip(t)}<div class="acts">${t.slice(0,3).map(c=>`<a class="mini" href="https://www.amazon.com/s?k=${encodeURIComponent(c.n+' gift')}" target="_blank" rel="noopener">${esc(c.n)} on Amazon</a>`).join('')}</div>${tl.length?`<h3 class="sub3">Their size &amp; style</h3>${picksGrid(store.importedStyle)}<ul class="lines">${tl.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}`}
  function bind(){body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
   if(a==='again'){unlock();startYN()}else if(a==='switch'){player=other;show('start')}
-  else if(a==='copy')copy(list('My top 5 colours:',top5));
   else if(a==='pal')copy(list('My colour palette:',R));
   else if(a==='css')copy(`:root {\n`+R.map((c,i)=>`  --colour-${i+1}-${c.id}: ${c.h}; /* ${c.n}${c.std?'':' (studio shade)'} */`).join('\n')+`\n}`);
   else if(a==='json')copy(passport());
   else if(a==='sheet')openSheet(b);
+  else if(a==='card')showCard();else if(a==='copycard')copy(cardText(PN[player],top5,p.style));else if(a==='editstyle')showStyle();
   else if(a==='reset'){p.user=p.game.slice();save();results();toast('Back to game order')}
-  else if(a==='share')copy(list('My Colour War favourites:',top5)+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user)}`);
-  else if(a==='load'){try{store.imported=decodeFriend($('#paste').value);save();$('#theirs').innerHTML=theirs();bindLens();toast('Their colours are in')}catch(e){toast(e==='old'?'That code is from an older version. Ask them to play again.':'That code or file didn\'t work')}}});
+  else if(a==='share')copy((p.style?cardText(PN[player],top5,p.style):list('My Colour War favourites:',top5))+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style)}`);
+  else if(a==='load'){try{store.imported=decodeFriend($('#paste').value);store.importedStyle=decodeFriend.st||null;save();const y=scrollY;results();scrollTo(0,y);toast('Their colours are in')}catch(e){toast(e==='old'?'That code is from an older version. Ask them to play again.':'That code or file didn\'t work')}}});
   body.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=p.user.length)return;
    [p.user[i],p.user[j]]=[p.user[j],p.user[i]];save();const y=scrollY;results();scrollTo(0,y);toast(`${CI[p.user[j]].n} moved to ${j+1}`);
    const nb=document.querySelector(`[data-mv="${b.dataset.mv}"][data-i="${j}"]`);(nb&&!nb.disabled?nb:document.querySelector(`[data-i="${j}"]:not([disabled])`))?.focus({preventScroll:true})});
-  bindLens()}
- function bindLens(){body.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b))}
+  body.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b))}
 }
+/* a chunky paint-strip: one full-width band per colour, name and hex printed on it */
+function strip(cols){return `<div class="pstrip">${cols.map((c,i)=>`<button data-lens="${c.id}" style="background:${c.h};color:${inkOn(c.h)}" aria-label="${i+1}. ${esc(c.n)}, show full screen"><b>${i+1}. ${esc(c.n)}</b><span>${c.h}</span></button>`).join('')}</div>`}
+/* ---------- size & style: sizes live under each category; then a share page anyone can open ---------- */
+const TEE='M22 10l-12 6-6 12 8 4 4-6v28h32V26l4 6 8-4-6-12-12-6',LONG='M22 10l-12 6-6 34h8l4-24v28h32V26l4 24h8l-6-34-12-6';
+const ART={
+ 'pj-baggy':'<path d="M16 8h32l8 50H40l-8-30-8 30H8z"/>','pj-slim':'<path d="M21 8h22l3 50H36l-4-32-4 32H18z"/>','pj-tight':'<path d="M24 8h16l1 50h-6l-3-34-3 34h-6z"/>',
+ 'pa-cuff':'<path d="M20 8h24l3 44H35l-3-28-3 28H17z"/><path d="M16 52h14v6H16zM34 52h14v6H34z"/>','pa-nocuff':'<path d="M20 8h24l3 50H35l-3-32-3 32H17z"/>',
+ 'te-crew':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'te-v':`<path d="${TEE}l-10 12z"/>`,
+ 'te-short':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'te-long':`<path d="${LONG}c-2 6-18 6-20 0z"/>`,
+ 'ho-zip':`<path d="${LONG}c0-8-20-8-20 0z"/><path d="M22 10c-2-8 22-8 20 0M32 16v40"/>`,'ho-pull':`<path d="${LONG}c0-8-20-8-20 0z"/><path d="M22 10c-2-8 22-8 20 0M24 40h16v10H24z"/>`,
+ 'sw-cuff':'<path d="M19 8h26l2 42H35l-3-26-3 26H17z"/><path d="M17 50h12l-1 7H18zM35 50h12l-1 7H36z"/><path d="M19 13h26"/>','sw-open':'<path d="M19 8h26l3 50H35l-3-32-3 32H16z"/><path d="M19 13h26"/>',
+ 'fit-baggy':'<path d="M16 8h32l8 50H40l-8-30-8 30H8z"/>','fit-slim':'<path d="M21 8h22l3 50H36l-4-32-4 32H18z"/>','fit-tight':'<path d="M24 8h16l1 50h-6l-3-34-3 34h-6z"/>',
+ 'lk-plain':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'lk-graphic':`<path d="${TEE}c-2 6-18 6-20 0z"/><path d="M32 26l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z"/>`};
+/* [group, options, size key (null = no size row)] in the order you dress: tops then bottoms */
+const STYLE=[['T-shirts',[['te-crew','Crew neck'],['te-v','V-neck'],['te-short','Short sleeve'],['te-long','Long sleeve']],'te'],
+ ['Sweatpants',[['sw-cuff','Cuffs'],['sw-open','No cuffs']],'sw'],['Pants',[['fit-baggy','Baggy'],['fit-slim','Slim'],['fit-tight','Tight fit']],'pa'],
+ ['Hoodies',[['ho-zip','Zip'],['ho-pull','Pullover']],'ho'],['Look',[['lk-plain','Plain'],['lk-graphic','Graphics & logos']],null]];
+const SL=Object.fromEntries(STYLE.flatMap(([,o])=>o)),SIZES=['XS','S','M','L','XL','XXL','XXXL'],SZK=STYLE.map(x=>x[2]).filter(Boolean),SYS=["US men's","US women's",'UK','EU'];
+const shoeNums=sys=>{const r=sys==='EU'?[35,50,1]:sys==='UK'?[3,15,.5]:sys==="US women's"?[4,14,.5]:[5,16,.5];const out=[];for(let x=r[0];x<=r[1];x+=r[2])out.push(String(x));return out};
+const PUBLIC='https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/Classic-01/';
+let draft=null;
+function showStyle(){const p=store[player];draft=cleanStyle(p.style)||{s:[],z:{sz:{}}};show('style');drawStyle()}
+function drawStyle(){const d=draft,z=d.z;
+ const sizeRow=k=>`<p class="lab">Size</p><div class="chips">${SIZES.map(x=>`<button data-sz="${k}" data-v="${x}" aria-pressed="${z.sz[k]===x}">${x}</button>`).join('')}</div>`;
+ $('#styleBody').innerHTML=`<div class="sg"><h2>Your first name</h2><p class="note">Optional. It goes on your card, so people know whose it is.</p><input type="text" id="nm" maxlength="20" placeholder="e.g. Teresa" value="${esc(z.nm||'')}"></div>`
+ +STYLE.map(([g,o,k])=>`<div class="sg"><h2>${g}</h2><div class="tiles">${o.map(([id,l])=>`<button class="st" data-st="${id}" aria-pressed="${d.s.includes(id)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg>${l}</button>`).join('')}</div>${k?sizeRow(k):''}</div>`).join('')
+ +`<div class="sg"><h2>Shoes</h2><div class="row2"><select id="shSys" aria-label="Shoe size system"><option value="">System</option>${SYS.map(x=>`<option${z.sh&&z.sh.sys===x?' selected':''}>${x}</option>`).join('')}</select>
+ <select id="shNum" aria-label="Shoe size"><option value="">Size</option>${(z.sh&&z.sh.sys?shoeNums(z.sh.sys):[]).map(x=>`<option${z.sh.n===x?' selected':''}>${x}</option>`).join('')}</select></div></div>
+ <div class="sg"><h2>A brand that fits me well</h2><input type="text" id="brand" maxlength="40" placeholder="Optional" value="${esc(z.br||'')}"></div>`;
+ $$('#styleBody [data-st]').forEach(b=>b.onclick=()=>{const id=b.dataset.st,i=d.s.indexOf(id);i<0?d.s.push(id):d.s.splice(i,1);b.setAttribute('aria-pressed',i<0)});
+ $$('#styleBody [data-sz]').forEach(b=>b.onclick=()=>{const k=b.dataset.sz;z.sz[k]=z.sz[k]===b.dataset.v?undefined:b.dataset.v;$$(`#styleBody [data-sz="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===z.sz[k]))});
+ $('#shSys').onchange=e=>{z.sh=e.target.value?{sys:e.target.value,n:''}:undefined;const y=scrollY;drawStyle();scrollTo(0,y)};
+ $('#shNum').onchange=e=>{if(z.sh)z.sh.n=e.target.value};
+ $('#brand').oninput=e=>{z.br=e.target.value.slice(0,40)};$('#nm').oninput=e=>{z.nm=e.target.value.slice(0,20)}}
+$('#styDone').onclick=()=>{const p=store[player];p.style=cleanStyle(draft);save();showCard()};
+$('#stySkip').onclick=()=>{results();setTimeout(()=>$('#cardSec')?.scrollIntoView({block:'start'}),50)};
+/* plain shopping lines, sizes next to their category */
+function styleLines(st){if(!st)return [];const L=[],z=st.z||{},sz=z.sz||{};
+ for(const [g,o,k] of STYLE){const picks=o.filter(([id])=>st.s.includes(id)).map(([,l])=>l);
+  let t=picks.join(' or ');if(g==='T-shirts'){const neck=picks.filter(x=>/neck/i.test(x)),sl=picks.filter(x=>/sleeve/.test(x));t=[neck.join(' or '),sl.join(' or ')].filter(Boolean).join(', ')}
+  const size=k&&sz[k]?`size ${sz[k]}`:'';if(t||size)L.push(`${g}: ${[t,size].filter(Boolean).join(' · ')}`)}
+ if(z.sh&&z.sh.n)L.push(`Shoes: ${z.sh.sys} ${z.sh.n}`);if(z.br)L.push(`Fits well: ${z.br}`);return L}
+function picksGrid(st){if(!st||!st.s.length)return '';const sz=(st.z&&st.z.sz)||{};return `<div class="picks">${STYLE.flatMap(([g,o,k])=>o.filter(([id])=>st.s.includes(id)).map(([id,l])=>`<div><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg><span>${l}<small>${g}</small></span>${k&&sz[k]?`<em>size ${sz[k]}</em>`:''}</div>`)).join('')}</div>`}
+const whoName=(st,fallback)=>st&&st.z&&st.z.nm?st.z.nm:fallback;
+function cardText(who,cols,st){return `You CAN always get what you want.\n${who}'s colours, style & sizes\n\nColours: ${cols.map(c=>`${c.n} ${c.h}`).join(', ')}\n`+styleLines(st).join('\n')}
+function cardLink(ids,st){return PUBLIC+'#c='+encodeURIComponent(shareCode(ids,st).slice(4))}
+/* the share page: your card, or someone else's opened from a link */
+function showCard(view){const own=!view,p=store[player],ids=own?p.user:view.ids,st=own?p.style:view.st,cols=ids.map(id=>CI[id]).filter(Boolean).slice(0,6),name=whoName(st,own?'Your':'Their');
+ $('#cardBody').innerHTML=`<p class="round" style="margin:0">You CAN always get what you want.</p>
+ <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${esc(name)}${name==='Your'||name==='Their'?'':'’s'} colours, style &amp; sizes</h1>
+ ${strip(cols)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
+ <h3 class="sub3">Tartan</h3><div class="tart" style="max-width:320px">${tartan(cols,'tcv')}</div>`;
+ $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">Share my card</button><div class="two2"><button class="btn ghost" id="cvEdit">Edit</button><button class="btn ghost" id="cvAll">All results</button></div>`
+  :`<button class="btn" id="cvMine">Make your own card</button><button class="btn ghost" id="cvPrint">Print or save as PDF</button>`;
+ show('cardv');$$('#cardBody [data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b));
+ if(own){const link=cardLink(p.user,p.style),txt=cardText(name==='Your'?PN[player]:name,cols,st);
+  $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'My colours, style & sizes',text:txt+'\n\nSee my card:',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+'\n\nSee my card: '+link)};
+  $('#cvEdit').onclick=showStyle;$('#cvAll').onclick=results}
+ else{$('#cvMine').onclick=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}show('start')};$('#cvPrint').onclick=()=>{try{window.print()}catch(e){}}}}
+function cleanStyle(x){if(!x||typeof x!=='object')return null;const s=Array.isArray(x.s)?[...new Set(x.s.filter(i=>SL[i]))].slice(0,20):[],z={sz:{}},y=x.z||{},ys=y.sz||{};
+ for(const k of SZK)if(SIZES.includes(ys[k]))z.sz[k]=ys[k];
+ if(SIZES.includes(y.t)&&!z.sz.te)z.sz.te=y.t;if(SIZES.includes(y.b)&&!z.sz.pa)z.sz.pa=y.b;if(SIZES.includes(y.t)&&!z.sz.ho)z.sz.ho=y.t;
+ if(y.sh&&SYS.includes(y.sh.sys)&&shoeNums(y.sh.sys).includes(String(y.sh.n)))z.sh={sys:y.sh.sys,n:String(y.sh.n)};
+ if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();
+ if(typeof y.nm==='string')z.nm=y.nm.replace(/[<>]/g,'').slice(0,20).trim();return {s,z}}
+
 /* full-screen swatch for Google Lens: flat exact colour, Close in the thumb zone, focus returns */
 let lensFrom=null;
 function openLens(c,from){lensFrom=from;$('#lens').style.background=c.h;$('#lensLab').innerHTML=`${esc(c.n)}<small>${c.h} · ${rgb(c.h)}</small>`;$('#lens').classList.add('on');$('#lensClose').focus()}
 function closeLens(){if(!$('#lens').classList.contains('on'))return;$('#lens').classList.remove('on');lensFrom?.focus()}
 $('#lensClose').onclick=closeLens;$('#lens').onclick=e=>{if(e.target.id==='lens')closeLens()};
 let sheetFrom=null;
-function openSheet(from){const p=store[player];sheetFrom=from;$('#shT').textContent=`Colour Passport · ${PN[player]}`;
+function openSheet(from){const p=store[player];sheetFrom=from;$('#shGrid').style.display='';$('#shT').textContent=`Colour Passport · ${PN[player]}`;
  $('#shMeta').textContent=`${new Date(p.at).toLocaleDateString()} · ${p.user.length} colours · ${p.full?'fully compared':'quick read'} · library ${LIB}`;
  $('#shGrid').innerHTML=p.user.map((id,i)=>{const c=CI[id];return `<div class="scard"><i style="background:${c.h}"></i><div><b>${i+1}. ${esc(c.n)}</b>${c.h}<br>${rgb(c.h)}<br>${c.std?'W3C standard':'Studio shade'}</div></div>`}).join('');
  $('#sheet').classList.add('on');$('#shClose').focus()}
@@ -611,6 +730,7 @@ document.addEventListener('keydown',e=>{if(typing(e)||document.body.dataset.scre
 
 drawSound();
 if(thumb){setThumb(thumb);show('start')}else{setThumb('right');show('thumb')}
+{const h=location.hash;if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st})}catch(e){toast('That card link didn\'t work')}}}
 }
 </script>
 </body>
