@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 — 4 Dec 2026 — Thumb zone (pppp design bible, rule 1)
+- First launch asks which thumb you use. Everything mirrors for left thumbs, and ◀ ▶ in the menu flips it any time.
+- New thumb bar at the bottom: the screen's main action (▶ Start workout / ✓ Finish workout / + New routine) plus a ☰ menu in your thumb's corner. The menu fans up along the thumb's arc. The old tab bar is gone.
+- Set checkmarks sit on the thumb side. Confirm buttons sit on the thumb side, and Delete sits away from it.
+- Cleaner Today screen: numbers to read at the top, actions at the bottom. Routine cards only show when there's more than one routine.
+- "Discard this session" is now a small link at the bottom. Toasts appear at the top so they never cover buttons.
+
 ## v0.2.5 — 4 Dec 2026 — Fix mistakes, endless comparisons
 - ✏️ Edit workout (History → open a workout → Edit): change the date, the "did my best" answer, weights, reps and checkmarks; add or remove sets; add or remove exercises. Totals recalculate. Cancel leaves the workout untouched.
 - Weight comparisons are now random every time, from 55 things (Stanley Cups, curling stones, T. rexes, beer kegs, maple syrup jugs…), with a 🎲 button to reroll and varied headings.

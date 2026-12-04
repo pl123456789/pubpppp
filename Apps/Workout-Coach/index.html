@@ -61,10 +61,6 @@ summary{cursor:pointer;color:var(--muted);padding:6px 0;font-weight:700}
 ul.notes{margin:6px 0;padding-left:20px}
 ul.notes li{margin:4px 0}
 a{color:#8fd8ff}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:#0b1218;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{border:0;border-radius:0;background:transparent;font-size:22px;padding:8px 0 6px;min-height:62px;color:var(--muted)}
-.tabs button span{display:block;font-size:12px}
-.tabs button.on{color:var(--green)}
 .list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .list-item:last-child{border-bottom:0}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
@@ -73,10 +69,10 @@ a{color:#8fd8ff}
 .item-edit{background:var(--card2);border-radius:14px;padding:10px;margin:10px 0}
 .item-edit .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .item-edit label{margin:6px 0 2px;font-size:12px}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--green-d);border:1px solid var(--green);padding:12px 18px;border-radius:14px;z-index:30;max-width:90vw;text-align:center;font-weight:700}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--green-d);border:1px solid var(--green);padding:12px 18px;border-radius:14px;z-index:30;max-width:90vw;text-align:center;font-weight:700}
 .toast[hidden]{display:none}
 .warn{border:1px solid var(--amber);color:var(--amber)}
-@media (max-width:380px){main{padding-left:8px;padding-right:8px}.card{padding:12px 10px}.set{grid-template-columns:50px 1.35fr 1fr;gap:6px}.check{width:50px}.step{grid-template-columns:32px minmax(0,1fr) 32px}.step input{font-size:19px}}
+@media (max-width:380px){main{padding-left:8px;padding-right:8px}.card{padding:12px 10px}.set{grid-template-columns:50px 1.35fr 1fr;gap:6px}body.right .set{grid-template-columns:1.35fr 1fr 50px}.check{width:50px}.step{grid-template-columns:32px minmax(0,1fr) 32px}.step input{font-size:19px}}
 .kmrow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;margin:10px 0}
 .kmrow>span{font-weight:700}
 .kmrow select{margin-top:4px;padding:6px;font-size:15px}
@@ -87,24 +83,63 @@ a{color:#8fd8ff}
 .tot b{text-align:right;font-size:19px}
 .tot b.g{color:var(--green)}
 @media (max-width:380px){.tot{grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr));gap:6px 5px}.tot b{font-size:17px}.tot .l{font-size:13px}}
+/* ---- Thumb zone (pppp design bible rule 1): actions + menu at the bottom, menu in the thumb's corner, mirrored for lefties ---- */
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1218;border-top:1px solid var(--line)}
+body.left .tbar{flex-direction:row-reverse}
+.tbar #barAct{flex:1;min-height:58px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar #barAct[hidden]{display:none}
+.tbar #barAct small{display:block;font-size:13px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+#menuBtn{width:58px;height:58px;flex:0 0 58px;border-radius:50%;font-size:26px;padding:0}
+#menuBtn[aria-expanded=true]{background:var(--green-d);border-color:var(--green)}
+#scrim{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5)}
+#scrim[hidden],#fan[hidden]{display:none}
+#fan{position:fixed;z-index:10;bottom:calc(88px + env(safe-area-inset-bottom));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+body.left #fan{right:auto;left:12px;align-items:flex-start}
+#fan>button{min-height:54px;border-radius:999px;padding:0 20px;font-size:18px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#fan>button.on{background:var(--green-d);border-color:var(--green)}
+/* fan along the thumb's arc: higher buttons sit further in */
+body.right #fan>:nth-last-child(2){transform:translateX(-4px)}body.right #fan>:nth-last-child(3){transform:translateX(-14px)}body.right #fan>:nth-last-child(4){transform:translateX(-28px)}body.right #fan>:nth-last-child(5){transform:translateX(-46px)}body.right #fan>:nth-last-child(6){transform:translateX(-66px)}
+body.left #fan>:nth-last-child(2){transform:translateX(4px)}body.left #fan>:nth-last-child(3){transform:translateX(14px)}body.left #fan>:nth-last-child(4){transform:translateX(28px)}body.left #fan>:nth-last-child(5){transform:translateX(46px)}body.left #fan>:nth-last-child(6){transform:translateX(66px)}
+.flip{display:flex;border-radius:999px;border:1px solid var(--line);overflow:hidden;background:var(--card2)}
+.flip button{border:0;border-radius:0;min-height:46px;width:54px;padding:0;background:transparent;color:var(--muted);font-size:16px}
+.flip button[aria-pressed=true]{background:var(--green-d);color:#fff}
+/* main action on the thumb side, the safe/destructive one away from it */
+body.left .acts{flex-direction:row-reverse}
+/* set rows: checkmark on the thumb side */
+body.right .set{grid-template-columns:1.3fr 1fr 56px}body.right .set>.check{order:3}
+body.right .card .between>button.primary{order:2}
+body.left .card.between{flex-direction:row-reverse}
+#thumbPick .sheet{border-radius:0;max-height:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#thumbPick h1{font-size:34px;line-height:1.1;margin:0}
+#thumbPick button{min-height:96px;font-size:20px;font-weight:800}
+#ask{align-items:flex-end}
+.discard{display:block;margin:18px auto 0;background:none;border:0;color:#ffb3b3;text-decoration:underline;min-height:44px}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
 <body>
 <header class="top"><h1 id="title">Today</h1><span class="ver" id="ver"></span></header>
 <main id="view"><p class="muted">Loading…</p></main>
-<nav class="tabs" aria-label="Main">
-  <button data-tab="today" class="on">🏋️<span>Today</span></button>
-  <button data-tab="templates">📋<span>Routines</span></button>
-  <button data-tab="history">📅<span>History</span></button>
-  <button data-tab="more">⚙️<span>More</span></button>
+<div id="scrim" hidden></div>
+<nav id="fan" hidden aria-label="Menu">
+  <div class="flip" role="group" aria-label="Move menu"><button id="fL" aria-label="Menu on left">◀</button><button id="fR" aria-label="Menu on right">▶</button></div>
+  <button data-tab="more">⚙️ More</button>
+  <button data-tab="history">📅 History</button>
+  <button data-tab="templates">📋 Routines</button>
+  <button data-tab="today">🏋️ Today</button>
 </nav>
+<div class="tbar"><button class="primary" id="barAct" hidden></button><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></div>
+<div id="thumbPick" class="modal" hidden style="z-index:50"><div class="sheet">
+  <h1>Which thumb do you use on your phone?</h1>
+  <p class="muted">Buttons and the menu go where your thumb lands. You can flip it any time from the ☰ menu.</p>
+  <div class="row"><button data-thumb="left">👈 Left thumb</button><button class="primary" data-thumb="right">Right thumb 👉</button></div>
+</div></div>
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
-<div id="ask" class="modal" hidden style="z-index:40;align-items:center"><div class="sheet" style="border-radius:20px;margin:16px"><p id="askMsg" style="font-size:18px"></p><div class="row" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
+<div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.2.5';
+const VERSION = '0.3.0';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -427,12 +462,36 @@ function bindKm(root, o, onSave) {
 }
 
 /* ---------- Navigation ---------- */
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+function setMenu(open) { $('#fan').hidden = $('#scrim').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); $('#menuBtn').textContent = open ? '✕' : '☰'; }
+$('#menuBtn').onclick = () => setMenu($('#fan').hidden);
+$('#scrim').onclick = () => setMenu(false);
+document.querySelectorAll('#fan [data-tab]').forEach(b => b.onclick = () => { setMenu(false); S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+function setThumb(v) {
+  document.body.classList.toggle('left', v === 'left'); document.body.classList.toggle('right', v !== 'left');
+  $('#fL').setAttribute('aria-pressed', v === 'left'); $('#fR').setAttribute('aria-pressed', v !== 'left');
+  try { localStorage.setItem('wc-thumb', v); } catch {}
+}
+$('#fL').onclick = () => setThumb('left'); $('#fR').onclick = () => setThumb('right');
+document.querySelectorAll('[data-thumb]').forEach(b => b.onclick = () => { setThumb(b.dataset.thumb); $('#thumbPick').hidden = true; });
+function suggestedTemplate() {
+  const last = [...S.history].sort((a, b) => b.date.localeCompare(a.date)).find(h => S.templates.some(t => t.id === h.templateId));
+  return last ? S.templates.find(t => t.id === last.templateId) : S.templates[0];
+}
+/* The bar's main action changes with the screen: Start / Finish / New routine */
+function renderBar() {
+  let label = '', fn = null;
+  if (S.tab === 'today') {
+    if (S.active) { label = '✓ Finish workout'; fn = finishSession; }
+    else { const t = suggestedTemplate(); if (t) { label = `▶ Start workout<small>${esc(t.name)}</small>`; fn = () => startSession(t.id); } }
+  } else if (S.tab === 'templates') { label = '+ New routine'; fn = () => editTemplate(null); }
+  const b = $('#barAct'); b.hidden = !fn; b.innerHTML = label; b.onclick = fn;
+  document.querySelectorAll('#fan [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === S.tab));
+}
 function render() {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   const titles = { today: S.active ? S.active.name : 'Today', templates: 'Routines', history: 'History', more: 'More' };
   $('#title').textContent = titles[S.tab];
   ({ today: renderToday, templates: renderTemplates, history: renderHistory, more: renderMore })[S.tab]();
+  renderBar();
 }
 
 /* ---------- TODAY ---------- */
@@ -442,13 +501,12 @@ function renderToday() {
     const last = [...S.history].sort((a, b) => b.date.localeCompare(a.date))[0];
     v.innerHTML = `
       ${totalsCard()}
-      <div class="card"><h2>Ready when you are 💪</h2><p class="muted">Pick a routine to start today's workout.</p></div>
-      ${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
-        <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}
-      ${S.templates.length ? '' : '<p class="muted">No routines yet. Make one in Routines.</p>'}
       ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
         <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${shareButtons(last.id)}</div>` : ''}
-      ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}`;
+      ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}
+      ${S.templates.length > 1 ? `<h3>Routines</h3>${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
+        <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}` : ''}
+      ${S.templates.length ? '' : '<p class="muted">No routines yet. Make one in Routines.</p>'}`;
     v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startSession(b.dataset.start));
     const kc = v.querySelector('[data-kmcard]'); if (kc) bindKm(kc, last, () => save('history'));
     bindShare(v);
@@ -459,8 +517,7 @@ function renderToday() {
     <div class="card" id="summary"></div>
     ${kmCard(a, 'Kilometres')}
     ${a.entries.map((e, i) => exerciseCard(e, i)).join('')}
-    <button class="primary wide" id="finish" style="margin-top:8px;min-height:60px;font-size:20px">Finish workout</button>
-    <button class="ghost wide danger" id="discard" style="margin-top:10px">Discard this session</button>`;
+    <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
   bindSession();
   bindKm(v.querySelector('[data-kmcard]'), a, saveActiveSoon);
@@ -523,7 +580,6 @@ function bindSession() {
   v.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.addset]; const last = e.sets[e.sets.length - 1] || { w: 0, r: 10 }; e.sets.push({ w: last.w, r: last.r, done: false }); saveActiveSoon(); keepScroll(renderToday); });
   v.querySelectorAll('[data-rmset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.rmset]; if (e.sets.length > 1) { e.sets.pop(); saveActiveSoon(); keepScroll(renderToday); } });
   v.querySelectorAll('[data-editex]').forEach(b => b.onclick = () => editExercise(b.dataset.editex, () => keepScroll(renderToday)));
-  $('#finish').onclick = finishSession;
   $('#discard').onclick = async () => { if (await ask('Discard this session? Nothing from it will be saved to history.')) { S.active = null; save('active'); render(); } };
 }
 /* Changing a set's weight/reps also fills the later sets that aren't checked yet: less typing. */
@@ -571,14 +627,12 @@ async function finishSession() {
 function renderTemplates() {
   const v = $('#view');
   v.innerHTML = `
-    <button class="primary wide" id="newT">+ New routine</button>
     ${S.templates.map(t => `<div class="card"><div class="between"><h2>${esc(t.name)}</h2></div>
       <p class="muted small">${t.items.map(it => esc((exById(it.exId) || {}).name || '?')).join(' · ') || 'No exercises yet'}</p>
-      <div class="row"><button data-edit="${t.id}">✏️ Edit</button><button data-dup="${t.id}">⧉ Duplicate</button><button class="primary" data-start="${t.id}">Start</button></div></div>`).join('')}
+      <div class="row acts"><button data-edit="${t.id}">✏️ Edit</button><button data-dup="${t.id}">⧉ Duplicate</button><button class="primary" data-start="${t.id}">Start</button></div></div>`).join('')}
     <h3>Exercise library</h3>
     <div class="card">${S.exercises.map(e => `<div class="list-item"><div><b>${esc(e.name)}</b><div class="muted small">${esc(KINDS[e.kind]?.label || '')}${e.muscles ? ' · ' + esc(e.muscles) : ''}</div></div><button data-ex="${e.id}">Edit</button></div>`).join('')}
     <button class="wide" id="newEx" style="margin-top:10px">+ New exercise</button></div>`;
-  $('#newT').onclick = () => editTemplate(null);
   $('#newEx').onclick = () => editExercise(null, renderTemplates);
   v.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editTemplate(b.dataset.edit));
   v.querySelectorAll('[data-dup]').forEach(b => b.onclick = async () => { const t = S.templates.find(x => x.id === b.dataset.dup); S.templates.push({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), name: t.name + ' (copy)' }); await save('templates'); renderTemplates(); toast('Routine duplicated'); });
@@ -603,7 +657,7 @@ function editTemplate(tid) {
       <label for="addEx">Add exercise</label>
       <div class="row"><select id="addEx"><option value="">Choose…</option>${S.exercises.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select><button id="addBtn" style="flex:0 0 auto">Add</button></div>
       <button class="ghost wide" id="newExHere" style="margin-top:6px">+ Create a new exercise</button>
-      <div class="row" style="margin-top:16px"><button id="cancel">Cancel</button><button class="primary" id="saveT">Save routine</button></div>
+      <div class="row acts" style="margin-top:16px"><button id="cancel">Cancel</button><button class="primary" id="saveT">Save routine</button></div>
       ${orig ? '<button class="ghost danger wide" id="delT" style="margin-top:12px">Delete routine</button>' : ''}`);
     $('#tname').oninput = e => d.name = e.target.value;
     $('#sheet').querySelectorAll('[data-k]').forEach(inp => inp.onchange = () => {
@@ -641,7 +695,7 @@ function editExercise(id, onDone, onCancel) {
     <label for="xnotes">My technique notes (one per line)</label><textarea id="xnotes">${esc(d.notes)}</textarea>
     <label for="xg">General instructions</label><textarea id="xg">${esc(d.guide)}</textarea>
     <label for="xv">Video link (optional — leave blank for a YouTube search)</label><input id="xv" value="${esc(d.video)}" placeholder="https://youtube.com/…" inputmode="url">
-    <div class="row" style="margin-top:16px"><button id="xc">Cancel</button><button class="primary" id="xs">Save</button></div>`);
+    <div class="row acts" style="margin-top:16px"><button id="xc">Cancel</button><button class="primary" id="xs">Save</button></div>`);
   $('#xc').onclick = () => onCancel ? onCancel() : closeSheet();
   $('#xs').onclick = async () => {
     d.name = $('#xn').value.trim(); if (!d.name) { toast('Give the exercise a name'); return; }
@@ -684,7 +738,7 @@ function showSession(id) {
     ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
     ${shareButtons(h.id)}
     <button class="wide" id="he" style="margin-top:10px">✏️ Edit workout</button>
-    <div class="row" style="margin-top:14px"><button id="hc">Close</button><button class="danger" id="hd">Delete</button></div>`);
+    <div class="row acts" style="margin-top:14px"><button class="danger" id="hd">Delete</button><button id="hc">Close</button></div>`);
   $('#he').onclick = () => editWorkout(h.id);
   bindShare($('#sheet'));
   bindKm($('#sheet').querySelector('[data-kmcard]'), h, () => save('history'));
@@ -711,7 +765,7 @@ function editWorkout(id) {
         <button class="ghost small" data-adds="${i}">+ Add set</button></div>`).join('')}
       <label for="wa">Add an exercise</label>
       <div class="row"><select id="wa"><option value="">Choose…</option>${S.exercises.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button id="wab" style="flex:0 0 auto">Add</button></div>
-      <div class="row" style="margin-top:16px"><button id="wc">Cancel</button><button class="primary" id="ws">Save changes</button></div>`);
+      <div class="row acts" style="margin-top:16px"><button id="wc">Cancel</button><button class="primary" id="ws">Save changes</button></div>`);
     $('#sheet').scrollTop = y;
     const at = v => v.split(',').map(Number);
     $('#wd').onchange = e => { if (e.target.value) d.date = e.target.value + d.date.slice(10); };
@@ -792,6 +846,8 @@ function renderMore() {
 /* ---------- Boot ---------- */
 (async function boot() {
   $('#ver').textContent = 'v' + VERSION;
+  let thumb = null; try { thumb = localStorage.getItem('wc-thumb'); } catch {}
+  setThumb(thumb || 'right'); if (!thumb) $('#thumbPick').hidden = false;
   await Store.open();
   let ex, tp, hi, ac;
   try { [ex, tp, hi, ac] = await Promise.all(['exercises', 'templates', 'history', 'active'].map(k => Store.get(k))); } catch {}
