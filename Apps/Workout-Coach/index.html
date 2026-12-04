@@ -104,7 +104,7 @@ a{color:#8fd8ff}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -221,45 +221,89 @@ function download(name, text, type) {
 
 /* ---------- Fun weight comparisons (approximate typical weights, lb) ---------- */
 const THINGS = [
+  // big
   { k: 'big', one: 'Honda Civic', many: 'Honda Civics', lb: 2950, e: '🚗' },
+  { k: 'big', one: 'pickup truck', many: 'pickup trucks', lb: 4700, e: '🛻' },
+  { k: 'big', one: 'Smart car', many: 'Smart cars', lb: 1950, e: '🚙' },
   { k: 'big', one: 'African elephant', many: 'African elephants', lb: 12000, e: '🐘' },
   { k: 'big', one: 'school bus', many: 'school buses', lb: 25000, e: '🚌' },
   { k: 'big', one: 'grand piano', many: 'grand pianos', lb: 700, e: '🎹' },
+  { k: 'big', one: 'hippo', many: 'hippos', lb: 3300, e: '🦛' },
+  { k: 'big', one: 'rhino', many: 'rhinos', lb: 5000, e: '🦏' },
+  { k: 'big', one: 'giraffe', many: 'giraffes', lb: 2600, e: '🦒' },
+  { k: 'big', one: 'orca', many: 'orcas', lb: 8000, e: '🐋' },
+  { k: 'big', one: 'T. rex', many: 'T. rexes', lb: 15000, e: '🦖' },
+  { k: 'big', one: 'blue whale', many: 'blue whales', lb: 300000, e: '🐳' },
+  { k: 'big', one: 'empty shipping container', many: 'empty shipping containers', lb: 5000, e: '📦' },
+  // animals
   { k: 'animal', one: 'bull moose', many: 'bull moose', lb: 1200, e: '🫎' },
   { k: 'animal', one: 'polar bear', many: 'polar bears', lb: 1000, e: '🐻‍❄️' },
   { k: 'animal', one: 'grizzly bear', many: 'grizzly bears', lb: 600, e: '🐻' },
+  { k: 'animal', one: 'bison', many: 'bison', lb: 1800, e: '🦬' },
+  { k: 'animal', one: 'horse', many: 'horses', lb: 1100, e: '🐎' },
+  { k: 'animal', one: 'dairy cow', many: 'dairy cows', lb: 1500, e: '🐄' },
+  { k: 'animal', one: 'giant panda', many: 'giant pandas', lb: 220, e: '🐼' },
+  { k: 'animal', one: 'silverback gorilla', many: 'silverback gorillas', lb: 350, e: '🦍' },
+  { k: 'animal', one: 'emperor penguin', many: 'emperor penguins', lb: 75, e: '🐧' },
   { k: 'animal', one: 'golden retriever', many: 'golden retrievers', lb: 65, e: '🐕' },
   { k: 'animal', one: 'beaver', many: 'beavers', lb: 50, e: '🦫' },
+  { k: 'animal', one: 'chinook salmon', many: 'chinook salmon', lb: 25, e: '🐟' },
   { k: 'animal', one: 'Canada goose', many: 'Canada geese', lb: 10, e: '🪿' },
+  { k: 'animal', one: 'bald eagle', many: 'bald eagles', lb: 10, e: '🦅' },
+  { k: 'animal', one: 'house cat', many: 'house cats', lb: 10, e: '🐈' },
+  // food
   { k: 'food', one: 'whole chicken', many: 'whole chickens', lb: 5, e: '🐔' },
   { k: 'food', one: 'watermelon', many: 'watermelons', lb: 20, e: '🍉' },
   { k: 'food', one: 'Thanksgiving turkey', many: 'Thanksgiving turkeys', lb: 15, e: '🦃' },
   { k: 'food', one: 'pineapple', many: 'pineapples', lb: 3, e: '🍍' },
+  { k: 'food', one: 'Halloween pumpkin', many: 'Halloween pumpkins', lb: 15, e: '🎃' },
+  { k: 'food', one: 'bag of potatoes (10 lb)', many: 'bags of potatoes (10 lb)', lb: 10, e: '🥔' },
+  { k: 'food', one: 'wheel of Parmesan', many: 'wheels of Parmesan', lb: 85, e: '🧀' },
+  { k: 'food', one: '4 L jug of maple syrup', many: '4 L jugs of maple syrup', lb: 11.6, e: '🍁' },
+  { k: 'food', one: 'large pizza', many: 'large pizzas', lb: 2, e: '🍕' },
+  { k: 'food', one: 'pound of butter', many: 'pounds of butter', lb: 1, e: '🧈' },
+  { k: 'food', one: 'loaf of bread', many: 'loaves of bread', lb: 1.5, e: '🍞' },
+  { k: 'food', one: 'coconut', many: 'coconuts', lb: 1.5, e: '🥥' },
+  // fun
   { k: 'fun', one: 'gold bar (400 oz)', many: 'gold bars (400 oz)', lb: 27.4, e: '🥇' },
+  { k: 'fun', one: 'Stanley Cup', many: 'Stanley Cups', lb: 34.5, e: '🏆' },
+  { k: 'fun', one: 'curling stone', many: 'curling stones', lb: 42, e: '🥌' },
+  { k: 'fun', one: 'full beer keg', many: 'full beer kegs', lb: 160, e: '🍺' },
+  { k: 'fun', one: 'Olympic barbell', many: 'Olympic barbells', lb: 45, e: '🏋️' },
   { k: 'fun', one: 'bowling ball', many: 'bowling balls', lb: 16, e: '🎳' },
+  { k: 'fun', one: 'car tire', many: 'car tires', lb: 22, e: '🛞' },
+  { k: 'fun', one: 'bag of concrete (80 lb)', many: 'bags of concrete (80 lb)', lb: 80, e: '🧱' },
+  { k: 'fun', one: 'water-cooler jug', many: 'water-cooler jugs', lb: 42, e: '💧' },
+  { k: 'fun', one: 'basketball', many: 'basketballs', lb: 1.4, e: '🏀' },
   { k: 'fun', one: 'hockey puck', many: 'hockey pucks', lb: 0.375, e: '🏒' },
-  { k: 'fun', one: 'water-cooler jug', many: 'water-cooler jugs', lb: 42, e: '💧' }
+  { k: 'fun', one: 'pickleball', many: 'pickleballs', lb: 0.05, e: '🥒' },
+  { k: 'fun', one: 'smartphone', many: 'smartphones', lb: 0.4, e: '📱' }
 ];
-function seeded(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
-/* Up to n comparisons, one per category, picked to give friendly numbers (ideally 2-200). Same session → same picks. */
-function funFacts(vol, seed, n = 4) {
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* Fresh random picks every time: up to n different things, mixing categories, with readable counts (1 to ~50,000). */
+function funFacts(vol, _seed, n = 4) {
   if (!(vol > 0)) return [];
-  const rnd = seeded(seed), out = [];
-  const target = { big: 0.45, animal: 1.1, food: 2.6, fun: 1.6 }; // sweet spots: ~3 cars, ~12 animals, ~400 chickens, ~40 fun things
-  for (const k of ['big', 'animal', 'food', 'fun']) {
-    const fits = THINGS.filter(t => t.k === k).map(t => ({ t, c: vol / t.lb })).filter(x => x.c >= 1 && x.c <= 5000)
-      .sort((a, b) => Math.abs(Math.log10(a.c) - target[k]) - Math.abs(Math.log10(b.c) - target[k])).slice(0, 2);
-    if (fits.length) out.push(fits[Math.floor(rnd() * fits.length)]);
+  const fits = THINGS.map(t => ({ t, c: vol / t.lb })).filter(x => x.c >= 1 && x.c <= 50000);
+  const out = [];
+  for (const k of shuffle(['big', 'animal', 'food', 'fun'])) {
+    const inCat = fits.filter(x => x.t.k === k); if (inCat.length) out.push(pick(inCat));
   }
-  return out.slice(0, n).map(({ t, c }) => {
+  for (const x of shuffle(fits)) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); }
+  return shuffle(out.slice(0, n)).map(({ t, c }) => {
     const num = c < 10 ? String(Math.round(c * 10) / 10) : Math.round(c).toLocaleString('en-CA');
     return `${t.e} ${num} ${num === '1' ? t.one : t.many}`;
   });
 }
+const FUN_HEADS = ['That’s about the same as…', 'You just moved the weight of…', 'Equivalent to lifting…', 'Same as hauling…', 'Picture lifting…', 'That’s roughly…'];
 function funList(vol, seed) {
   const f = funFacts(vol, seed);
-  return f.length ? `<div class="item-edit"><b>That’s about the same as…</b>${f.map(x => `<div style="font-size:18px;margin:6px 0">${esc(x)}</div>`).join('')}<div class="muted small">Fun estimates using typical weights.</div></div>` : '';
+  return f.length ? `<div class="item-edit" data-funbox="${vol}"><div class="between"><b>${pick(FUN_HEADS)}</b><button class="ghost" data-reroll aria-label="Show different comparisons" style="min-height:40px;padding:4px 10px">🎲</button></div>${f.map(x => `<div style="font-size:18px;margin:6px 0">${esc(x)}</div>`).join('')}<div class="muted small">Fun estimates using typical weights.</div></div>` : '';
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-reroll]'); if (!b) return;
+  const box = b.closest('[data-funbox]'); box.outerHTML = funList(Number(box.dataset.funbox));
+});
 
 /* Scoreboard on the Today screen: today, last 7 days, last 30 days (local dates) */
 const localDay = back => new Date(Date.now() - back * 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -639,11 +683,59 @@ function showSession(id) {
     ${kmCard(h, 'Kilometres')}
     ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
     ${shareButtons(h.id)}
+    <button class="wide" id="he" style="margin-top:10px">✏️ Edit workout</button>
     <div class="row" style="margin-top:14px"><button id="hc">Close</button><button class="danger" id="hd">Delete</button></div>`);
+  $('#he').onclick = () => editWorkout(h.id);
   bindShare($('#sheet'));
   bindKm($('#sheet').querySelector('[data-kmcard]'), h, () => save('history'));
   $('#hc').onclick = () => { closeSheet(); renderHistory(); };
   $('#hd').onclick = async () => { if (!await ask('Delete this workout from history? This cannot be undone (unless you have a backup).')) return; S.history = S.history.filter(x => x !== h); await save('history'); closeSheet(); renderHistory(); };
+}
+
+/* ---------- Edit a finished workout (fix mistakes) ---------- */
+function editWorkout(id) {
+  const orig = S.history.find(x => x.id === id); if (!orig) return;
+  const d = JSON.parse(JSON.stringify(orig));
+  let first = true;
+  const draw = () => {
+    const y = first ? 0 : $('#sheet').scrollTop; first = false;
+    openSheet(`<h2>Edit workout</h2>
+      <div class="row"><div><label for="wd">Date</label><input type="date" id="wd" value="${d.date.slice(0, 10)}"></div>
+      <div><label for="wb">Did my best?</label><select id="wb">${[['', '—'], ['yes', '💪 Yes'], ['mostly', '👍 Mostly'], ['easy', '😌 Took it easy']].map(([v, l]) => `<option value="${v}" ${(d.best || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+      ${d.entries.map((e, i) => `<div class="item-edit"><div class="between"><b>${esc(e.name)}</b><button class="ghost danger" data-rmex="${i}" aria-label="Remove exercise">✕</button></div>
+        ${e.sets.map((x, j) => `<div class="set" style="grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px;margin:8px 0">
+          <button class="check ${x.done ? 'done' : ''}" style="width:52px;height:52px" data-tg="${i},${j}" aria-label="Set ${j + 1} done">${x.done ? '✓' : j + 1}</button>
+          <div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>
+          <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="Reps"><small class="muted">reps</small></div>
+          <button class="ghost" data-rms="${i},${j}" aria-label="Remove set" ${e.sets.length < 2 ? 'disabled' : ''}>−</button></div>`).join('')}
+        <button class="ghost small" data-adds="${i}">+ Add set</button></div>`).join('')}
+      <label for="wa">Add an exercise</label>
+      <div class="row"><select id="wa"><option value="">Choose…</option>${S.exercises.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button id="wab" style="flex:0 0 auto">Add</button></div>
+      <div class="row" style="margin-top:16px"><button id="wc">Cancel</button><button class="primary" id="ws">Save changes</button></div>`);
+    $('#sheet').scrollTop = y;
+    const at = v => v.split(',').map(Number);
+    $('#wd').onchange = e => { if (e.target.value) d.date = e.target.value + d.date.slice(10); };
+    $('#wb').onchange = e => { d.best = e.target.value || null; };
+    $('#sheet').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { const [i, j] = at(b.dataset.tg); d.entries[i].sets[j].done = !d.entries[i].sets[j].done; draw(); });
+    $('#sheet').querySelectorAll('[data-ew],[data-er]').forEach(inp => inp.onchange = () => {
+      const isW = 'ew' in inp.dataset, [i, j] = at(isW ? inp.dataset.ew : inp.dataset.er), x = d.entries[i].sets[j];
+      const n = isW ? parseNum(inp.value, 0, 2000) : parseNum(inp.value, 0, 999);
+      if (n === null || (!isW && !Number.isInteger(n))) { inp.value = isW ? x.w : x.r; toast('Please enter a valid number'); return; }
+      if (isW) x.w = n; else x.r = n;
+    });
+    $('#sheet').querySelectorAll('[data-rms]').forEach(b => b.onclick = () => { const [i, j] = at(b.dataset.rms); d.entries[i].sets.splice(j, 1); draw(); });
+    $('#sheet').querySelectorAll('[data-adds]').forEach(b => b.onclick = () => { const e = d.entries[+b.dataset.adds], l = e.sets[e.sets.length - 1] || { w: 0, r: 10 }; e.sets.push({ w: l.w, r: l.r, done: true }); draw(); });
+    $('#sheet').querySelectorAll('[data-rmex]').forEach(b => b.onclick = async () => { const e = d.entries[+b.dataset.rmex]; if (await ask(`Remove ${e.name} from this workout?`, 'Remove')) { d.entries.splice(+b.dataset.rmex, 1); draw(); } });
+    $('#wab').onclick = () => { const ex = exById($('#wa').value); if (!ex) return; const p = lastPerf(ex.id);
+      d.entries.push({ exId: ex.id, name: ex.name, kind: ex.kind, range: '', sets: [{ w: p ? p.w : 0, r: p ? p.r : 10, done: true }] }); draw(); };
+    $('#wc').onclick = () => showSession(id);
+    $('#ws').onclick = async () => {
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      Object.keys(orig).forEach(key => delete orig[key]); Object.assign(orig, d, { editedAt: localISO() });
+      await save('history'); toast('Workout updated ✅'); showSession(id); if (S.tab === 'history') renderHistory();
+    };
+  };
+  draw();
 }
 
 /* ---------- MORE: install, backup, export ---------- */

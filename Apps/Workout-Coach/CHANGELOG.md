@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.5 — 4 Dec 2026 — Fix mistakes, endless comparisons
+- ✏️ Edit workout (History → open a workout → Edit): change the date, the "did my best" answer, weights, reps and checkmarks; add or remove sets; add or remove exercises. Totals recalculate. Cancel leaves the workout untouched.
+- Weight comparisons are now random every time, from 55 things (Stanley Cups, curling stones, T. rexes, beer kegs, maple syrup jugs…), with a 🎲 button to reroll and varied headings.
+
 ## v0.2.4 — 3 Dec 2026 — Scoreboard and summaries
 - Today screen scoreboard: lb lifted, km walked and workouts for today, the last 7 days and the last 30 days, a 30-day fun comparison, and all-time totals.
 - 📋 Copy summary and 📤 Share buttons (on the last workout and in History) give a plain-text summary for trainers: sets per exercise, totals, km, the 7-day total and the "did my best" answer.
