@@ -98,7 +98,7 @@ a{color:#8fd8ff}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -212,6 +212,61 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/* ---------- Fun weight comparisons (approximate typical weights, lb) ---------- */
+const THINGS = [
+  { k: 'big', one: 'Honda Civic', many: 'Honda Civics', lb: 2950, e: '🚗' },
+  { k: 'big', one: 'African elephant', many: 'African elephants', lb: 12000, e: '🐘' },
+  { k: 'big', one: 'school bus', many: 'school buses', lb: 25000, e: '🚌' },
+  { k: 'big', one: 'grand piano', many: 'grand pianos', lb: 700, e: '🎹' },
+  { k: 'animal', one: 'bull moose', many: 'bull moose', lb: 1200, e: '🫎' },
+  { k: 'animal', one: 'polar bear', many: 'polar bears', lb: 1000, e: '🐻‍❄️' },
+  { k: 'animal', one: 'grizzly bear', many: 'grizzly bears', lb: 600, e: '🐻' },
+  { k: 'animal', one: 'golden retriever', many: 'golden retrievers', lb: 65, e: '🐕' },
+  { k: 'animal', one: 'beaver', many: 'beavers', lb: 50, e: '🦫' },
+  { k: 'animal', one: 'Canada goose', many: 'Canada geese', lb: 10, e: '🪿' },
+  { k: 'food', one: 'whole chicken', many: 'whole chickens', lb: 5, e: '🐔' },
+  { k: 'food', one: 'watermelon', many: 'watermelons', lb: 20, e: '🍉' },
+  { k: 'food', one: 'Thanksgiving turkey', many: 'Thanksgiving turkeys', lb: 15, e: '🦃' },
+  { k: 'food', one: 'pineapple', many: 'pineapples', lb: 3, e: '🍍' },
+  { k: 'fun', one: 'gold bar (400 oz)', many: 'gold bars (400 oz)', lb: 27.4, e: '🥇' },
+  { k: 'fun', one: 'bowling ball', many: 'bowling balls', lb: 16, e: '🎳' },
+  { k: 'fun', one: 'hockey puck', many: 'hockey pucks', lb: 0.375, e: '🏒' },
+  { k: 'fun', one: 'water-cooler jug', many: 'water-cooler jugs', lb: 42, e: '💧' }
+];
+function seeded(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+/* Up to n comparisons, one per category, picked to give friendly numbers (ideally 2-200). Same session → same picks. */
+function funFacts(vol, seed, n = 4) {
+  if (!(vol > 0)) return [];
+  const rnd = seeded(seed), out = [];
+  const target = { big: 0.45, animal: 1.1, food: 2.6, fun: 1.6 }; // sweet spots: ~3 cars, ~12 animals, ~400 chickens, ~40 fun things
+  for (const k of ['big', 'animal', 'food', 'fun']) {
+    const fits = THINGS.filter(t => t.k === k).map(t => ({ t, c: vol / t.lb })).filter(x => x.c >= 1 && x.c <= 5000)
+      .sort((a, b) => Math.abs(Math.log10(a.c) - target[k]) - Math.abs(Math.log10(b.c) - target[k])).slice(0, 2);
+    if (fits.length) out.push(fits[Math.floor(rnd() * fits.length)]);
+  }
+  return out.slice(0, n).map(({ t, c }) => {
+    const num = c < 10 ? String(Math.round(c * 10) / 10) : Math.round(c).toLocaleString('en-CA');
+    return `${t.e} ${num} ${num === '1' ? t.one : t.many}`;
+  });
+}
+function funList(vol, seed) {
+  const f = funFacts(vol, seed);
+  return f.length ? `<div class="item-edit"><b>That’s about the same as…</b>${f.map(x => `<div style="font-size:18px;margin:6px 0">${esc(x)}</div>`).join('')}<div class="muted small">Fun estimates using typical weights.</div></div>` : '';
+}
+
+/* Week and month totals (rolling 7 / 30 days), including the workout being finished */
+function periodTotals(extraVol, seed) {
+  const since = days => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const rows = [['Last 7 days', 7], ['Last 30 days', 30]].map(([label, d]) => {
+    const hs = S.history.filter(h => h.date.slice(0, 10) >= since(d));
+    const vol = hs.reduce((a, h) => a + sessionTotals(h).vol, 0) + extraVol;
+    const n = hs.length + 1, f = funFacts(vol, seed + d, 2);
+    return `<div style="margin:10px 0"><div class="between"><b>${label}</b><span class="muted small">${n} workout${n === 1 ? '' : 's'}</span></div>
+      <div style="font-size:22px;font-weight:800;color:var(--green)">${fmt(vol)} lb</div>${f.length ? `<div class="small">≈ ${f.map(esc).join(' · ')}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="item-edit">${rows}</div>`;
+}
+
 /* ---------- Kilometres: warm-up, gym total, end-of-day walking ---------- */
 const KM_FIELDS = [['warm', 'Warm-up'], ['gym', 'Gym total'], ['day', 'End-of-day walking']];
 const WARM_ACTS = ['Walk', 'Treadmill', 'Track', 'Bike', 'Elliptical', 'Run', 'Other'];
@@ -313,7 +368,7 @@ function exerciseCard(e, i) {
 function updateSummary() {
   const a = S.active; if (!a) return;
   const t = sessionTotals(a);
-  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmt(t.vol)} lb</div></div>
+  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmt(t.vol)} lb</div>${t.vol ? `<div class="muted small">≈ ${esc(funFacts(t.vol, a.id, 1)[0] || '')}</div>` : ''}</div>
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
     <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>`;
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
@@ -374,6 +429,8 @@ async function finishSession() {
   const t = sessionTotals(S.active);
   if (!t.done && !await ask('No sets are checked yet. Save this workout anyway?')) return;
   openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmt(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
+    ${funList(t.vol, S.active.id)}
+    ${periodTotals(t.vol, S.active.id)}
     <div class="best">
       <button data-best="yes">💪 Yes — I gave it my best</button>
       <button data-best="mostly">👍 Mostly — solid effort</button>
@@ -501,6 +558,7 @@ function showSession(id) {
   const bestTxt = { yes: '💪 Gave it my best', mostly: '👍 Solid effort', easy: '😌 Took it easy' }[h.best] || '';
   openSheet(`<h2>${esc(h.name)}</h2><p class="muted">${fmtDate(h.date)}${bestTxt ? ' · ' + bestTxt : ''}</p>
     <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmt(t.vol)}</b> lb</p>
+    ${funList(t.vol, h.id)}
     ${kmCard(h, 'Kilometres')}
     ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
     <div class="row" style="margin-top:14px"><button id="hc">Close</button><button class="danger" id="hd">Delete</button></div>`);

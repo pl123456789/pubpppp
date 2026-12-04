@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.2 — 3 Dec 2026 — How heavy is that?
+- Fun weight comparisons: a live "≈ 2.9 Honda Civics 🚗" line under the workload number, plus four comparisons when you finish (a vehicle or giant, an animal, food, something fun) and in each History entry. They're picked to give friendly numbers and use approximate typical weights.
+- The finish screen shows totals for the last 7 and 30 days (workouts, lb and two comparisons).
+
 ## v0.2.1 — 3 Dec 2026 — Kilometres
 - New Kilometres card in every workout: **warm-up** (with activity: walk, treadmill, track, bike, elliptical, run), **gym total** and **end-of-day walking**. Large − / + buttons (0.1 km) or type exact numbers like 7.85.
 - After finishing, today's workout shows a "Today's kilometres" card on the Today screen so the end-of-day total can be added that evening. Any day can also be edited later in History.
