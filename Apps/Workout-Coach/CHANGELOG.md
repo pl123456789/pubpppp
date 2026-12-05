@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.3 — 5 Dec 2026 — Combination lock
+- Weight and reps use a suitcase-style combination lock: ▲▼ on each digit (hundreds, tens, ones) with no carry, plus a .00 / .25 / .50 / .75 wheel for quarter-pound machines. Reps get a 2-digit lock. It takes much less room than the − / + buttons.
+- Tap any digit to type the number instead.
+- Set weights keep up to 2 decimals everywhere (27.25 lb). Totals still show at most 1 decimal.
+
 ## v0.3.2 — 5 Dec 2026 — The fun grid
 - The finish screen shows one grid: **Workout · 7 days · 30 days**, with the lb totals and the same 4 things in every column (e.g. 🚗 Honda Civics, 🐔 whole chickens), so you can compare at a glance. 🎲 rerolls the things.
 - lb totals of 10,000+ show whole pounds so the columns don't collide on small phones.

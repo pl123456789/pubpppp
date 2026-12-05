@@ -48,7 +48,7 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
 .tag{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:4px 4px 0 0}
 .prev{font-size:15px;color:var(--amber);margin:8px 0 4px}
-.set{display:grid;grid-template-columns:56px 1.3fr 1fr;gap:8px;align-items:center;margin:10px 0}
+.set{display:grid;grid-template-columns:56px 1.7fr 1fr;gap:8px;align-items:center;margin:10px 0}
 .check{height:60px;width:56px;border-radius:16px;font-size:28px;font-weight:800;padding:0;color:var(--muted)}
 .check.done{background:var(--green-d);border-color:var(--green);color:#fff}
 .step{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:3px;align-items:center}
@@ -56,6 +56,19 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .step input{text-align:center;font-size:21px;font-weight:800;padding:6px 0;height:52px;min-width:0}
 .step small{grid-column:1/4;text-align:center;color:var(--muted);font-size:12px;margin-top:-2px}
 .set.isdone .step input{border-color:var(--green)}
+/* suitcase combination lock: each digit spins on its own (no carry), plus a quarter-pound wheel */
+.lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0f1c24;border:1px solid var(--line);border-radius:12px;padding:3px 2px}
+.set.isdone .lock{border-color:var(--green)}
+.digits{display:flex;align-items:center;gap:2px}
+.dial{display:flex;flex-direction:column;align-items:center;width:30px}
+.dial.frac{width:36px}
+.dial button{min-height:32px;height:32px;width:100%;padding:0;font-size:12px;border-radius:8px;background:var(--card2);color:var(--muted)}
+.dial span{font-size:25px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;cursor:text;user-select:none}
+.dial.frac span{font-size:18px;line-height:1.7}
+.dial.dim span{opacity:.28}
+.lock .dot{font-size:24px;font-weight:800;align-self:center;margin:0 -1px}
+.lock small{text-align:center;color:var(--muted);font-size:12px;line-height:1.2}
+.lock input{width:100%;text-align:center;font-size:24px;font-weight:800;height:96px}
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 summary{cursor:pointer;color:var(--muted);padding:6px 0;font-weight:700}
 ul.notes{margin:6px 0;padding-left:20px}
@@ -72,7 +85,7 @@ a{color:#8fd8ff}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--green-d);border:1px solid var(--green);padding:12px 18px;border-radius:14px;z-index:30;max-width:90vw;text-align:center;font-weight:700}
 .toast[hidden]{display:none}
 .warn{border:1px solid var(--amber);color:var(--amber)}
-@media (max-width:380px){main{padding-left:8px;padding-right:8px}.card{padding:12px 10px}.set{grid-template-columns:50px 1.35fr 1fr;gap:6px}body.right .set{grid-template-columns:1.35fr 1fr 50px}.check{width:50px}.step{grid-template-columns:32px minmax(0,1fr) 32px}.step input{font-size:19px}}
+@media (max-width:380px){main{padding-left:8px;padding-right:8px}.card{padding:12px 10px}.set{grid-template-columns:50px 1.75fr 1fr;gap:6px}body.right .set{grid-template-columns:1.75fr 1fr 50px}.check{width:50px}.step{grid-template-columns:32px minmax(0,1fr) 32px}.step input{font-size:19px}}
 .kmrow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;margin:10px 0}
 .kmrow>span{font-weight:700}
 .kmrow select{margin-top:4px;padding:6px;font-size:15px}
@@ -109,7 +122,7 @@ body.left #fan>:nth-last-child(2){transform:translateX(4px)}body.left #fan>:nth-
 /* main action on the thumb side, the safe/destructive one away from it */
 body.left .acts{flex-direction:row-reverse}
 /* set rows: checkmark on the thumb side */
-body.right .set{grid-template-columns:1.3fr 1fr 56px}body.right .set>.check{order:3}
+body.right .set{grid-template-columns:1.7fr 1fr 56px}body.right .set>.check{order:3}
 body.right .card .between>button.primary{order:2}
 body.left .card.between{flex-direction:row-reverse}
 #thumbPick .sheet{border-radius:0;max-height:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
@@ -142,7 +155,7 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.3.2';
+const VERSION = '0.3.3';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -220,6 +233,7 @@ function saveActiveSoon() { clearTimeout(activeTimer); activeTimer = setTimeout(
 const $ = s => document.querySelector(s);
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtW = n => (Math.round(n * 100) / 100).toLocaleString('en-CA', { maximumFractionDigits: 2 }); // set weights: up to 2 decimals (0.25 lb machines)
 const fmtLb = n => (Math.round(n * 10) / 10).toLocaleString('en-CA', { maximumFractionDigits: 1 }); // totals: max 1 decimal
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString('en-CA');
 const exById = id => S.exercises.find(e => e.id === id);
@@ -404,7 +418,7 @@ function summaryText(h) {
     const groups = [];
     done.forEach(x => { const g = groups[groups.length - 1]; if (g && g.w === x.w) g.r.push(x.r); else groups.push({ w: x.w, r: [x.r] }); });
     const u = unit(e.kind);
-    L.push(`${e.name}: ` + groups.map(g => `${fmt(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
+    L.push(`${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
   });
   const fun = funFacts(t.vol, h.id, 1)[0];
   L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
@@ -561,11 +575,11 @@ function exerciseCard(e, i) {
   return `<article class="card" data-ex="${i}">
     <div class="between"><h2>${esc(e.name)}</h2><span class="row" style="flex:0 0 auto;gap:4px"><span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button></span></div>
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
-    <p class="prev">${prev ? `Last time: ${fmt(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}</p>
+    <p class="prev">${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}</p>
     ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''}" data-i="${i}" data-j="${j}">
       <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="Set ${j + 1} done">${s.done ? '✓' : j + 1}</button>
-      <div class="step"><button data-d="-2.5" data-f="w" aria-label="Less weight">−</button><input data-f="w" inputmode="decimal" value="${s.w}" aria-label="Weight set ${j + 1}"><button data-d="2.5" data-f="w" aria-label="More weight">+</button><small>${unit(e.kind)}</small></div>
-      <div class="step"><button data-d="-1" data-f="r" aria-label="Fewer reps">−</button><input data-f="r" inputmode="numeric" value="${s.r}" aria-label="Reps set ${j + 1}"><button data-d="1" data-f="r" aria-label="More reps">+</button><small>reps</small></div>
+      ${lockHTML('w', s.w, unit(e.kind))}
+      ${lockHTML('r', s.r, 'reps')}
     </div>`).join('')}
     <div class="row"><button class="ghost small" data-addset="${i}">+ Add set</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove set</button></div>
     <details><summary>Technique notes</summary>
@@ -594,20 +608,7 @@ function bindSession() {
       if (s.done && navigator.vibrate) navigator.vibrate(30);
       updateSummary(); saveActiveSoon();
     };
-    row.querySelectorAll('input').forEach(inp => {
-      const f = inp.dataset.f;
-      inp.onfocus = () => inp.select();
-      inp.onchange = () => {
-        const n = f === 'w' ? parseNum(inp.value, 0, 2000) : parseNum(inp.value, 0, 999);
-        if (n === null || (f === 'r' && !Number.isInteger(n))) { inp.value = s[f]; toast('Please enter a valid number'); return; }
-        setVal(i, j, f, n);
-      };
-    });
-    row.querySelectorAll('.step button').forEach(b => b.onclick = () => {
-      const f = b.dataset.f, d = Number(b.dataset.d);
-      let n = Math.max(0, Math.round((s[f] + d) * 10) / 10);
-      setVal(i, j, f, n);
-    });
+    bindLock(row, i, j, 'w'); bindLock(row, i, j, 'r');
   });
   v.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.addset]; const last = e.sets[e.sets.length - 1] || { w: 0, r: 10 }; e.sets.push({ w: last.w, r: last.r, done: false }); saveActiveSoon(); keepScroll(renderToday); });
   v.querySelectorAll('[data-rmset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.rmset]; if (e.sets.length > 1) { e.sets.pop(); saveActiveSoon(); keepScroll(renderToday); } });
@@ -620,12 +621,55 @@ function bindSession() {
   });
   $('#discard').onclick = async () => { if (await ask('Discard this session? Nothing from it will be saved to history.')) { S.active = null; save('active'); render(); } };
 }
+const FRACS = [0, 0.25, 0.5, 0.75];
+function lockHTML(f, v, label) {
+  const whole = Math.floor(v + 1e-9), fr = Math.round((v - whole) * 100);
+  const places = f === 'w' ? [100, 10, 1] : [10, 1];
+  const dials = places.map(p => { const d = Math.floor(whole / p) % 10, dim = p > 1 && whole < p;
+    return `<div class="dial ${dim ? 'dim' : ''}"><button data-p="${p}" data-dir="1" aria-label="Up">▲</button><span data-tap>${d}</span><button data-p="${p}" data-dir="-1" aria-label="Down">▼</button></div>`; }).join('');
+  const frac = f === 'w' ? `<span class="dot">.</span><div class="dial frac"><button data-p="frac" data-dir="1" aria-label="Quarter up">▲</button><span data-tap>${String(fr).padStart(2, '0')}</span><button data-p="frac" data-dir="-1" aria-label="Quarter down">▼</button></div>` : '';
+  return `<div class="lock" data-f="${f}" aria-label="${f === 'w' ? 'Weight' : 'Reps'} ${fmtW(v)}"><div class="digits">${dials}${frac}</div><small>${esc(label)}</small></div>`;
+}
+function spin(v, p, dir) {
+  const whole = Math.floor(v + 1e-9), fr = Math.round((v - whole) * 100) / 100;
+  if (p === 'frac') {
+    const k = FRACS.findIndex(x => Math.abs(x - fr) < 1e-9);
+    if (k >= 0) return whole + FRACS[(k + dir + 4) % 4];                     // .00 → .25 → .50 → .75 → .00 (no carry, like a lock)
+    const next = dir > 0 ? FRACS.find(x => x > fr) ?? 0 : [...FRACS].reverse().find(x => x < fr) ?? 0;  // odd value like .30 snaps to a quarter
+    return whole + next;
+  }
+  const d = Math.floor(whole / p) % 10, nd = (d + dir + 10) % 10;
+  return whole - d * p + nd * p + fr;
+}
+function bindLock(row, i, j, f) {
+  const lock = row.querySelector(`.lock[data-f="${f}"]`); if (!lock) return;
+  const s = S.active.entries[i].sets[j];
+  lock.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => {
+    const p = b.dataset.p === 'frac' ? 'frac' : Number(b.dataset.p);
+    setVal(i, j, f, Math.round(spin(s[f], p, Number(b.dataset.dir)) * 100) / 100);
+  });
+  lock.querySelectorAll('[data-tap]').forEach(t => t.onclick = () => {
+    lock.innerHTML = `<input inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f]}" aria-label="Type ${f === 'w' ? 'weight' : 'reps'}">`;
+    const inp = lock.querySelector('input'); inp.focus(); inp.select();
+    const done = () => {
+      const n = f === 'w' ? parseNum(inp.value, 0, 999.99) : parseNum(inp.value, 0, 99);
+      if (n === null || (f === 'r' && !Number.isInteger(n))) toast('Please enter a valid number');
+      else s[f] = Math.round(n * 100) / 100;
+      setVal(i, j, f, s[f]);
+    };
+    let fired = false; const once = () => { if (!fired) { fired = true; done(); } };
+    inp.onchange = once; inp.onblur = once;
+  });
+}
 /* Changing a set's weight/reps also fills the later sets that aren't checked yet: less typing. */
 function setVal(i, j, f, n) {
   const e = S.active.entries[i];
   e.sets[j][f] = n;
   for (let k = j + 1; k < e.sets.length; k++) if (!e.sets[k].done) e.sets[k][f] = n;
-  e.sets.forEach((s, k) => { const inp = document.querySelector(`.set[data-i="${i}"][data-j="${k}"] input[data-f="${f}"]`); if (inp) inp.value = s[f]; });
+  e.sets.forEach((s, k) => {
+    const row = document.querySelector(`.set[data-i="${i}"][data-j="${k}"]`), lock = row && row.querySelector(`.lock[data-f="${f}"]`);
+    if (lock) { lock.outerHTML = lockHTML(f, s[f], f === 'w' ? unit(e.kind) : 'reps'); bindLock(row, i, k, f); }
+  });
   updateSummary(); saveActiveSoon();
 }
 function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
@@ -807,7 +851,7 @@ function showSession(id) {
     <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmtLb(t.vol)}</b> lb</p>
     ${funList(t.vol, h.id)}
     ${kmCard(h, 'Kilometres')}
-    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmt(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
+    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmtW(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
     ${shareButtons(h.id)}
     <button class="wide" id="he" style="margin-top:10px">✏️ Edit workout</button>
     <div class="row acts" style="margin-top:14px"><button class="danger" id="hd">Delete</button><button id="hc">Close</button></div>`);
