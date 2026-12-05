@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1 — 5 Dec 2026 — Add to today's workout
+- **+ Add exercise** during a workout: pick from your library or create a new one. It's added to today only, unless you tick "Also add it to [routine]".
+- ✕ on each exercise removes it from today's workout. Your routine stays the same.
+- After finishing, the Today screen has **✏️ Add to / edit today's workout**, which opens it to add exercises or sets or to fix numbers.
+- If you edit the routine mid-workout and add exercises, the app offers to add them to the workout you're doing now.
+
 ## v0.3.0 — 4 Dec 2026 — Thumb zone (pppp design bible, rule 1)
 - First launch asks which thumb you use. Everything mirrors for left thumbs, and ◀ ▶ in the menu flips it any time.
 - New thumb bar at the bottom: the screen's main action (▶ Start workout / ✓ Finish workout / + New routine) plus a ☰ menu in your thumb's corner. The menu fans up along the thumb's arc. The old tab bar is gone.

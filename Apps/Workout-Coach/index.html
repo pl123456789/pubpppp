@@ -139,7 +139,7 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -502,7 +502,7 @@ function renderToday() {
     v.innerHTML = `
       ${totalsCard()}
       ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
-        <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${shareButtons(last.id)}</div>` : ''}
+        <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${last.date.slice(0, 10) === localISO().slice(0, 10) ? `<button class="wide" data-editlast style="margin-top:10px">✏️ Add to / edit today’s workout</button>` : ''}${shareButtons(last.id)}</div>` : ''}
       ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}
       ${S.templates.length > 1 ? `<h3>Routines</h3>${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
         <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}` : ''}
@@ -510,6 +510,7 @@ function renderToday() {
     v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startSession(b.dataset.start));
     const kc = v.querySelector('[data-kmcard]'); if (kc) bindKm(kc, last, () => save('history'));
     bindShare(v);
+    const el = v.querySelector('[data-editlast]'); if (el) el.onclick = () => editWorkout(last.id);
     return;
   }
   const a = S.active;
@@ -517,6 +518,7 @@ function renderToday() {
     <div class="card" id="summary"></div>
     ${kmCard(a, 'Kilometres')}
     ${a.entries.map((e, i) => exerciseCard(e, i)).join('')}
+    <button class="wide" id="addEx" style="min-height:56px;font-size:18px;margin-top:4px">+ Add exercise</button>
     <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
   bindSession();
@@ -527,7 +529,7 @@ function exerciseCard(e, i) {
   const prev = lastPerf(e.exId);
   const target = e.sets[0] ? e.sets[0].r : '';
   return `<article class="card" data-ex="${i}">
-    <div class="between"><h2>${esc(e.name)}</h2><span class="muted small" data-count="${i}"></span></div>
+    <div class="between"><h2>${esc(e.name)}</h2><span class="row" style="flex:0 0 auto;gap:4px"><span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button></span></div>
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
     <p class="prev">${prev ? `Last time: ${fmt(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}</p>
     ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''}" data-i="${i}" data-j="${j}">
@@ -580,6 +582,12 @@ function bindSession() {
   v.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.addset]; const last = e.sets[e.sets.length - 1] || { w: 0, r: 10 }; e.sets.push({ w: last.w, r: last.r, done: false }); saveActiveSoon(); keepScroll(renderToday); });
   v.querySelectorAll('[data-rmset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.rmset]; if (e.sets.length > 1) { e.sets.pop(); saveActiveSoon(); keepScroll(renderToday); } });
   v.querySelectorAll('[data-editex]').forEach(b => b.onclick = () => editExercise(b.dataset.editex, () => keepScroll(renderToday)));
+  $('#addEx').onclick = addToSession;
+  v.querySelectorAll('[data-rmentry]').forEach(b => b.onclick = async () => {
+    const e = S.active.entries[+b.dataset.rmentry];
+    if (!await ask(`Remove ${e.name} from today’s workout? Your routine stays the same.`, 'Remove')) return;
+    S.active.entries.splice(+b.dataset.rmentry, 1); saveActiveSoon(); keepScroll(renderToday); renderBar();
+  });
   $('#discard').onclick = async () => { if (await ask('Discard this session? Nothing from it will be saved to history.')) { S.active = null; save('active'); render(); } };
 }
 /* Changing a set's weight/reps also fills the later sets that aren't checked yet: less typing. */
@@ -592,14 +600,42 @@ function setVal(i, j, f, n) {
 }
 function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
 
+function entryFromItem(it) {
+  const ex = exById(it.exId), prev = lastPerf(it.exId);
+  const w = prev && prev.kind === ex.kind ? prev.w : it.weight; // last weight you actually used; never auto-increased
+  return { exId: ex.id, name: ex.name, kind: ex.kind, range: it.range || '', sets: Array.from({ length: it.sets }, () => ({ w, r: it.reps, done: false })) };
+}
+/* Add an exercise to the workout in progress (just for today, or also to the routine) */
+function addToSession() {
+  const inToday = new Set(S.active.entries.map(e => e.exId));
+  const t = S.templates.find(x => x.id === S.active.templateId);
+  let alsoRoutine = false;
+  const add = exId => {
+    const p = lastPerf(exId), item = { exId, sets: 3, reps: p ? p.r : 12, weight: p ? p.w : 0, range: '' };
+    S.active.entries.push(entryFromItem(item));
+    if (alsoRoutine && t && !t.items.some(i => i.exId === exId)) { t.items.push({ ...item, range: '10–12' }); save('templates'); }
+    saveActiveSoon(); closeSheet(); render();
+    const cards = document.querySelectorAll('[data-ex]'); cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`${exById(exId).name} added ${alsoRoutine && t ? 'to today and your routine' : 'to today'} ✅`);
+  };
+  const draw = () => {
+    openSheet(`<h2>Add an exercise</h2>
+      <p class="muted small">Added to today’s workout only, unless you tick the box.</p>
+      ${t ? `<label style="display:flex;gap:10px;align-items:center;color:var(--text);font-size:16px;margin:12px 0"><input type="checkbox" id="alsoR" style="width:26px;height:26px" ${alsoRoutine ? 'checked' : ''}> Also add it to “${esc(t.name)}”</label>` : ''}
+      ${S.exercises.map(x => `<button class="wide" data-addex="${x.id}" style="margin:6px 0;text-align:left" ${inToday.has(x.id) ? 'disabled' : ''}>${esc(x.name)}${inToday.has(x.id) ? ' <span class="muted small">· already in today</span>' : ''}</button>`).join('')}
+      <button class="wide primary" id="newHere" style="margin-top:10px">+ Create a new exercise</button>
+      <button class="wide ghost" id="addCancel" style="margin-top:8px">Cancel</button>`);
+    if ($('#alsoR')) $('#alsoR').onchange = e => alsoRoutine = e.target.checked;
+    $('#sheet').querySelectorAll('[data-addex]').forEach(b => b.onclick = () => add(b.dataset.addex));
+    $('#newHere').onclick = () => editExercise(null, id => { if (typeof id === 'string') add(id); }, draw);
+    $('#addCancel').onclick = closeSheet;
+  };
+  draw();
+}
 function startSession(tid) {
   const t = S.templates.find(x => x.id === tid); if (!t) return;
   S.active = { id: uid('s'), date: localISO(), templateId: t.id, name: t.name,
-    entries: t.items.filter(it => exById(it.exId)).map(it => {
-      const ex = exById(it.exId), prev = lastPerf(it.exId);
-      const w = prev && prev.kind === ex.kind ? prev.w : it.weight; // last weight you actually used; never auto-increased
-      return { exId: ex.id, name: ex.name, kind: ex.kind, range: it.range || '', sets: Array.from({ length: it.sets }, () => ({ w, r: it.reps, done: false })) };
-    }) };
+    entries: t.items.filter(it => exById(it.exId)).map(entryFromItem) };
   save('active'); render(); window.scrollTo(0, 0);
 }
 async function finishSession() {
@@ -678,6 +714,12 @@ function editTemplate(tid) {
       d.name = d.name.trim(); if (!d.name) { toast('Give the routine a name'); $('#tname').focus(); return; }
       if (orig) Object.assign(orig, d); else S.templates.push(d);
       await save('templates'); closeSheet(); renderTemplates(); toast('Routine saved ✅');
+      if (S.active && S.active.templateId === d.id) {
+        const missing = d.items.filter(it => exById(it.exId) && !S.active.entries.some(e => e.exId === it.exId));
+        if (missing.length && await ask(`Add ${missing.map(it => exById(it.exId).name).join(', ')} to the workout you’re doing now?`, 'Add to today')) {
+          missing.forEach(it => S.active.entries.push(entryFromItem(it))); await save('active'); toast('Added to today’s workout ✅');
+        }
+      }
     };
     if (orig) $('#delT').onclick = async () => { if (!await ask(`Delete “${orig.name}”? Your workout history stays.`)) return; S.templates = S.templates.filter(t => t !== orig); await save('templates'); closeSheet(); renderTemplates(); };
   };
