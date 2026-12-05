@@ -82,6 +82,9 @@ a{color:#8fd8ff}
 .tot .l{color:var(--muted);font-size:14px}
 .tot b{text-align:right;font-size:19px}
 .tot b.g{color:var(--green)}
+[data-fungrid] .tot{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));column-gap:10px}
+[data-fungrid] .tot .l{font-size:14px;line-height:1.2}
+.card [data-fungrid]{background:transparent;padding:10px 0 0;margin:8px 0 0;border-top:1px solid var(--line);border-radius:0}
 @media (max-width:380px){.tot{grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr));gap:6px 5px}.tot b{font-size:17px}.tot .l{font-size:13px}}
 /* ---- Thumb zone (pppp design bible rule 1): actions + menu at the bottom, menu in the thumb's corner, mirrored for lefties ---- */
 .tbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1218;border-top:1px solid var(--line)}
@@ -139,7 +142,7 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -269,7 +272,7 @@ const THINGS = [
   { k: 'big', one: 'orca', many: 'orcas', lb: 8000, e: '🐋' },
   { k: 'big', one: 'T. rex', many: 'T. rexes', lb: 15000, e: '🦖' },
   { k: 'big', one: 'blue whale', many: 'blue whales', lb: 300000, e: '🐳' },
-  { k: 'big', one: 'empty shipping container', many: 'empty shipping containers', lb: 5000, e: '📦' },
+  { k: 'big', one: 'empty shipping container', many: 'shipping containers', lb: 5000, e: '📦' },
   // animals
   { k: 'animal', one: 'bull moose', many: 'bull moose', lb: 1200, e: '🫎' },
   { k: 'animal', one: 'polar bear', many: 'polar bears', lb: 1000, e: '🐻‍❄️' },
@@ -278,8 +281,8 @@ const THINGS = [
   { k: 'animal', one: 'horse', many: 'horses', lb: 1100, e: '🐎' },
   { k: 'animal', one: 'dairy cow', many: 'dairy cows', lb: 1500, e: '🐄' },
   { k: 'animal', one: 'giant panda', many: 'giant pandas', lb: 220, e: '🐼' },
-  { k: 'animal', one: 'silverback gorilla', many: 'silverback gorillas', lb: 350, e: '🦍' },
-  { k: 'animal', one: 'emperor penguin', many: 'emperor penguins', lb: 75, e: '🐧' },
+  { k: 'animal', one: 'silverback gorilla', many: 'gorillas', lb: 350, e: '🦍' },
+  { k: 'animal', one: 'emperor penguin', many: 'penguins', lb: 75, e: '🐧' },
   { k: 'animal', one: 'golden retriever', many: 'golden retrievers', lb: 65, e: '🐕' },
   { k: 'animal', one: 'beaver', many: 'beavers', lb: 50, e: '🦫' },
   { k: 'animal', one: 'chinook salmon', many: 'chinook salmon', lb: 25, e: '🐟' },
@@ -289,26 +292,26 @@ const THINGS = [
   // food
   { k: 'food', one: 'whole chicken', many: 'whole chickens', lb: 5, e: '🐔' },
   { k: 'food', one: 'watermelon', many: 'watermelons', lb: 20, e: '🍉' },
-  { k: 'food', one: 'Thanksgiving turkey', many: 'Thanksgiving turkeys', lb: 15, e: '🦃' },
+  { k: 'food', one: 'Thanksgiving turkey', many: 'turkeys', lb: 15, e: '🦃' },
   { k: 'food', one: 'pineapple', many: 'pineapples', lb: 3, e: '🍍' },
-  { k: 'food', one: 'Halloween pumpkin', many: 'Halloween pumpkins', lb: 15, e: '🎃' },
-  { k: 'food', one: 'bag of potatoes (10 lb)', many: 'bags of potatoes (10 lb)', lb: 10, e: '🥔' },
-  { k: 'food', one: 'wheel of Parmesan', many: 'wheels of Parmesan', lb: 85, e: '🧀' },
-  { k: 'food', one: '4 L jug of maple syrup', many: '4 L jugs of maple syrup', lb: 11.6, e: '🍁' },
+  { k: 'food', one: 'Halloween pumpkin', many: 'pumpkins', lb: 15, e: '🎃' },
+  { k: 'food', one: 'bag of potatoes (10 lb)', many: 'potato sacks', lb: 10, e: '🥔' },
+  { k: 'food', one: 'wheel of Parmesan', many: 'Parmesan wheels', lb: 85, e: '🧀' },
+  { k: 'food', one: '4 L jug of maple syrup', many: 'maple syrup jugs', lb: 11.6, e: '🍁' },
   { k: 'food', one: 'large pizza', many: 'large pizzas', lb: 2, e: '🍕' },
   { k: 'food', one: 'pound of butter', many: 'pounds of butter', lb: 1, e: '🧈' },
   { k: 'food', one: 'loaf of bread', many: 'loaves of bread', lb: 1.5, e: '🍞' },
   { k: 'food', one: 'coconut', many: 'coconuts', lb: 1.5, e: '🥥' },
   // fun
-  { k: 'fun', one: 'gold bar (400 oz)', many: 'gold bars (400 oz)', lb: 27.4, e: '🥇' },
+  { k: 'fun', one: 'gold bar (400 oz)', many: 'gold bars', lb: 27.4, e: '🥇' },
   { k: 'fun', one: 'Stanley Cup', many: 'Stanley Cups', lb: 34.5, e: '🏆' },
   { k: 'fun', one: 'curling stone', many: 'curling stones', lb: 42, e: '🥌' },
   { k: 'fun', one: 'full beer keg', many: 'full beer kegs', lb: 160, e: '🍺' },
-  { k: 'fun', one: 'Olympic barbell', many: 'Olympic barbells', lb: 45, e: '🏋️' },
+  { k: 'fun', one: 'Olympic barbell', many: 'barbells', lb: 45, e: '🏋️' },
   { k: 'fun', one: 'bowling ball', many: 'bowling balls', lb: 16, e: '🎳' },
   { k: 'fun', one: 'car tire', many: 'car tires', lb: 22, e: '🛞' },
-  { k: 'fun', one: 'bag of concrete (80 lb)', many: 'bags of concrete (80 lb)', lb: 80, e: '🧱' },
-  { k: 'fun', one: 'water-cooler jug', many: 'water-cooler jugs', lb: 42, e: '💧' },
+  { k: 'fun', one: 'bag of concrete (80 lb)', many: 'concrete bags', lb: 80, e: '🧱' },
+  { k: 'fun', one: 'water-cooler jug', many: 'water jugs', lb: 42, e: '💧' },
   { k: 'fun', one: 'basketball', many: 'basketballs', lb: 1.4, e: '🏀' },
   { k: 'fun', one: 'hockey puck', many: 'hockey pucks', lb: 0.375, e: '🏒' },
   { k: 'fun', one: 'pickleball', many: 'pickleballs', lb: 0.05, e: '🥒' },
@@ -330,6 +333,34 @@ function funFacts(vol, _seed, n = 4) {
     return `${t.e} ${num} ${num === '1' ? t.one : t.many}`;
   });
 }
+/* The fun game: the same 4 things across every column (workout / 7 days / 30 days), so you can compare at a glance */
+function gridItems(vols) {
+  const nz = vols.filter(v => v > 0); if (!nz.length) return [];
+  const lo = Math.min(...nz), hi = Math.max(...nz);
+  const fits = THINGS.filter(t => lo / t.lb >= 0.5 && hi / t.lb <= 100000);
+  const out = [];
+  for (const k of shuffle(['big', 'animal', 'food', 'fun'])) { const c = fits.filter(t => t.k === k); if (c.length) out.push(pick(c)); }
+  for (const t of shuffle(fits)) { if (out.length >= 4) break; if (!out.includes(t)) out.push(t); }
+  return out.slice(0, 4);
+}
+const fmtCount = c => !(c > 0) ? '–' : c < 10 ? String(Math.round(c * 10) / 10) : c >= 100000 ? Math.round(c / 1000) + 'k' : Math.round(c).toLocaleString('en-CA');
+function funRows(vols) {
+  return gridItems(vols).map(t => `<span class="l">${t.e} ${esc(t.many)}</span>${vols.map(v => `<b>${fmtCount(v / t.lb)}</b>`).join('')}`).join('');
+}
+function funGrid(cols, withHeader = true) {
+  const vols = cols.map(c => c.vol);
+  if (!vols.some(v => v > 0)) return '';
+  return `<div class="item-edit" data-fungrid='${esc(JSON.stringify(cols))}' data-hdr="${withHeader ? 1 : 0}">
+    <div class="between"><b>${pick(FUN_HEADS)}</b><button class="ghost" data-regrid aria-label="Show different things" style="min-height:40px;padding:4px 10px">🎲</button></div>
+    <div class="tot" style="margin-top:6px">
+      ${withHeader ? `<span></span>${cols.map(c => `<span class="h">${esc(c.label)}</span>`).join('')}<span class="l">lb lifted</span>${vols.map(v => `<b class="g">${v >= 100000 ? Math.round(v / 1000) + 'k' : v >= 10000 ? Math.round(v).toLocaleString('en-CA') : fmtLb(v)}</b>`).join('')}` : ''}
+      ${funRows(vols)}
+    </div><div class="muted small" style="margin-top:6px">Fun estimates using typical weights.</div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-regrid]'); if (!b) return;
+  const box = b.closest('[data-fungrid]'); box.outerHTML = funGrid(JSON.parse(box.dataset.fungrid), box.dataset.hdr === '1');
+});
 const FUN_HEADS = ['That’s about the same as…', 'You just moved the weight of…', 'Equivalent to lifting…', 'Same as hauling…', 'Picture lifting…', 'That’s roughly…'];
 function funList(vol, seed) {
   const f = funFacts(vol, seed);
@@ -352,15 +383,14 @@ function totalsCard() {
   if (!S.history.length) return '';
   const p = [periodStats(localDay(0)), periodStats(localDay(6)), periodStats(localDay(29))];
   const all = periodStats('0000');
-  const f = funFacts(p[2].vol, 'month' + localDay(0), 1)[0];
   const cell = (x, g) => `<b class="${g ? 'g' : ''}">${x}</b>`;
   return `<div class="card"><div class="tot">
       <span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
-      <span class="l">lb lifted</span>${p.map(x => cell(x.vol >= 100000 ? Math.round(x.vol / 1000) + 'k' : fmtLb(x.vol), 1)).join('')}
+      <span class="l">lb lifted</span>${p.map(x => cell(x.vol >= 100000 ? Math.round(x.vol / 1000) + 'k' : x.vol >= 10000 ? Math.round(x.vol).toLocaleString('en-CA') : fmtLb(x.vol), 1)).join('')}
       <span class="l">km walked</span>${p.map(x => cell(fmtKm(x.km))).join('')}
       <span class="l">workouts</span>${p.map(x => cell(x.n)).join('')}
     </div>
-    ${f ? `<p class="small" style="margin-top:10px">30 days ≈ ${esc(f)}</p>` : ''}
+    ${funGrid([{ label: 'Today', vol: p[0].vol }, { label: '7 days', vol: p[1].vol }, { label: '30 days', vol: p[2].vol }], false)}
     <p class="muted small">All-time: ${fmtLb(all.vol)} lb · ${fmtKm(all.km)} km · ${all.n} workouts</p></div>`;
 }
 
@@ -642,8 +672,8 @@ async function finishSession() {
   const t = sessionTotals(S.active);
   if (!t.done && !await ask('No sets are checked yet. Save this workout anyway?')) return;
   openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
-    ${funList(t.vol, S.active.id)}
-    ${periodTotals(t.vol, S.active.id)}
+    ${(() => { const w = periodStats(localDay(6)).vol + t.vol, m = periodStats(localDay(29)).vol + t.vol;
+      return funGrid([{ label: 'Workout', vol: t.vol }, { label: '7 days', vol: w }, { label: '30 days', vol: m }]); })()}
     <div class="best">
       <button data-best="yes">💪 Yes — I gave it my best</button>
       <button data-best="mostly">👍 Mostly — solid effort</button>

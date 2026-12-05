@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2 — 5 Dec 2026 — The fun grid
+- The finish screen shows one grid: **Workout · 7 days · 30 days**, with the lb totals and the same 4 things in every column (e.g. 🚗 Honda Civics, 🐔 whole chickens), so you can compare at a glance. 🎲 rerolls the things.
+- lb totals of 10,000+ show whole pounds so the columns don't collide on small phones.
+- The Today scoreboard gets the same fun rows under Today / 7 days / 30 days.
+
 ## v0.3.1 — 5 Dec 2026 — Add to today's workout
 - **+ Add exercise** during a workout: pick from your library or create a new one. It's added to today only, unless you tick "Also add it to [routine]".
 - ✕ on each exercise removes it from today's workout. Your routine stays the same.
