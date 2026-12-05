@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 — 5 Dec 2026 — Dashboard + Samsung Health import
+- 📥 Import Samsung Health: pick the export ZIP (or the step_daily_trend CSV) and the app reads daily steps and km on the phone. Re-importing adds new days without doubling. Tested with the real 1 Dec 2026 export: 545 days, 1,218 km since 1 Sep.
+- 📊 Dashboard (☰ → Dashboard):
+  - #obbg route across Canada: km since the start date, where you are, the next stop
+  - Walking: today / 7 / 30 days, a 14-day chart with the goal line, goal days, streak, average and best day
+  - Lifting: workouts, lb, lb per week for 8 weeks, a fun comparison
+  - Personal bests (heaviest completed set per exercise)
+  - Consistency: weeks in a row, active days
+- The daily walking goal and the #obbg start date can be changed under More. Walking km anywhere in the app uses the Samsung data when it's there.
+- Backups now include the walking data and settings.
+
 ## v0.3.3 — 5 Dec 2026 — Combination lock
 - Weight and reps use a suitcase-style combination lock: ▲▼ on each digit (hundreds, tens, ones) with no carry, plus a .00 / .25 / .50 / .75 wheel for quarter-pound machines. Reps get a 2-digit lock. It takes much less room than the − / + buttons.
 - Tap any digit to type the number instead.

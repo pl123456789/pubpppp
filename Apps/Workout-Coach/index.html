@@ -130,6 +130,12 @@ body.left .card.between{flex-direction:row-reverse}
 #thumbPick button{min-height:96px;font-size:20px;font-weight:800}
 #ask{align-items:flex-end}
 .discard{display:block;margin:18px auto 0;background:none;border:0;color:#ffb3b3;text-decoration:underline;min-height:44px}
+.chart{position:relative;display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:14px;padding-bottom:18px}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.chart .barv{width:100%;background:#3b5568;border-radius:4px 4px 0 0}
+.chart .barv.hit{background:var(--green)}
+.chart .col span{position:absolute;bottom:-18px;font-size:11px;color:var(--muted)}
+.chart .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--amber);z-index:1;margin-bottom:18px}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -142,6 +148,7 @@ body.left .card.between{flex-direction:row-reverse}
   <button data-tab="more">⚙️ More</button>
   <button data-tab="history">📅 History</button>
   <button data-tab="templates">📋 Routines</button>
+  <button data-tab="dash">📊 Dashboard</button>
   <button data-tab="today">🏋️ Today</button>
 </nav>
 <div class="tbar"><button class="primary" id="barAct" hidden></button><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></div>
@@ -155,7 +162,7 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.3.3';
+const VERSION = '0.4.0';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -224,7 +231,7 @@ const Store = {
   }
 };
 
-const S = { exercises: [], templates: [], history: [], active: null, tab: 'today', persisted: false };
+const S = { exercises: [], templates: [], history: [], active: null, walk: {}, settings: { goalKm: 15, startDate: '2026-09-01' }, tab: 'today', persisted: false };
 async function save(...keys) { for (const k of keys) { try { await Store.set(k, S[k]); } catch (e) { toast('⚠️ Could not save: ' + e.message); } } }
 let activeTimer = null;
 function saveActiveSoon() { clearTimeout(activeTimer); activeTimer = setTimeout(() => save('active'), 250); }
@@ -387,11 +394,16 @@ document.addEventListener('click', e => {
 
 /* Scoreboard on the Today screen: today, last 7 days, last 30 days (local dates) */
 const localDay = back => new Date(Date.now() - back * 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+/* km per day: Samsung Health import first, otherwise the km logged with a workout */
+function kmByDay(fromDay, toDay = '9999') {
+  const m = {};
+  S.history.forEach(h => { const d = h.date.slice(0, 10); if (d < fromDay || d > toDay) return; const k = h.km || {}, v = k.day ?? k.gym ?? k.warm ?? 0; m[d] = Math.max(m[d] || 0, v); });
+  Object.entries(S.walk).forEach(([d, w]) => { if (d >= fromDay && d <= toDay) m[d] = w.km; });
+  return m;
+}
 function periodStats(fromDay) {
   const hs = S.history.filter(h => h.date.slice(0, 10) >= fromDay);
-  const perDay = {};
-  hs.forEach(h => { const k = h.km || {}, v = k.day ?? k.gym ?? k.warm ?? 0, d = h.date.slice(0, 10); perDay[d] = Math.max(perDay[d] || 0, v); });
-  return { n: hs.length, vol: hs.reduce((a, h) => a + sessionTotals(h).vol, 0), km: Object.values(perDay).reduce((a, x) => a + x, 0) };
+  return { n: hs.length, vol: hs.reduce((a, h) => a + sessionTotals(h).vol, 0), km: Object.values(kmByDay(fromDay)).reduce((a, x) => a + x, 0) };
 }
 function totalsCard() {
   if (!S.history.length) return '';
@@ -532,9 +544,9 @@ function renderBar() {
   document.querySelectorAll('#fan [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === S.tab));
 }
 function render() {
-  const titles = { today: S.active ? S.active.name : 'Today', templates: 'Routines', history: 'History', more: 'More' };
+  const titles = { today: S.active ? S.active.name : 'Today', dash: 'Dashboard', templates: 'Routines', history: 'History', more: 'More' };
   $('#title').textContent = titles[S.tab];
-  ({ today: renderToday, templates: renderTemplates, history: renderHistory, more: renderMore })[S.tab]();
+  ({ today: renderToday, dash: renderDash, templates: renderTemplates, history: renderHistory, more: renderMore })[S.tab]();
   renderBar();
 }
 
@@ -908,6 +920,149 @@ function editWorkout(id) {
   draw();
 }
 
+/* ---------- Samsung Health import (export ZIP or the step_daily_trend CSV), read on the device ---------- */
+async function unzipFind(buf, re) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let eocd = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('That file isn’t a ZIP');
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true), out = [];
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    if (re.test(name)) {
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u8.subarray(start, start + csize);
+      let text;
+      if (method === 0) text = dec.decode(data);
+      else if (method === 8) text = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      else throw new Error('Unsupported ZIP compression');
+      out.push({ name, text });
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+/* Samsung's daily step summary: first line is metadata, second is the header. source_type -2 = all devices combined. */
+function parseStepTrend(text) {
+  const rows = parseCSV(text); if (rows.length < 3) return {};
+  const h = rows[1], col = n => h.findIndex(x => x === n || x.endsWith('.' + n));
+  const iDay = col('day_time'), iCount = col('count'), iDist = col('distance'), iSrc = col('source_type');
+  if (iDay < 0 || iCount < 0) throw new Error('This CSV has no daily step columns');
+  const days = {};
+  rows.slice(2).forEach(r => {
+    if (r.length <= iDay || !r[iDay]) return;
+    if (iSrc >= 0 && r[iSrc] !== '' && r[iSrc] !== '-2') return;
+    const raw = r[iDay], d = /^\d+$/.test(raw) ? new Date(Number(raw)).toISOString().slice(0, 10) : raw.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    days[d] = { steps: Math.round(Number(r[iCount]) || 0), km: Math.round((Number(r[iDist]) || 0) / 10) / 100 };
+  });
+  return days;
+}
+async function importSamsung(files) {
+  let days = {};
+  for (const f of files) {
+    if (/\.zip$/i.test(f.name)) {
+      const hits = await unzipFind(await f.arrayBuffer(), /step_daily_trend[^/]*\.csv$/i);
+      if (!hits.length) throw new Error('No daily steps file found in that ZIP');
+      hits.forEach(x => Object.assign(days, parseStepTrend(x.text)));
+    } else Object.assign(days, parseStepTrend(await f.text()));
+  }
+  const keys = Object.keys(days).sort(); if (!keys.length) throw new Error('No step data found');
+  Object.assign(S.walk, days); S.settings.lastImport = localISO(); S.settings.walkTo = Object.keys(S.walk).sort().at(-1);
+  await save('walk', 'settings');
+  return { n: keys.length, from: keys[0], to: keys.at(-1) };
+}
+function importButton() {
+  return `<button class="wide" data-import style="margin-top:8px">📥 Import Samsung Health</button><input type="file" data-importfile accept=".zip,.csv,application/zip,text/csv" multiple hidden>`;
+}
+function bindImport(root, after) {
+  const b = root.querySelector('[data-import]'), f = root.querySelector('[data-importfile]'); if (!b) return;
+  b.onclick = () => f.click();
+  f.onchange = async () => {
+    if (!f.files.length) return;
+    b.textContent = '⏳ Reading…'; b.disabled = true;
+    try { const r = await importSamsung([...f.files]); toast(`Imported ${r.n} days of walking (${fmtDate(r.from + 'T12:00')} → ${fmtDate(r.to + 'T12:00')}) ✅`); }
+    catch (e) { toast('⚠️ ' + e.message); }
+    f.value = ''; after();
+  };
+}
+
+/* ---------- DASHBOARD ---------- */
+/* #obbg virtual route east from Abbotsford (approximate highway km) */
+const ROUTE = [['Abbotsford', 0], ['Hope', 75], ['Merritt', 190], ['Kamloops', 277], ['Revelstoke', 489], ['Golden', 637], ['Banff', 779], ['Calgary', 907],
+  ['Medicine Hat', 1200], ['Saskatchewan border', 1250], ['Swift Current', 1420], ['Moose Jaw', 1595], ['Regina', 1666], ['Brandon', 2016], ['Winnipeg', 2230],
+  ['Kenora', 2440], ['Thunder Bay', 2930], ['Sault Ste. Marie', 3630], ['Sudbury', 3930], ['Ottawa', 4410], ['Montreal', 4610], ['Quebec City', 4860], ['Moncton', 5580], ['Halifax', 5840]];
+const bars = (items, max, goal) => `<div class="chart">${goal ? `<i class="goal" style="bottom:${Math.min(100, goal / max * 100)}%"></i>` : ''}${items.map(x => `<div class="col"><div class="barv ${x.hit ? 'hit' : ''}" style="height:${max ? Math.max(x.v ? 2 : 0, x.v / max * 100) : 0}%"></div><span>${esc(x.l)}</span></div>`).join('')}</div>`;
+function renderDash() {
+  const v = $('#view'), today = localDay(0), goal = S.settings.goalKm || 15;
+  // walking
+  const km30 = kmByDay(localDay(29)), km7 = kmByDay(localDay(6)), sum = o => Object.values(o).reduce((a, x) => a + x, 0);
+  const allKm = kmByDay('0000'), days = Object.keys(allKm).sort();
+  const sinceStart = sum(kmByDay(S.settings.startDate || '2026-09-01'));
+  // streak of goal days; recent days with no data yet (not imported) are skipped, not counted as misses
+  let streak = 0, started = false; for (let b = 0; b < 4000; b++) { const d = localDay(b); if (allKm[d] === undefined && !started) continue; started = true; if ((allKm[d] || 0) >= goal) streak++; else if (b === 0) continue; else break; }
+  const best = days.reduce((m, d) => allKm[d] > (allKm[m] || 0) ? d : m, days[0]);
+  const hit30 = Object.values(km30).filter(x => x >= goal).length;
+  const tw = S.walk[today];
+  const last14 = Array.from({ length: 14 }, (_, k) => { const d = localDay(13 - k); return { l: String(Number(d.slice(8))), v: allKm[d] || 0, hit: (allKm[d] || 0) >= goal }; });
+  // route
+  let at = ROUTE[0], next = ROUTE.at(-1);
+  for (let k = 0; k < ROUTE.length; k++) { if (ROUTE[k][1] <= sinceStart) at = ROUTE[k]; else { next = ROUTE[k]; break; } }
+  const pct = Math.min(100, sinceStart / ROUTE.at(-1)[1] * 100);
+  // lifting
+  const p7 = periodStats(localDay(6)), p30 = periodStats(localDay(29)), all = periodStats('0000');
+  const weeks = Array.from({ length: 8 }, (_, k) => { const end = localDay(7 * (7 - k)), start = localDay(7 * (7 - k) + 6);
+    const vol = S.history.filter(h => { const d = h.date.slice(0, 10); return d >= start && d <= end; }).reduce((a, h) => a + sessionTotals(h).vol, 0);
+    return { l: k === 7 ? 'now' : `-${7 - k}w`, v: vol }; });
+  const fun = funFacts(p30.vol, '', 1)[0];
+  // personal bests: heaviest completed set per exercise
+  const pb = {};
+  S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
+  // consistency
+  let wkStreak = 0; for (let k = 0; ; k++) { const end = localDay(7 * k), start = localDay(7 * k + 6); if (S.history.some(h => { const d = h.date.slice(0, 10); return d >= start && d <= end; })) wkStreak++; else if (k === 0) continue; else break; }
+  const active30 = new Set([...S.history.filter(h => h.date.slice(0, 10) >= localDay(29)).map(h => h.date.slice(0, 10)), ...Object.keys(km30).filter(d => (S.walk[d]?.steps || 0) >= 10000 || km30[d] >= goal)]).size;
+  const walkTo = S.settings.walkTo;
+  v.innerHTML = `
+    <div class="card"><h3 style="margin-top:0">🚶 #obbg · Walking across Canada</h3>
+      <div class="big">${fmtKm(Math.round(sinceStart))} km</div><p class="muted small">since ${fmtDate((S.settings.startDate || '2026-09-01') + 'T12:00')}</p>
+      <div class="bar" style="height:12px"><i style="width:${pct}%"></i></div>
+      <p>📍 Past <b>${esc(at[0])}</b> · next stop <b>${esc(next[0])}</b> in ${fmtKm(Math.max(0, Math.round(next[1] - sinceStart)))} km</p>
+      <p class="muted small">Virtual route to Halifax (${fmtKm(ROUTE.at(-1)[1])} km), approximate highway distances.</p></div>
+    <div class="card"><h3 style="margin-top:0">👟 Walking</h3>
+      <div class="tot"><span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
+        <span class="l">km</span><b class="g">${fmtKm(Math.round((allKm[today] || 0) * 10) / 10)}</b><b class="g">${fmtKm(Math.round(sum(km7)))}</b><b class="g">${fmtKm(Math.round(sum(km30)))}</b>
+        <span class="l">steps</span><b>${tw ? tw.steps.toLocaleString('en-CA') : '–'}</b><b>${fmtLb(Object.keys(km7).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b><b>${fmtLb(Object.keys(km30).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b></div>
+      ${bars(last14, Math.max(goal * 1.3, ...last14.map(x => x.v)), goal)}
+      <div class="stats four" style="margin-top:10px"><div><b>${hit30}/30</b><span>days at ${goal} km+</span></div><div><b>${streak}</b><span>day ${goal} km streak</span></div>
+        <div><b>${fmtKm(Math.round(sum(km30) / 30 * 10) / 10)}</b><span>km/day, 30 days</span></div><div><b>${best ? fmtKm(Math.round(allKm[best] * 10) / 10) : '–'}</b><span>best day${best ? ' · ' + new Date(best + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</span></div></div>
+      <p class="muted small">${walkTo ? `Samsung Health data up to ${fmtDate(walkTo + 'T12:00')}.` : 'No Samsung Health data yet. Days use the km from your workouts.'}</p>
+      ${importButton()}</div>
+    <div class="card"><h3 style="margin-top:0">🏋️ Lifting</h3>
+      <div class="stats four"><div><b>${p7.n}</b><span>workouts, 7 days</span></div><div><b>${p30.n}</b><span>workouts, 30 days</span></div>
+        <div><b>${fmtLb(p30.vol)}</b><span>lb, 30 days</span></div><div><b>${fmtLb(all.vol)}</b><span>lb all-time</span></div></div>
+      ${bars(weeks, Math.max(1, ...weeks.map(x => x.v)))}<p class="muted small" style="text-align:center">lb lifted per week</p>
+      ${fun ? `<p>30 days ≈ ${esc(fun)}</p>` : ''}</div>
+    <div class="card"><h3 style="margin-top:0">🏆 Personal bests</h3>
+      ${Object.values(pb).length ? Object.values(pb).map(x => `<div class="list-item"><div><b>${esc(x.name)}</b><div class="muted small">${fmtDate(x.d)}</div></div><b>${fmtW(x.w)} ${unit(x.kind)} × ${x.r}</b></div>`).join('') : '<p class="muted">Finish a workout to set your first bests.</p>'}
+      <p class="muted small">Heaviest completed set for each exercise.</p></div>
+    <div class="card"><h3 style="margin-top:0">🔥 Consistency</h3>
+      <div class="stats"><div><b>${wkStreak}</b><span>weeks in a row with a workout</span></div><div><b>${active30}/30</b><span>active days</span></div><div><b>${all.n}</b><span>workouts all-time</span></div></div>
+      <p class="muted small">Active = a workout, ${goal} km+, or 10,000+ steps. Rest days never break anything.</p></div>`;
+  bindImport(v, renderDash);
+}
+
 /* ---------- MORE: install, backup, export ---------- */
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.tab === 'more') renderMore(); });
@@ -923,6 +1078,12 @@ function renderMore() {
        <b>iPhone (Safari):</b> Share button → <i>Add to Home Screen</i>.<br>
        <b>Computer (Chrome/Edge):</b> install icon at the right of the address bar.</p>`}
     </div>
+    <div class="card" data-impcard><h2>📥 Samsung Health</h2>
+      <p class="muted small">Bring in your daily steps and km. In Samsung Health: <b>⋮ → Settings → Download personal data</b>, then pick the ZIP here (or the file with <i>step_daily_trend</i> in its name). It’s read on this phone only. Re-import any time; newer days are added.</p>
+      ${importButton()}
+      <p class="muted small" style="margin-top:8px">${S.settings.walkTo ? `${Object.keys(S.walk).length} days imported, up to ${fmtDate(S.settings.walkTo + 'T12:00')}.` : 'Nothing imported yet.'}</p>
+      <div class="row"><div><label for="goalKm">Daily walking goal (km)</label><input id="goalKm" inputmode="decimal" value="${S.settings.goalKm}"></div>
+      <div><label for="startD">#obbg start date</label><input id="startD" type="date" value="${S.settings.startDate}"></div></div></div>
     <div class="card"><h2>💾 Backup</h2>
       <p class="muted small">Your data lives only on this device. Make a backup now and then — especially before clearing browser data.</p>
       <button class="wide" id="bk">Download backup (JSON)</button>
@@ -932,9 +1093,12 @@ function renderMore() {
     <div class="card small"><p><b>Storage:</b> ${storeTxt}${S.persisted ? ' · protected from auto-cleanup' : ''}</p>
       <p><b>Data:</b> ${S.exercises.length} exercises · ${S.templates.length} routines · ${S.history.length} workouts</p>
       <p class="muted">Workout Coach v${VERSION} · a pleeplaaplooplee project</p></div>`;
+  bindImport(v.querySelector('[data-impcard]'), renderMore);
+  $('#goalKm').onchange = e => { const n = parseNum(e.target.value, 1, 100); if (n === null) { e.target.value = S.settings.goalKm; return; } S.settings.goalKm = n; save('settings'); toast('Goal saved ✅'); };
+  $('#startD').onchange = e => { if (e.target.value) { S.settings.startDate = e.target.value; save('settings'); toast('Start date saved ✅'); } };
   if ($('#install')) $('#install').onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderMore(); };
   $('#bk').onclick = () => {
-    download(`workout-coach-backup-${localISO().slice(0, 10)}.json`, JSON.stringify({ app: 'workout-coach', version: VERSION, exported: localISO(), exercises: S.exercises, templates: S.templates, history: S.history, active: S.active }, null, 2), 'application/json');
+    download(`workout-coach-backup-${localISO().slice(0, 10)}.json`, JSON.stringify({ app: 'workout-coach', version: VERSION, exported: localISO(), exercises: S.exercises, templates: S.templates, history: S.history, active: S.active, walk: S.walk, settings: S.settings }, null, 2), 'application/json');
     toast('Backup downloaded');
   };
   $('#rs').onclick = () => $('#rf').click();
@@ -944,8 +1108,8 @@ function renderMore() {
       const j = JSON.parse(await f.text());
       if (j.app !== 'workout-coach' || !Array.isArray(j.history) || !Array.isArray(j.exercises) || !Array.isArray(j.templates)) throw new Error('Not a Workout Coach backup');
       if (!await ask(`Restore backup from ${j.exported ? fmtDate(j.exported) : 'file'}? It has ${j.history.length} workouts and will REPLACE what’s on this device.`)) return;
-      S.exercises = j.exercises; S.templates = j.templates; S.history = j.history; S.active = j.active || null;
-      await save('exercises', 'templates', 'history', 'active'); toast('Backup restored ✅'); render();
+      S.exercises = j.exercises; S.templates = j.templates; S.history = j.history; S.active = j.active || null; S.walk = j.walk || {}; if (j.settings) S.settings = { ...S.settings, ...j.settings };
+      await save('exercises', 'templates', 'history', 'active', 'walk', 'settings'); toast('Backup restored ✅'); render();
     } catch (err) { toast('⚠️ ' + err.message); }
     e.target.value = '';
   };
@@ -967,6 +1131,7 @@ function renderMore() {
   await Store.open();
   let ex, tp, hi, ac;
   try { [ex, tp, hi, ac] = await Promise.all(['exercises', 'templates', 'history', 'active'].map(k => Store.get(k))); } catch {}
+  try { const [wk, st] = await Promise.all([Store.get('walk'), Store.get('settings')]); if (wk) S.walk = wk; if (st) S.settings = { ...S.settings, ...st }; } catch {}
   if (!ex) {
     // First run: seed from prototype v0.1 (picks up any weights edited in v0.1 if it ran on this same site)
     S.exercises = JSON.parse(JSON.stringify(SEED_EXERCISES));
