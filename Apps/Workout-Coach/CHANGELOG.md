@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.1 — 5 Dec 2026 — Little goals
+- 🎯 Goals built around an every-other-day schedule (you can change it under More):
+  - Today: 💪 Workout day / 😌 Rest day (streak safe) / ✅ Done / 🌱 Fresh start (no guilt), on the Today screen and the Dashboard
+  - Schedule streak: workouts done on plan. Planned rest days never break it. The finish pop-up shows your streak.
+  - Progress bars for walking 15 km today and workouts in the last 7 days
+  - Walking streaks (15 km days, 10k-step days) and active rest days (a rest day where you still walked your goal)
+  - Next-up milestones with progress bars (lb lifted, workout count, workouts in a row) and earned badges
+- Every weight comparison now shows at least 2 things with a 🎲 to reroll: the live line during workouts, the dashboard lifting grid and the copy summary.
+
 ## v0.4.0 — 5 Dec 2026 — Dashboard + Samsung Health import
 - 📥 Import Samsung Health: pick the export ZIP (or the step_daily_trend CSV) and the app reads daily steps and km on the phone. Re-importing adds new days without doubling. Tested with the real 1 Dec 2026 export: 545 days, 1,218 km since 1 Sep.
 - 📊 Dashboard (☰ → Dashboard):

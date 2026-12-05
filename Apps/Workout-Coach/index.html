@@ -136,6 +136,14 @@ body.left .card.between{flex-direction:row-reverse}
 .chart .barv.hit{background:var(--green)}
 .chart .col span{position:absolute;bottom:-18px;font-size:11px;color:var(--muted)}
 .chart .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--amber);z-index:1;margin-bottom:18px}
+.funline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;margin-top:6px}
+.funline button{min-height:40px;padding:4px 10px;flex:0 0 auto}
+.goal-today{display:flex;align-items:center;gap:12px}
+.goal-today .ico{font-size:40px;line-height:1}
+.prog{height:10px;background:#0f1c24;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--green)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badges span{border:1px solid var(--green);color:#bff3d7;border-radius:999px;padding:3px 10px;font-size:13px}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -162,7 +170,7 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="toast" class="toast" hidden></div>
 <script>
 'use strict';
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -231,7 +239,7 @@ const Store = {
   }
 };
 
-const S = { exercises: [], templates: [], history: [], active: null, walk: {}, settings: { goalKm: 15, startDate: '2026-09-01' }, tab: 'today', persisted: false };
+const S = { exercises: [], templates: [], history: [], active: null, walk: {}, settings: { goalKm: 15, startDate: '2026-09-01', everyDays: 2 }, tab: 'today', persisted: false };
 async function save(...keys) { for (const k of keys) { try { await Store.set(k, S[k]); } catch (e) { toast('⚠️ Could not save: ' + e.message); } } }
 let activeTimer = null;
 function saveActiveSoon() { clearTimeout(activeTimer); activeTimer = setTimeout(() => save('active'), 250); }
@@ -382,6 +390,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-regrid]'); if (!b) return;
   const box = b.closest('[data-fungrid]'); box.outerHTML = funGrid(JSON.parse(box.dataset.fungrid), box.dataset.hdr === '1');
 });
+function funInline(vol, n = 2) {
+  const f = funFacts(vol, '', n); if (!f.length) return '';
+  return `<div class="funline" data-funvol="${vol}" data-funn="${n}"><span>≈ ${f.map(esc).join(' · ')}</span><button class="ghost" data-refun aria-label="Show different comparisons">🎲</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-refun]'); if (!b) return;
+  const box = b.closest('[data-funvol]'); box.outerHTML = funInline(Number(box.dataset.funvol), Number(box.dataset.funn));
+});
 const FUN_HEADS = ['That’s about the same as…', 'You just moved the weight of…', 'Equivalent to lifting…', 'Same as hauling…', 'Picture lifting…', 'That’s roughly…'];
 function funList(vol, seed) {
   const f = funFacts(vol, seed);
@@ -432,7 +448,7 @@ function summaryText(h) {
     const u = unit(e.kind);
     L.push(`${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
   });
-  const fun = funFacts(t.vol, h.id, 1)[0];
+  const fun = funFacts(t.vol, h.id, 2).join(' · ');
   L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
   const km = [];
   if (k.warm != null) km.push(`Warm-up${k.warmAct ? ' (' + k.warmAct + ')' : ''}: ${fmtKm(k.warm)} km`);
@@ -556,6 +572,7 @@ function renderToday() {
   if (!S.active) {
     const last = [...S.history].sort((a, b) => b.date.localeCompare(a.date))[0];
     v.innerHTML = `
+      ${S.history.length ? goalsHTML(false) : ''}
       ${totalsCard()}
       ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
         <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${last.date.slice(0, 10) === localISO().slice(0, 10) ? `<button class="wide" data-editlast style="margin-top:10px">✏️ Add to / edit today’s workout</button>` : ''}${shareButtons(last.id)}</div>` : ''}
@@ -604,9 +621,9 @@ function exerciseCard(e, i) {
 function updateSummary() {
   const a = S.active; if (!a) return;
   const t = sessionTotals(a);
-  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmtLb(t.vol)} lb</div>${t.vol ? `<div class="muted small">≈ ${esc(funFacts(t.vol, a.id, 1)[0] || '')}</div>` : ''}</div>
+  $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmtLb(t.vol)} lb</div></div>
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
-    <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>`;
+    <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>${t.vol ? funInline(t.vol) : ''}`;
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
 }
 function bindSession() {
@@ -741,7 +758,7 @@ async function finishSession() {
     const sess = { ...S.active, best: b.dataset.best, finishedAt: localISO() };
     S.history.push(sess); S.active = null;
     await save('history', 'active');
-    closeSheet(); toast(msg); render();
+    const sc = schedule(); closeSheet(); toast(sc.streak > 1 ? `${msg} Schedule streak ${sc.streak} 🔥` : msg); render();
   });
 }
 
@@ -999,6 +1016,64 @@ function bindImport(root, after) {
   };
 }
 
+/* ---------- GOALS ---------- */
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const addDays = (d, n) => new Date(new Date(d + 'T12:00').getTime() + n * 864e5).toISOString().slice(0, 10);
+const niceDay = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+/* Schedule streak: workouts on plan (every N days). Planned rest days never break it; only going past the due day does. */
+function schedule() {
+  const N = S.settings.everyDays || 2, today = localDay(0);
+  const dates = [...new Set(S.history.map(h => h.date.slice(0, 10)))].sort();
+  if (!dates.length) return { N, streak: 0, best: 0, type: 'workout', due: today, dates };
+  let run = 1, best = 1;
+  for (let k = 1; k < dates.length; k++) { run = dayDiff(dates[k - 1], dates[k]) <= N ? run + 1 : 1; best = Math.max(best, run); }
+  const last = dates.at(-1), since = dayDiff(last, today), alive = since <= N;
+  const due = addDays(last, N);
+  const type = last === today ? 'done' : since >= N ? (alive ? 'workout' : 'missed') : 'rest';
+  return { N, streak: alive ? run : 0, best, type, due, last, since, dates };
+}
+function walkStreak(minKm, minSteps) {
+  const allKm = kmByDay('0000'); let n = 0, started = false;
+  for (let b = 0; b < 4000; b++) {
+    const d = localDay(b), km = allKm[d], steps = S.walk[d]?.steps;
+    if (km === undefined && steps === undefined && !started) continue;
+    started = true;
+    const hit = minSteps ? (steps || 0) >= minSteps : (km || 0) >= minKm;
+    if (hit) n++; else if (b === 0) continue; else break;
+  }
+  return n;
+}
+const MILES = { lb: [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000], workouts: [5, 10, 25, 50, 100, 200, 365], streak: [3, 5, 10, 20, 50, 100] };
+function nextMile(list, v) { const nx = list.find(x => x > v); const prev = [...list].reverse().find(x => x <= v) || 0; return { nx, prev, got: list.filter(x => x <= v) }; }
+function goalsHTML(full) {
+  const sc = schedule(), goal = S.settings.goalKm || 15, today = localDay(0);
+  const kmToday = kmByDay(today)[today] || 0;
+  const wk = S.history.filter(h => h.date.slice(0, 10) >= localDay(6)).length, wkTarget = Math.floor(7 / sc.N) || 1;
+  const head = {
+    done: ['✅', 'Workout done today', `Schedule streak <b>${sc.streak}</b>. Next one ${niceDay(addDays(today, sc.N))}.`],
+    workout: ['💪', 'Workout day', sc.streak ? `Keep your schedule streak alive: <b>${sc.streak}</b> → ${sc.streak + 1}` : 'Start your schedule streak today.'],
+    rest: ['😌', 'Rest day', `Recovery is part of the plan. Streak <b>${sc.streak}</b> is safe. Next workout ${niceDay(sc.due)}.`],
+    missed: ['🌱', 'Fresh start', `Your last workout was ${sc.since} days ago. Today starts a new streak. No guilt.`]
+  }[sc.type];
+  const ws = walkStreak(goal), ss = walkStreak(0, 10000);
+  const rest30 = Object.entries(kmByDay(localDay(29))).filter(([d, km]) => km >= goal && !sc.dates.includes(d)).length;
+  const today_ = `<div class="goal-today"><span class="ico">${head[0]}</span><div><b style="font-size:20px">${head[1]}</b><div class="small">${head[2]}</div></div></div>
+    <div style="margin-top:10px"><div class="between small"><span>👟 Walk ${goal} km today</span><b>${fmtKm(Math.round(kmToday * 10) / 10)} / ${goal}</b></div><div class="prog"><i style="width:${Math.min(100, kmToday / goal * 100)}%"></i></div></div>
+    <div><div class="between small"><span>🗓️ Workouts, last 7 days</span><b>${wk} / ${wkTarget}</b></div><div class="prog"><i style="width:${Math.min(100, wk / wkTarget * 100)}%"></i></div></div>`;
+  if (!full) return `<div class="card">${today_}</div>`;
+  const lbAll = periodStats('0000').vol, nW = S.history.length;
+  const m = [['🏋️', 'lb lifted all-time', lbAll, MILES.lb, x => fmtLb(x)], ['📅', 'workouts', nW, MILES.workouts, x => x], ['🔥', 'workouts in a row on schedule', sc.best, MILES.streak, x => x]];
+  const earned = m.flatMap(([e, label, v, list, f]) => nextMile(list, v).got.map(x => `${e} ${f(x)} ${label.replace(' all-time', '').replace(' on schedule', '')}`));
+  return `<div class="card"><h3 style="margin-top:0">🎯 Goals</h3>${today_}
+    <div class="stats four" style="margin-top:12px"><div><b>${sc.streak}</b><span>schedule streak (every ${sc.N === 2 ? 'other' : sc.N} day${sc.N === 2 ? '' : 's'})</span></div><div><b>${sc.best}</b><span>best schedule streak</span></div>
+      <div><b>${ws}</b><span>day ${goal} km streak</span></div><div><b>${ss}</b><span>day 10k-steps streak</span></div></div>
+    <p class="small" style="margin-top:10px">😌 <b>${rest30}</b> active rest day${rest30 === 1 ? '' : 's'} in 30 days (a rest day where you still walked ${goal} km).</p>
+    <h3>Next up</h3>
+    ${m.map(([e, label, v, list, f]) => { const x = nextMile(list, v); return x.nx ? `<div class="between small"><span>${e} ${f(x.nx)} ${label}</span><b>${f(v)}</b></div><div class="prog"><i style="width:${Math.min(100, (v - x.prev) / (x.nx - x.prev) * 100)}%"></i></div>` : ''; }).join('')}
+    ${earned.length ? `<h3>Earned</h3><div class="badges">${earned.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
 /* ---------- DASHBOARD ---------- */
 /* #obbg virtual route east from Abbotsford (approximate highway km) */
 const ROUTE = [['Abbotsford', 0], ['Hope', 75], ['Merritt', 190], ['Kamloops', 277], ['Revelstoke', 489], ['Golden', 637], ['Banff', 779], ['Calgary', 907],
@@ -1026,7 +1101,6 @@ function renderDash() {
   const weeks = Array.from({ length: 8 }, (_, k) => { const end = localDay(7 * (7 - k)), start = localDay(7 * (7 - k) + 6);
     const vol = S.history.filter(h => { const d = h.date.slice(0, 10); return d >= start && d <= end; }).reduce((a, h) => a + sessionTotals(h).vol, 0);
     return { l: k === 7 ? 'now' : `-${7 - k}w`, v: vol }; });
-  const fun = funFacts(p30.vol, '', 1)[0];
   // personal bests: heaviest completed set per exercise
   const pb = {};
   S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
@@ -1035,6 +1109,7 @@ function renderDash() {
   const active30 = new Set([...S.history.filter(h => h.date.slice(0, 10) >= localDay(29)).map(h => h.date.slice(0, 10)), ...Object.keys(km30).filter(d => (S.walk[d]?.steps || 0) >= 10000 || km30[d] >= goal)]).size;
   const walkTo = S.settings.walkTo;
   v.innerHTML = `
+    ${goalsHTML(true)}
     <div class="card"><h3 style="margin-top:0">🚶 #obbg · Walking across Canada</h3>
       <div class="big">${fmtKm(Math.round(sinceStart))} km</div><p class="muted small">since ${fmtDate((S.settings.startDate || '2026-09-01') + 'T12:00')}</p>
       <div class="bar" style="height:12px"><i style="width:${pct}%"></i></div>
@@ -1053,7 +1128,7 @@ function renderDash() {
       <div class="stats four"><div><b>${p7.n}</b><span>workouts, 7 days</span></div><div><b>${p30.n}</b><span>workouts, 30 days</span></div>
         <div><b>${fmtLb(p30.vol)}</b><span>lb, 30 days</span></div><div><b>${fmtLb(all.vol)}</b><span>lb all-time</span></div></div>
       ${bars(weeks, Math.max(1, ...weeks.map(x => x.v)))}<p class="muted small" style="text-align:center">lb lifted per week</p>
-      ${fun ? `<p>30 days ≈ ${esc(fun)}</p>` : ''}</div>
+      ${funGrid([{ label: '7 days', vol: p7.vol }, { label: '30 days', vol: p30.vol }, { label: 'All-time', vol: all.vol }])}</div>
     <div class="card"><h3 style="margin-top:0">🏆 Personal bests</h3>
       ${Object.values(pb).length ? Object.values(pb).map(x => `<div class="list-item"><div><b>${esc(x.name)}</b><div class="muted small">${fmtDate(x.d)}</div></div><b>${fmtW(x.w)} ${unit(x.kind)} × ${x.r}</b></div>`).join('') : '<p class="muted">Finish a workout to set your first bests.</p>'}
       <p class="muted small">Heaviest completed set for each exercise.</p></div>
@@ -1083,7 +1158,8 @@ function renderMore() {
       ${importButton()}
       <p class="muted small" style="margin-top:8px">${S.settings.walkTo ? `${Object.keys(S.walk).length} days imported, up to ${fmtDate(S.settings.walkTo + 'T12:00')}.` : 'Nothing imported yet.'}</p>
       <div class="row"><div><label for="goalKm">Daily walking goal (km)</label><input id="goalKm" inputmode="decimal" value="${S.settings.goalKm}"></div>
-      <div><label for="startD">#obbg start date</label><input id="startD" type="date" value="${S.settings.startDate}"></div></div></div>
+      <div><label for="startD">#obbg start date</label><input id="startD" type="date" value="${S.settings.startDate}"></div></div>
+      <label for="everyD">Workout schedule</label><select id="everyD">${[[1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [4, 'Every 4 days']].map(([n, l]) => `<option value="${n}" ${S.settings.everyDays === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="card"><h2>💾 Backup</h2>
       <p class="muted small">Your data lives only on this device. Make a backup now and then — especially before clearing browser data.</p>
       <button class="wide" id="bk">Download backup (JSON)</button>
@@ -1095,6 +1171,7 @@ function renderMore() {
       <p class="muted">Workout Coach v${VERSION} · a pleeplaaplooplee project</p></div>`;
   bindImport(v.querySelector('[data-impcard]'), renderMore);
   $('#goalKm').onchange = e => { const n = parseNum(e.target.value, 1, 100); if (n === null) { e.target.value = S.settings.goalKm; return; } S.settings.goalKm = n; save('settings'); toast('Goal saved ✅'); };
+  $('#everyD').onchange = e => { S.settings.everyDays = Number(e.target.value); save('settings'); toast('Schedule saved ✅'); };
   $('#startD').onchange = e => { if (e.target.value) { S.settings.startDate = e.target.value; save('settings'); toast('Start date saved ✅'); } };
   if ($('#install')) $('#install').onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderMore(); };
   $('#bk').onclick = () => {
