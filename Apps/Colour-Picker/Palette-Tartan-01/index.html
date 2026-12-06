@@ -35,6 +35,7 @@ body.right #style,body.right #cardv{padding-right:76px}body.left #style,body.lef
 .hero{width:min(240px,56vw);height:auto}
 #thumb h1,#start h1{font-size:clamp(32px,8vw,48px);max-width:14ch}
 .sub{color:var(--soft);font-size:17px;max-width:32ch;margin:0}
+.tip{font-weight:700;font-size:15px;line-height:1.4;max-width:34ch;margin:0;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--line);text-align:left}.tip b{display:block;font-weight:900;margin-bottom:2px}.tip small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(380px,100%)}
 .pick{min-height:96px;border-radius:24px;background:var(--chip);box-shadow:inset 0 0 0 2px var(--line);font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .pick small{font-weight:700;font-size:13px;color:var(--soft)}
@@ -48,6 +49,7 @@ body.right #style,body.right #cardv{padding-right:76px}body.left #style,body.lef
   <svg class="hero" viewBox="0 0 200 120" aria-hidden="true"><rect x="62" y="6" width="76" height="108" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><circle cx="118" cy="92" r="9" fill="var(--ink)"/><circle cx="118" cy="72" r="9" fill="var(--soft)"/><circle cx="118" cy="52" r="9" fill="var(--soft)" opacity=".5"/></svg>
   <h1>Which thumb do you use on your phone?</h1>
   <p class="sub">The menu goes where your thumb lands. You can flip it any time.</p>
+  <p class="tip"><b>☀️ Quick tip for true colours</b>Turn your screen brightness up (about ¾) and switch off any night filter: Night Shift, Eye comfort or Night Light.<small>Swipe down from the top of your screen to find both.</small></p>
   <div class="two">
     <button class="pick" data-thumb="left">Left thumb<small>Menu bottom left</small></button>
     <button class="pick" data-thumb="right">Right thumb<small>Menu bottom right</small></button>
@@ -103,6 +105,26 @@ body.right #style,body.right #cardv{padding-right:76px}body.left #style,body.lef
 @keyframes slam2{from{transform:scale(2.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* answers: just the words, no boxes, clustered under the thumb: Oops · Yes · No (mirrored for lefties) */
+.progWrap{position:relative;margin:14px 0 18px}
+/* This or That title page: a little mock-up of the next round */
+.tot{font-size:clamp(34px,10vw,52px);margin:6px 0 2px}
+.mock{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:min(280px,72vw);margin:8px 0 10px}
+.mock div{display:flex;flex-direction:column;align-items:center}
+.mock i{display:block;width:100%;aspect-ratio:5/6;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* loose hand-drawn curves with rounded ends, same stroke weight as the other drawings */
+.mock svg{width:48px;height:42px;margin:6px 0 2px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.mock svg.mir{transform:scaleX(-1)}
+.mock b{font-weight:800;font-size:17px;line-height:1.2;text-wrap:balance}.mock em{font-style:normal;font-weight:900}
+body.right #mid{padding-right:72px}body.left #mid{padding-left:72px}
+@media (max-height:720px){#mid .gj{font-size:38px}#mid .tot{font-size:32px}.mock{width:220px;gap:18px}.mock b{font-size:15px}#mid{gap:4px}}
+/* end of Round 1: big outlined cheer, same letters as the colour names */
+.gj{margin:0 0 6px;font-weight:900;font-size:clamp(44px,13vw,68px);line-height:.95;letter-spacing:-.01em;color:#111;-webkit-text-stroke:10px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(0,0,0,.22));animation:pop .45s cubic-bezier(.2,1.7,.4,1) both}
+/* one smooth bar that fills left to right as you answer */
+.prog{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--ink);transition:width .25s ease}
+/* halfway: big outlined words over the bar, same style as the colour names */
+.almost{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;font-weight:900;font-size:clamp(34px,10vw,48px);line-height:1;letter-spacing:-.01em;color:#111;-webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
+.almost.pop{animation:pop .4s cubic-bezier(.2,1.7,.4,1) both}
 .yn{display:flex;justify-content:flex-end;align-items:center;gap:2px;padding-right:4px}
 body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .yn button{min-height:80px;min-width:84px;padding:0 10px;font-family:Nunito,sans-serif;font-weight:900;font-synthesis:none;font-size:clamp(36px,10.5vw,48px);letter-spacing:-.01em;line-height:1;color:var(--ink);transition:transform .08s}
@@ -111,7 +133,8 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .yn #bOops:disabled{opacity:.3;cursor:default}
 </style>
 <section class="screen" id="yn">
-  <div class="top"><span class="round">Round 1 · Yes or no</span><span class="count" id="ynCount"></span></div>
+  <div class="top"><span class="round">Round 1 · Yes or no</span></div>
+  <div class="progWrap"><div class="prog" id="ynProg" role="progressbar" aria-label="Round 1 progress" aria-valuemin="0"></div><div class="almost" id="ynAlmost" aria-hidden="true"></div></div>
   <div class="stage">
     <span class="stamp n">NOPE</span><span class="stamp y">YES</span>
     <div class="card" id="ynCard"></div>
@@ -120,11 +143,15 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
   <div class="yn" role="group" aria-label="Answer"><button id="bOops" aria-label="Oops, undo last answer" disabled>Oops</button><button id="bYes">Yes</button><button id="bNo">No</button></div>
 </section>
 
-<section class="screen" id="mid" style="justify-content:center;align-items:center;text-align:center;gap:16px">
-  <p class="round" style="margin:0">Round 2</p>
-  <h1 style="font-size:clamp(40px,12vw,64px)">Colour War</h1>
-  <p class="sub" id="midSub"></p>
-  <button class="btn" id="fight" style="width:min(320px,100%)">Fight</button>
+<section class="screen" id="mid" style="justify-content:center;align-items:center;text-align:center;gap:10px">
+  <p class="gj" aria-label="Good job, good job!">Good job,<br>good job!</p>
+  <h1 class="tot">This or That</h1>
+  <p class="sr" id="midSub"></p>
+  <div class="mock" role="img" aria-label="Do you like this colour, or do you prefer that one? Tap the one you like more.">
+    <div><i id="mkA"></i><svg viewBox="0 0 60 52"><path d="M40 48C22 42 18 24 29 7"/><path d="M20 12L29 6L35 15"/></svg><b>Do you like <em>this</em>…</b></div>
+    <div><i id="mkB"></i><svg class="mir" viewBox="0 0 60 52"><path d="M40 48C22 42 18 24 29 7"/><path d="M20 12L29 6L35 15"/></svg><b>…or do you prefer <em>that</em>?</b></div>
+  </div>
+  <button class="btn" id="fight" style="width:min(320px,100%)">Start</button>
 </section>
 
 <style>
@@ -136,8 +163,9 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .arena{padding-bottom:calc(env(safe-area-inset-bottom) + 236px)}
 </style>
 <section class="screen" id="war">
-  <div class="top"><span class="round">Round 2 · Colour War</span><span class="count" id="warCount"></span></div>
-  <h2>Which is better?</h2>
+  <div class="top"><span class="round">Round 2 · This or That</span></div>
+  <div class="prog" id="warProg" role="progressbar" aria-label="Round 2 progress" style="margin:12px 0 2px"><i></i></div>
+  <h2>This or that?</h2>
   <div class="arena"><button class="side" id="sL"></button><button class="side" id="sR"></button></div>
   <p class="sr" id="warReveal" aria-live="polite"></p>
 </section>
@@ -230,6 +258,48 @@ body[data-screen=cardv] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 @media print{body>*:not(#cardv){display:none!important}#cardv{display:block!important;padding:0}.cvbar,.dock{display:none!important}}
 </style>
 <section class="screen" id="cardv"><div class="wrap"><div id="cardBody"></div><div class="cvbar" id="cardBar"></div></div></section>
+<style>
+/* Tartan maker: same game feel as Round 1 — Oops · Yes · No — plus tools to reshape the plaid */
+#tmk .tmStage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 64px 0}
+#tmSw{width:min(100%,300px)}#tmSw svg{display:block;width:100%;height:auto;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--line)}
+#tmName{margin:8px 0 0;font-weight:800;color:var(--soft);text-align:center;font-size:15px;min-height:22px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;margin:8px 0 4px;padding-right:64px}
+body.left .tools{padding:0 0 0 64px}
+.tools button{min-height:44px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;font-size:15px}
+.tmHint{text-align:center;color:var(--soft);font-size:14px;margin:2px 0 0}
+#tSee{display:block;margin:2px auto 0}
+body[data-screen=tmk] .dock{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+#plaids{display:none}#plaids.on{display:block}
+body.right #plaids{padding-right:76px}body.left #plaids{padding-left:76px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin-top:16px}
+.plt{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line)}
+.plt svg{display:block;width:100%;height:100%}
+.plt[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:18px;display:grid;place-items:center;box-shadow:0 0 0 2.5px #111}
+.plt[aria-pressed=false]{opacity:.55}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.tiles4 figure{margin:0}.tiles4 svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.tiles4 figcaption{font-weight:800;font-size:13px;margin-top:4px}
+.pl b{display:block;font-weight:900;margin:6px 0 2px}
+.plb{display:flex;flex-wrap:wrap;gap:6px}.plb button{min-height:44px;padding:0 12px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;font-size:14px}
+.plb button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+</style>
+<section class="screen" id="tmk">
+  <div class="top"><span class="round">Tartan maker</span><span class="count" id="tmCount"></span></div>
+  <div class="tmStage"><div id="tmSw"></div><p id="tmName" aria-live="polite"></p></div>
+  <div class="tools" role="group" aria-label="Change this tartan">
+    <button data-tm="rev">Reverse</button><button data-tm="mix">Mix up</button><button data-tm="cols">Colours</button>
+    <button data-tm="big">Bigger</button><button data-tm="small">Smaller</button><button data-tm="style">Style</button>
+  </div>
+  <p class="tmHint">Yes saves it. No shows another.</p>
+  <div class="yn" role="group" aria-label="Keep this tartan?"><button id="tOops" aria-label="Oops, undo" disabled>Oops</button><button id="tYes">Yes</button><button id="tNo">No</button></div>
+  <button class="linkish" id="tSee">See my plaids</button>
+</section>
+<section class="screen" id="plaids"><div class="wrap">
+  <h1 style="font-size:clamp(34px,9vw,48px)">My plaids</h1>
+  <p class="sub">Each one is a single repeat, the tile a maker needs. Tap to check the ones for your card.</p>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="big"><button class="btn" id="pMore">Make more</button><button class="btn ghost" id="pBack">Back to my colours</button></div>
+</div></section>
 <section class="screen" id="res"><div class="wrap" id="resBody"></div></section>
 
 <style>
@@ -335,7 +405,7 @@ body.right #res{padding-right:72px}body.left #res{padding-left:72px}
 #ck>div:first-child{padding:0 60px}
 body:not([data-screen=thumb]) .dock{display:flex}
 /* thumb zone: buttons fan along the thumb's arc, mirrored for lefties */
-body.right:is([data-screen=yn],[data-screen=arc]) #dHome{transform:translateX(-26px)}body.right:is([data-screen=yn],[data-screen=arc]) #dSound{transform:translateX(-15px)}body.right:is([data-screen=yn],[data-screen=arc]) #dUndo{transform:translateX(-6px)}
+body.right:is([data-screen=yn],[data-screen=arc],[data-screen=tmk]) #dHome{transform:translateX(-26px)}body.right:is([data-screen=yn],[data-screen=arc]) #dSound{transform:translateX(-15px)}body.right:is([data-screen=yn],[data-screen=arc]) #dUndo{transform:translateX(-6px)}
 body.left:is([data-screen=yn],[data-screen=arc]) #dHome{transform:translateX(26px)}body.left:is([data-screen=yn],[data-screen=arc]) #dSound{transform:translateX(15px)}body.left:is([data-screen=yn],[data-screen=arc]) #dUndo{transform:translateX(6px)}
 body[data-screen=yn] .dock{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 body[data-screen=ck] .dock{bottom:calc(env(safe-area-inset-bottom) + 228px)}
@@ -458,7 +528,9 @@ function splash(el,c,cls,yes){const d=document.createElement('div');d.className=
 function startYN(){if(splashT){clearTimeout(splashT);splashT=null}q=shuffle(COLS);qi=0;liked=[];noes=[];hist=[];$('#ynReveal').textContent='';show('yn');drawCard()}
 function drawCard(){if(qi>=q.length)return endYN();const c=q[qi],el=$('#ynCard');
  el.style.transform='';el.innerHTML=`<div class="pulse">${anon(c)}</div>`;el.classList.remove('slam');void el.offsetWidth;el.classList.add('slam');
- $('#ynCount').textContent=`${qi+1} of ${q.length} · ${liked.length} liked`;$('#bOops').disabled=!hist.length;resetBeat('yn',[el.querySelector('.pulse')])}
+ {const bar=$('#ynProg'),n=q.length;if(!bar.firstChild)bar.innerHTML='<i></i>';bar.firstChild.style.width=(n?qi/n*100:0)+'%';
+  bar.setAttribute('aria-valuemax',n);bar.setAttribute('aria-valuenow',qi);bar.setAttribute('aria-valuetext',`${qi} of ${n} answered`);
+  const al=$('#ynAlmost'),half=qi>=Math.ceil(n/2),was=al.textContent!=='';al.textContent=half?'Almost there!':'';if(half&&!was){al.classList.remove('pop');void al.offsetWidth;al.classList.add('pop')}}$('#bOops').disabled=!hist.length;resetBeat('yn',[el.querySelector('.pulse')])}
 function answer(yes){if(splashT){clearTimeout(splashT);splashT=null;drawCard();if(document.body.dataset.screen!=='yn')return}if(qi>=q.length)return;const c=q[qi];hist.push({qi,n:liked.length,x:noes.length});yes?liked.push(c):noes.push(c);qi++;
  $('#ynReveal').textContent=`${yes?'Yes':'No'} · that was ${c.n} ${c.h}`;
  const st=$(yes?'.stamp.y':'.stamp.n');st.style.transition='none';st.style.opacity=1;requestAnimationFrame(()=>{st.style.transition='opacity .35s';st.style.opacity=0});
@@ -473,7 +545,7 @@ $('#bNo').onclick=()=>answer(false);$('#bYes').onclick=()=>answer(true);
  const up=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>70)answer(dx>0);else c.style.transform=''};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 function endYN(){beat.mode=null;if(liked.length<2)return finish(liked.map(c=>c.id),[],true);
- $('#midSub').textContent=`${liked.length} colours made the cut. Now they fight: ${quickN(liked.length)} quick battles, then you choose.`;show('mid')}
+ $('#midSub').textContent='Round 2';$('#mkA').style.background=liked[0].h;$('#mkB').style.background=liked[1].h;show('mid')}
 
 /* ---------- round 2: coverage-aware rating battles ----------
    1) two untested colours meet first, 2) then join separate groups, 3) then challenge the leaders and the least-played,
@@ -500,7 +572,7 @@ function nextBattle(){if(battle>=stopAt)return checkpoint();
  $('#sL').innerHTML=`<div class="pulse">${anon(l)}</div>`;$('#sR').innerHTML=`<div class="pulse">${anon(r)}</div>`;
  $('#sL').setAttribute('aria-label','Left colour');$('#sR').setAttribute('aria-label','Right colour');
  [$('#sL'),$('#sR')].forEach(x=>{x.classList.remove('slam');void x.offsetWidth;x.classList.add('slam')});
- $('#warCount').textContent=`Battle ${battle} of ${stopAt}`;resetBeat('war',[$('#sL .pulse'),$('#sR .pulse')])}
+ {const f=$('#warProg i');f.style.width=Math.min(100,(battle-1)/Math.max(1,stopAt)*100)+'%';$('#warProg').setAttribute('aria-valuetext',`${battle-1} of ${stopAt} done`)}resetBeat('war',[$('#sL .pulse'),$('#sR .pulse')])}
 function pick(left){if(!cur||warSplash)return;const [w,l]=(left!==swap)?cur:[cur[1],cur[0]];
  const e=1/(1+10**((RT[l.id]-RT[w.id])/400)),k=((GM[w.id]<3?48:32)+(GM[l.id]<3?48:32))/2;RT[w.id]+=k*(1-e);RT[l.id]-=k*(1-e);
  GM[w.id]++;GM[l.id]++;FC[w.id].add(l.id);FC[l.id].add(w.id);PA[find(w.id)]=find(l.id);cur=null;
@@ -533,7 +605,7 @@ function tartan(cols,id){const c=[0,1,2,3].map(i=>(cols[i]||cols[i%Math.max(1,co
  let s=[[c[0],22],[c[1],6],[c[0],5],[c[2],14],[c[3],4],[c[2],14]];s=s.concat(s.slice().reverse());const T=s.reduce((a,x)=>a+x[1],0);let p=0,h='',v='';
  for(const [col,w] of s){h+=`<rect x="0" y="${p}" width="${T}" height="${w}" fill="${col}"/>`;v+=`<rect x="${p}" y="0" width="${w}" height="${T}" fill="${col}" opacity=".55"/>`;p+=w}
  return `<svg viewBox="0 0 400 220" role="img" aria-label="Your tartan"><defs><pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${h}${v}</pattern><pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-width="1" opacity=".14"/></pattern></defs><rect width="400" height="220" fill="url(#${id})"/><rect width="400" height="220" fill="url(#${id}t)"/></svg>`}
-const shareCode=(ids,st)=>'CW3:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:LIB,r:ids.slice(0,10),st:st||undefined}))));
+const shareCode=(ids,st,tt)=>'CW3:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:LIB,r:ids.slice(0,10),st:st||undefined,tt:tt||undefined}))));
 const list=(t,arr)=>`${t}\n`+arr.map((c,i)=>`${i+1}. ${c.n}  ${c.h}  ${rgb(c.h)}${c.std?'':'  (studio shade)'}`).join('\n');
 function passport(){const p=store[player];return JSON.stringify({type:'colour-war-passport',version:1,library:LIB,player:PN[player],created:new Date(p.at).toISOString(),
  fullyCompared:p.full,battles:p.battles,gameOrder:p.game,yourOrder:p.user,notCompared:p.untested,
@@ -541,7 +613,7 @@ function passport(){const p=store[player];return JSON.stringify({type:'colour-wa
 /* strict decoder for a friend's code or passport file: known ids only, no duplicates, max 60 */
 function decodeFriend(txt){txt=String(txt||'').trim();if(txt.length>20000)throw 'too big';let ids;
  const m=txt.match(/CW(\d):([A-Za-z0-9+/=]+)/);
- if(m){if(m[1]!=='3')throw 'old';const d=JSON.parse(decodeURIComponent(escape(atob(m[2]))));decodeFriend.st=cleanStyle(d.st);if(d.v!==3||d.lib!==LIB||!Array.isArray(d.r))throw 'bad';ids=d.r}
+ if(m){if(m[1]!=='3')throw 'old';const d=JSON.parse(decodeURIComponent(escape(atob(m[2]))));decodeFriend.st=cleanStyle(d.st);decodeFriend.tt=(Array.isArray(d.tt)?d.tt:d.tt?[d.tt]:[]).slice(0,4).map(cleanSpec).filter(Boolean);if(d.v!==3||d.lib!==LIB||!Array.isArray(d.r))throw 'bad';ids=d.r}
  else{decodeFriend.st=null;const d=JSON.parse(txt);if(d.type!=='colour-war-passport'||d.version!==1||d.library!==LIB||!Array.isArray(d.yourOrder))throw 'bad';ids=d.yourOrder}
  ids=ids.filter(x=>typeof x==='string');if(!ids.length||ids.length>60||new Set(ids).size!==ids.length||!ids.every(x=>CI[x]))throw 'bad';return ids}
 function results(){show('res');const p=store[player],body=$('#resBody');
@@ -552,9 +624,10 @@ function results(){show('res');const p=store[player],body=$('#resBody');
  const ours=FT.length?mixTop(top,FT):[];
  body.innerHTML=`<div class="champ"><div class="crown">${PN[player]} · ${p.full?'fully compared':'quick read'}</div><h1>Your palette</h1></div>
  ${strip(top)}
- <h2 class="sec">Your tartan</h2><p class="note">Woven from your palette. Remix it for a new plaid.</p>
- <div class="tart">${weave(top,'tt',p.tv)}</div>
- <div class="acts"><button class="mini" data-a="remix">Remix the tartan</button><button class="mini" data-a="recipe">Copy tartan recipe</button><button class="mini" data-a="pal">Copy palette</button><a class="mini" href="https://coolors.co/${top.map(c=>c.h.slice(1).toLowerCase()).join('-')}" target="_blank" rel="noopener">Open in Coolors</a></div>
+ <h2 class="sec">Your tartan</h2><p class="note">Make tartans and plaids from your colours. Say yes to the ones you like.</p>
+ <div class="tart">${myPlaid(p)?weaveSpec(myPlaid(p),'tt'+(++tuid)):weave(top,'tt',p.tv)}</div>
+ <button class="btn" data-a="tmk" style="width:100%;margin-top:12px">Tartan maker</button>
+ <div class="acts"><button class="mini" data-a="plaids">See my plaids${(p.plaids||[]).length?` (${p.plaids.length})`:''}</button><button class="mini" data-a="recipe">Copy tartan recipe</button><button class="mini" data-a="pal">Copy palette</button><a class="mini" href="https://coolors.co/${top.map(c=>c.h.slice(1).toLowerCase()).join('-')}" target="_blank" rel="noopener">Open in Coolors</a></div>
  <h2 class="sec" id="cardSec">Your shopping card</h2><p class="note">Your colours, style and sizes on one page. Send it and somebody can get you exactly what you want.</p>
  ${styleLines(p.style).length?`<ul style="margin:0;padding-left:20px;line-height:1.7">${styleLines(p.style).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="note">No style picks yet.</p>'}
  <div class="acts"><button class="mini" data-a="card">Open my share page</button><button class="mini" data-a="copycard">Copy card</button><button class="mini" data-a="editstyle">${p.style?'Edit style':'Add style &amp; sizes'}</button></div>
@@ -569,11 +642,11 @@ function results(){show('res');const p=store[player],body=$('#resBody');
  bind();
  function bind(){body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
   if(a==='again'){unlock();startYN()}else if(a==='switch'){player=other;show('start')}
-  else if(a==='remix'){p.tv=(p.tv||0)+1;save();const y=scrollY;results();scrollTo(0,y);toast('New plaid')}
-  else if(a==='recipe')copy(recipe('My tartan',top,p.tv));
+  else if(a==='tmk')startTM();else if(a==='plaids')showPlaids();
+  else if(a==='recipe')copy(myPlaid(p)?specRecipe(myPlaid(p)):recipe('My tartan',top,p.tv));
   else if(a==='ourrecipe')copy(recipe('Our tartan',ours,p.tv));
   else if(a==='pal')copy(list('My palette:',top));
-  else if(a==='share')copy(cardText(PN[player],top,p.style)+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style)}`);
+  else if(a==='share')copy(cardText(PN[player],top,p.style)+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style,pickedSpecs(p).slice(0,4))}`);
   else if(a==='card')showCard();else if(a==='copycard')copy(cardText(PN[player],top,p.style));else if(a==='editstyle')showStyle();
   else if(a==='load'){try{store.imported=decodeFriend($('#paste').value);store.importedStyle=decodeFriend.st||null;save();const y=scrollY;results();scrollTo(0,y);toast('Their palette is in')}catch(e){toast(e==='old'?'That code is from an older version. Ask them to play again.':'That code didn\'t work')}}});
   body.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b))}
@@ -634,19 +707,19 @@ function styleLines(st){if(!st)return [];const L=[],z=st.z||{},sz=z.sz||{};
 function picksGrid(st){if(!st||!st.s.length)return '';const sz=(st.z&&st.z.sz)||{};return `<div class="picks">${STYLE.flatMap(([g,o,k])=>o.filter(([id])=>st.s.includes(id)).map(([id,l])=>`<div><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg><span>${l}<small>${g}</small></span>${k&&sz[k]?`<em>size ${sz[k]}</em>`:''}</div>`)).join('')}</div>`}
 const whoName=(st,fallback)=>st&&st.z&&st.z.nm?st.z.nm:fallback;
 function cardText(who,cols,st){return `You CAN always get what you want.\n${who}'s colours, style & sizes\n\nColours: ${cols.map(c=>`${c.n} ${c.h}`).join(', ')}\n`+styleLines(st).join('\n')}
-function cardLink(ids,st){return PUBLIC+'#c='+encodeURIComponent(shareCode(ids,st).slice(4))}
+function cardLink(ids,st,tt){return PUBLIC+'#c='+encodeURIComponent(shareCode(ids,st,tt).slice(4))}
 /* the share page: your card, or someone else's opened from a link */
 function showCard(view){const own=!view,p=store[player],ids=own?p.user:view.ids,st=own?p.style:view.st,cols=ids.map(id=>CI[id]).filter(Boolean).slice(0,6),name=whoName(st,own?'Your':'Their');
  $('#cardBody').innerHTML=`<p class="round" style="margin:0">You CAN always get what you want.</p>
  <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${esc(name)}${name==='Your'||name==='Their'?'':'’s'} colours, style &amp; sizes</h1>
  ${strip(cols)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
- <h3 class="sub3">Tartan</h3><div class="tart" style="max-width:320px">${weave(cols,'tcv',own?(p.tv||0):0)}</div>`;
+ ${(()=>{const L=own?pickedSpecs(p):(view.tt||[]);return L.length?`<h3 class="sub3">${L.length>1?'Plaids':'Plaid'}</h3><div class="tiles4">${L.map((sp,i)=>`<figure>${weaveTile(sp,'tcv'+i+'_'+(++tuid))}<figcaption>${TSTY[sp.s]}</figcaption></figure>`).join('')}</div>`:`<h3 class="sub3">Tartan</h3><div class="tart" style="max-width:320px">${weave(cols,'tcv',own?(p.tv||0):0)}</div>`})()}${own?'<button class="linkish" id="cvTm">Tartan maker</button>':''}`;
  $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">Share my card</button><div class="two2"><button class="btn ghost" id="cvEdit">Edit</button><button class="btn ghost" id="cvAll">All results</button></div>`
   :`<button class="btn" id="cvMine">Make your own card</button><button class="btn ghost" id="cvPrint">Print or save as PDF</button>`;
  show('cardv');$$('#cardBody [data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b));
- if(own){const link=cardLink(p.user,p.style),txt=cardText(name==='Your'?PN[player]:name,cols,st);
+ if(own){const link=cardLink(p.user,p.style,pickedSpecs(p).slice(0,4)),txt=cardText(name==='Your'?PN[player]:name,cols,st);
   $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'My colours, style & sizes',text:txt+'\n\nSee my card:',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+'\n\nSee my card: '+link)};
-  $('#cvEdit').onclick=showStyle;$('#cvAll').onclick=results}
+  $('#cvEdit').onclick=showStyle;$('#cvAll').onclick=results;$('#cvTm').onclick=startTM}
  else{$('#cvMine').onclick=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}show('start')};$('#cvPrint').onclick=()=>{try{window.print()}catch(e){}}}}
 function cleanStyle(x){if(!x||typeof x!=='object')return null;const s=Array.isArray(x.s)?[...new Set(x.s.filter(i=>SL[i]))].slice(0,20):[],z={sz:{}},y=x.z||{},ys=y.sz||{};
  for(const k of SZK)if(SIZES.includes(ys[k]))z.sz[k]=ys[k];
@@ -654,6 +727,62 @@ function cleanStyle(x){if(!x||typeof x!=='object')return null;const s=Array.isAr
  if(y.sh&&SYS.includes(y.sh.sys)&&shoeNums(y.sh.sys).includes(String(y.sh.n)))z.sh={sys:y.sh.sys,n:String(y.sh.n)};
  if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();
  if(typeof y.nm==='string')z.nm=y.nm.replace(/[<>]/g,'').slice(0,20).trim();return {s,z}}
+
+let tuid=0;
+/* ---------- Tartan maker: variations from your palette (not always all colours), saved to My plaids ---------- */
+const TSTY={tartan:'Tartan',gingham:'Gingham',buffalo:'Buffalo check',windowpane:'Windowpane',madras:'Madras'},TORD=Object.keys(TSTY);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function tPool(){const p=store[player],L=(p?p.user:[]).map(id=>CI[id]).filter(Boolean).slice(0,6);if(L.length<2)L.push(CI['css-white'],CI['css-navy']);return L.filter((c,i)=>L.indexOf(c)===i)}
+/* a spec: style, colour ids, stripes [colour index, width], scale */
+function newSpec(style,keep){const pool=tPool(),s=style||(Math.random()<.5?'tartan':TORD[rint(1,4)]);
+ const need={tartan:rint(2,Math.min(4,pool.length)),gingham:2,buffalo:2,windowpane:2,madras:Math.min(pool.length,rint(3,5))}[s];
+ let c=keep&&keep.length>=2?keep.slice(0,s==='madras'||s==='tartan'?6:2):null;
+ if(!c){const cand=pool.slice();c=[];while(c.length<need&&cand.length){c.push(cand.splice(Math.min(cand.length-1,Math.floor(Math.random()**1.7*cand.length)),1)[0].id)}}
+ const n=c.length;let t;
+ if(s==='gingham')t=[[0,12],[1,12]];else if(s==='buffalo')t=[[0,44],[1,44]];else if(s==='windowpane')t=[[0,46],[1,5]];
+ else if(s==='madras')t=Array.from({length:rint(6,9)},(_,i)=>[i%n,[4,6,10,14,20][rint(0,4)]]);
+ else{t=[[0,rint(18,30)]];const k=rint(4,6);for(let i=1;i<=k;i++)t.push([i%n,[4,6,8,12,16,22][rint(0,5)]])}
+ return {s,c,t,z:1}}
+function weaveSpec(sp,id,size){size=size||400;const cols=sp.c.map(x=>CI[x]).filter(Boolean);if(!cols.length)return '';
+ const st=sp.s==='tartan'?sp.t.concat(sp.t.slice().reverse()):sp.t,T=st.reduce((a,x)=>a+x[1],0),op=sp.s==='gingham'||sp.s==='buffalo'?.5:.55;let p=0,h='',v='';
+ for(const [ci,w] of st){const col=cols[ci%cols.length].h;h+=`<rect x="0" y="${p}" width="${T}" height="${w}" fill="${col}"/>`;if(!(sp.s==='windowpane'&&ci===0))v+=`<rect x="${p}" y="0" width="${w}" height="${T}" fill="${col}" opacity="${sp.s==='windowpane'?1:op}"/>`;p+=w}
+ return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${TSTY[sp.s]||'Tartan'} in ${cols.map(c=>esc(c.n)).join(', ')}"><defs><pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse" patternTransform="scale(${(sp.z||1)*size/400})">${h}${v}</pattern><pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-width="1" opacity=".12"/></pattern></defs><rect width="${size}" height="${size}" fill="url(#${id})"/>${sp.s==='windowpane'?'':`<rect width="${size}" height="${size}" fill="url(#${id}t)"/>`}</svg>`}
+function weaveTile(sp,id){const cols=sp.c.map(x=>CI[x]).filter(Boolean);if(!cols.length)return '';
+ const st=sp.s==='tartan'?sp.t.concat(sp.t.slice().reverse()):sp.t,T=st.reduce((a,x)=>a+x[1],0),op=sp.s==='gingham'||sp.s==='buffalo'?.5:.55;let p=0,h='',v='';
+ for(const [ci,w] of st){const col=cols[ci%cols.length].h;h+=`<rect x="0" y="${p}" width="${T}" height="${w}" fill="${col}"/>`;if(!(sp.s==='windowpane'&&ci===0))v+=`<rect x="${p}" y="0" width="${w}" height="${T}" fill="${col}" opacity="${sp.s==='windowpane'?1:op}"/>`;p+=w}
+ return `<svg viewBox="0 0 ${T} ${T}" role="img" aria-label="One repeat of ${TSTY[sp.s]} in ${cols.map(c=>esc(c.n)).join(', ')}"><defs><pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-width="1" opacity=".12"/></pattern></defs>${h}${v}${sp.s==='windowpane'?'':`<rect width="${T}" height="${T}" fill="url(#${id}t)"/>`}</svg>`}
+function specRecipe(sp){const cols=sp.c.map(x=>CI[x]);const st=sp.s==='tartan'?'half sett, mirrored':'repeat';
+ return `${TSTY[sp.s]} — thread count (${st}):\n`+sp.t.map(([ci,w])=>{const c=cols[ci%cols.length];return `${c.n} ${c.h} × ${w}`}).join('\n')+`\nScale ×${(sp.z||1).toFixed(2)}\nScreens and fabric never match exactly; ask for a sample first.`}
+function cleanSpec(x){try{if(!x||!TSTY[x.s]||!Array.isArray(x.c)||!Array.isArray(x.t))return null;const c=x.c.filter(i=>CI[i]).slice(0,6);if(!c.length)return null;
+ const t=x.t.slice(0,20).filter(a=>Array.isArray(a)&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<6&&Number.isFinite(a[1])&&a[1]>=1&&a[1]<=80).map(a=>[a[0],Math.round(a[1])]);if(!t.length)return null;
+ const z=Number.isFinite(x.z)?Math.min(3,Math.max(.35,x.z)):1;return {s:x.s,c,t,z}}catch(e){return null}}
+const picked=p=>{if(!p||!p.plaids)return [];if(!Array.isArray(p.picked))p.picked=p.myPlaid!=null&&p.plaids[p.myPlaid]?[p.myPlaid]:[];return p.picked.filter(i=>p.plaids[i]).sort((a,b)=>a-b)};
+const pickedSpecs=p=>picked(p).map(i=>p.plaids[i]);
+const myPlaid=p=>pickedSpecs(p)[0]||null;
+let tm=null,tmHist=[];
+function startTM(){tm=newSpec();tmHist=[];show('tmk');tmShow()}
+function tmShow(){const p=store[player];$('#tmSw').innerHTML=weaveSpec(tm,'tmv'+(++tuid));$('#tmName').textContent=`${TSTY[tm.s]} · ${tm.c.map(id=>CI[id].n).join(', ')}`;
+ $('#tOops').disabled=!tmHist.length;const n=(p.plaids||[]).length;$('#tSee').textContent=n?`See my plaids (${n})`:'See my plaids';$('#tmCount').textContent=n?`${n} saved`:'';
+ const sw=$('#tmSw');sw.classList.remove('slam');void sw.offsetWidth;sw.classList.add('slam')}
+const tmPush=(sv)=>{tmHist.push({j:JSON.stringify(tm),sv:!!sv});if(tmHist.length>60)tmHist.shift()};
+$$('[data-tm]').forEach(b=>b.onclick=()=>{const a=b.dataset.tm;tmPush();
+ if(a==='rev'){if(tm.t.length<=2)tm.c=tm.c.slice().reverse();else tm.t=tm.t.slice().reverse()}
+ else if(a==='mix'){if(tm.c.length<=2)tm.c=tm.c.slice().reverse();else{tm.c=shuffle(tm.c);if(tm.s==='tartan'||tm.s==='madras')tm.t=tm.t.map(([,w],i)=>[i===0?0:rint(0,tm.c.length-1),w])}}
+ else if(a==='big')tm.z=Math.min(3,(tm.z||1)*1.3);else if(a==='small')tm.z=Math.max(.35,(tm.z||1)/1.3);
+ else if(a==='style'){const z=tm.z;tm=newSpec(TORD[(TORD.indexOf(tm.s)+1)%TORD.length],tm.c);tm.z=z}
+ else if(a==='cols'){const z=tm.z;tm=newSpec(tm.s);tm.z=z}
+ tmShow()});
+$('#tYes').onclick=()=>{const p=store[player];p.plaids=p.plaids||[];picked(p);if(p.plaids.length>=30){p.plaids.shift();p.picked=p.picked.map(i=>i-1).filter(i=>i>=0)}p.plaids.push(JSON.parse(JSON.stringify(tm)));p.picked.push(p.plaids.length-1);save();
+ tmPush(true);toast('Saved to my plaids');tm=newSpec();tmShow()};
+$('#tNo').onclick=()=>{tmPush();tm=newSpec();tmShow()};
+$('#tOops').onclick=()=>{const h=tmHist.pop();if(!h)return;const p=store[player];if(h.sv&&p.plaids&&p.plaids.length){picked(p);p.plaids.pop();p.picked=p.picked.filter(i=>i<p.plaids.length);save();toast('Unsaved')}tm=JSON.parse(h.j);tmShow()};
+$('#tSee').onclick=showPlaids;$('#pMore').onclick=startTM;$('#pBack').onclick=()=>results();
+function showPlaids(){const p=store[player],L=p.plaids||[],on=new Set(picked(p));show('plaids');
+ $('#pgrid').innerHTML=L.length?L.map((sp,i)=>`<div class="pl"><button class="plt" data-pc="${i}" aria-pressed="${on.has(i)}" aria-label="${TSTY[sp.s]} ${i+1}, ${on.has(i)?'on your card':'not on your card'}">${weaveTile(sp,'pl'+i+'_'+(++tuid))}</button><b>${TSTY[sp.s]}</b><span class="note" style="font-size:13px">One repeat · ${sp.c.map(id=>CI[id].n).join(', ')}</span><div class="plb"><button data-pr="${i}">Recipe</button><button data-px="${i}" aria-label="Remove this plaid">✕</button></div></div>`).join('')
+  :'<p class="note">No plaids yet. Make some and say Yes to the ones you like.</p>';
+ $$('#pgrid [data-pc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pc,k=p.picked.indexOf(i);k<0?p.picked.push(i):p.picked.splice(k,1);save();const y=scrollY;showPlaids();scrollTo(0,y)});
+ $$('#pgrid [data-pr]').forEach(b=>b.onclick=()=>copy(specRecipe(L[+b.dataset.pr])));
+ $$('#pgrid [data-px]').forEach(b=>b.onclick=()=>{const i=+b.dataset.px;L.splice(i,1);p.picked=p.picked.filter(x=>x!==i).map(x=>x>i?x-1:x);save();const y=scrollY;showPlaids();scrollTo(0,y)})}
 
 /* full-screen swatch for Google Lens: flat exact colour, Close in the thumb zone, focus returns */
 let lensFrom=null;
@@ -726,7 +855,7 @@ document.addEventListener('keydown',e=>{if(typing(e)||document.body.dataset.scre
 
 drawSound();
 if(thumb){setThumb(thumb);show('start')}else{setThumb('right');show('thumb')}
-{const h=location.hash;if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st})}catch(e){toast('That card link didn\'t work')}}}
+{const h=location.hash;if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st,tt:decodeFriend.tt})}catch(e){toast('That card link didn\'t work')}}}
 }
 </script>
 </body>

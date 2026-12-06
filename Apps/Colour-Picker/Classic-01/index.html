@@ -35,6 +35,7 @@ body.right #cardv{padding-right:76px}body.left #cardv{padding-left:76px}
 .hero{width:min(240px,56vw);height:auto}
 #thumb h1,#start h1{font-size:clamp(32px,8vw,48px);max-width:14ch}
 .sub{color:var(--soft);font-size:17px;max-width:32ch;margin:0}
+.tip{font-weight:700;font-size:15px;line-height:1.4;max-width:34ch;margin:0;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--line);text-align:left}.tip b{display:block;font-weight:900;margin-bottom:2px}.tip small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(380px,100%)}
 .pick{min-height:96px;border-radius:24px;background:var(--chip);box-shadow:inset 0 0 0 2px var(--line);font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .pick small{font-weight:700;font-size:13px;color:var(--soft)}
@@ -48,6 +49,7 @@ body.right #cardv{padding-right:76px}body.left #cardv{padding-left:76px}
   <svg class="hero" viewBox="0 0 200 120" aria-hidden="true"><rect x="62" y="6" width="76" height="108" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><circle cx="118" cy="92" r="9" fill="var(--ink)"/><circle cx="118" cy="72" r="9" fill="var(--soft)"/><circle cx="118" cy="52" r="9" fill="var(--soft)" opacity=".5"/></svg>
   <h1>Which thumb do you use on your phone?</h1>
   <p class="sub">The menu goes where your thumb lands. You can flip it any time.</p>
+  <p class="tip"><b>☀️ Quick tip for true colours</b>Turn your screen brightness up (about ¾) and switch off any night filter: Night Shift, Eye comfort or Night Light.<small>Swipe down from the top of your screen to find both.</small></p>
   <div class="two">
     <button class="pick" data-thumb="left">Left thumb<small>Menu bottom left</small></button>
     <button class="pick" data-thumb="right">Right thumb<small>Menu bottom right</small></button>
@@ -103,6 +105,26 @@ body.right #cardv{padding-right:76px}body.left #cardv{padding-left:76px}
 @keyframes slam2{from{transform:scale(2.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* answers: just the words, no boxes, clustered under the thumb: Oops · Yes · No (mirrored for lefties) */
+.progWrap{position:relative;margin:14px 0 18px}
+/* This or That title page: a little mock-up of the next round */
+.tot{font-size:clamp(34px,10vw,52px);margin:6px 0 2px}
+.mock{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:min(280px,72vw);margin:8px 0 10px}
+.mock div{display:flex;flex-direction:column;align-items:center}
+.mock i{display:block;width:100%;aspect-ratio:5/6;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* loose hand-drawn curves with rounded ends, same stroke weight as the other drawings */
+.mock svg{width:48px;height:42px;margin:6px 0 2px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.mock svg.mir{transform:scaleX(-1)}
+.mock b{font-weight:800;font-size:17px;line-height:1.2;text-wrap:balance}.mock em{font-style:normal;font-weight:900}
+body.right #mid{padding-right:72px}body.left #mid{padding-left:72px}
+@media (max-height:720px){#mid .gj{font-size:38px}#mid .tot{font-size:32px}.mock{width:220px;gap:18px}.mock b{font-size:15px}#mid{gap:4px}}
+/* end of Round 1: big outlined cheer, same letters as the colour names */
+.gj{margin:0 0 6px;font-weight:900;font-size:clamp(44px,13vw,68px);line-height:.95;letter-spacing:-.01em;color:#111;-webkit-text-stroke:10px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(0,0,0,.22));animation:pop .45s cubic-bezier(.2,1.7,.4,1) both}
+/* one smooth bar that fills left to right as you answer */
+.prog{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--ink);transition:width .25s ease}
+/* halfway: big outlined words over the bar, same style as the colour names */
+.almost{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;font-weight:900;font-size:clamp(34px,10vw,48px);line-height:1;letter-spacing:-.01em;color:#111;-webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
+.almost.pop{animation:pop .4s cubic-bezier(.2,1.7,.4,1) both}
 .yn{display:flex;justify-content:flex-end;align-items:center;gap:2px;padding-right:4px}
 body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .yn button{min-height:80px;min-width:84px;padding:0 10px;font-family:Nunito,sans-serif;font-weight:900;font-synthesis:none;font-size:clamp(36px,10.5vw,48px);letter-spacing:-.01em;line-height:1;color:var(--ink);transition:transform .08s}
@@ -111,7 +133,8 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .yn #bOops:disabled{opacity:.3;cursor:default}
 </style>
 <section class="screen" id="yn">
-  <div class="top"><span class="round">Round 1 · Yes or no</span><span class="count" id="ynCount"></span></div>
+  <div class="top"><span class="round">Round 1 · Yes or no</span></div>
+  <div class="progWrap"><div class="prog" id="ynProg" role="progressbar" aria-label="Round 1 progress" aria-valuemin="0"></div><div class="almost" id="ynAlmost" aria-hidden="true"></div></div>
   <div class="stage">
     <span class="stamp n">NOPE</span><span class="stamp y">YES</span>
     <div class="card" id="ynCard"></div>
@@ -120,11 +143,15 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
   <div class="yn" role="group" aria-label="Answer"><button id="bOops" aria-label="Oops, undo last answer" disabled>Oops</button><button id="bYes">Yes</button><button id="bNo">No</button></div>
 </section>
 
-<section class="screen" id="mid" style="justify-content:center;align-items:center;text-align:center;gap:16px">
-  <p class="round" style="margin:0">Round 2</p>
-  <h1 style="font-size:clamp(40px,12vw,64px)">Colour War</h1>
-  <p class="sub" id="midSub"></p>
-  <button class="btn" id="fight" style="width:min(320px,100%)">Fight</button>
+<section class="screen" id="mid" style="justify-content:center;align-items:center;text-align:center;gap:10px">
+  <p class="gj" aria-label="Good job, good job!">Good job,<br>good job!</p>
+  <h1 class="tot">This or That</h1>
+  <p class="sr" id="midSub"></p>
+  <div class="mock" role="img" aria-label="Do you like this colour, or do you prefer that one? Tap the one you like more.">
+    <div><i id="mkA"></i><svg viewBox="0 0 60 52"><path d="M40 48C22 42 18 24 29 7"/><path d="M20 12L29 6L35 15"/></svg><b>Do you like <em>this</em>…</b></div>
+    <div><i id="mkB"></i><svg class="mir" viewBox="0 0 60 52"><path d="M40 48C22 42 18 24 29 7"/><path d="M20 12L29 6L35 15"/></svg><b>…or do you prefer <em>that</em>?</b></div>
+  </div>
+  <button class="btn" id="fight" style="width:min(320px,100%)">Start</button>
 </section>
 
 <style>
@@ -136,8 +163,9 @@ body.left .yn{flex-direction:row-reverse;padding:0 0 0 4px}
 .arena{padding-bottom:calc(env(safe-area-inset-bottom) + 236px)}
 </style>
 <section class="screen" id="war">
-  <div class="top"><span class="round">Round 2 · Colour War</span><span class="count" id="warCount"></span></div>
-  <h2>Which is better?</h2>
+  <div class="top"><span class="round">Round 2 · This or That</span></div>
+  <div class="prog" id="warProg" role="progressbar" aria-label="Round 2 progress" style="margin:12px 0 2px"><i></i></div>
+  <h2>This or that?</h2>
   <div class="arena"><button class="side" id="sL"></button><button class="side" id="sR"></button></div>
   <p class="sr" id="warReveal" aria-live="polite"></p>
 </section>
@@ -463,7 +491,9 @@ function splash(el,c,cls,yes){const d=document.createElement('div');d.className=
 function startYN(){if(splashT){clearTimeout(splashT);splashT=null}q=shuffle(COLS);qi=0;liked=[];noes=[];hist=[];$('#ynReveal').textContent='';show('yn');drawCard()}
 function drawCard(){if(qi>=q.length)return endYN();const c=q[qi],el=$('#ynCard');
  el.style.transform='';el.innerHTML=`<div class="pulse">${anon(c)}</div>`;el.classList.remove('slam');void el.offsetWidth;el.classList.add('slam');
- $('#ynCount').textContent=`${qi+1} of ${q.length} · ${liked.length} liked`;$('#bOops').disabled=!hist.length;resetBeat('yn',[el.querySelector('.pulse')])}
+ {const bar=$('#ynProg'),n=q.length;if(!bar.firstChild)bar.innerHTML='<i></i>';bar.firstChild.style.width=(n?qi/n*100:0)+'%';
+  bar.setAttribute('aria-valuemax',n);bar.setAttribute('aria-valuenow',qi);bar.setAttribute('aria-valuetext',`${qi} of ${n} answered`);
+  const al=$('#ynAlmost'),half=qi>=Math.ceil(n/2),was=al.textContent!=='';al.textContent=half?'Almost there!':'';if(half&&!was){al.classList.remove('pop');void al.offsetWidth;al.classList.add('pop')}}$('#bOops').disabled=!hist.length;resetBeat('yn',[el.querySelector('.pulse')])}
 function answer(yes){if(splashT){clearTimeout(splashT);splashT=null;drawCard();if(document.body.dataset.screen!=='yn')return}if(qi>=q.length)return;const c=q[qi];hist.push({qi,n:liked.length,x:noes.length});yes?liked.push(c):noes.push(c);qi++;
  $('#ynReveal').textContent=`${yes?'Yes':'No'} · that was ${c.n} ${c.h}`;
  const st=$(yes?'.stamp.y':'.stamp.n');st.style.transition='none';st.style.opacity=1;requestAnimationFrame(()=>{st.style.transition='opacity .35s';st.style.opacity=0});
@@ -478,7 +508,7 @@ $('#bNo').onclick=()=>answer(false);$('#bYes').onclick=()=>answer(true);
  const up=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>70)answer(dx>0);else c.style.transform=''};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 function endYN(){beat.mode=null;if(liked.length<2)return finish(liked.map(c=>c.id),[],true);
- $('#midSub').textContent=`${liked.length} colours made the cut. Now they fight: ${quickN(liked.length)} quick battles, then you choose.`;show('mid')}
+ $('#midSub').textContent='Round 2';$('#mkA').style.background=liked[0].h;$('#mkB').style.background=liked[1].h;show('mid')}
 
 /* ---------- round 2: coverage-aware rating battles ----------
    1) two untested colours meet first, 2) then join separate groups, 3) then challenge the leaders and the least-played,
@@ -505,7 +535,7 @@ function nextBattle(){if(battle>=stopAt)return checkpoint();
  $('#sL').innerHTML=`<div class="pulse">${anon(l)}</div>`;$('#sR').innerHTML=`<div class="pulse">${anon(r)}</div>`;
  $('#sL').setAttribute('aria-label','Left colour');$('#sR').setAttribute('aria-label','Right colour');
  [$('#sL'),$('#sR')].forEach(x=>{x.classList.remove('slam');void x.offsetWidth;x.classList.add('slam')});
- $('#warCount').textContent=`Battle ${battle} of ${stopAt}`;resetBeat('war',[$('#sL .pulse'),$('#sR .pulse')])}
+ {const f=$('#warProg i');f.style.width=Math.min(100,(battle-1)/Math.max(1,stopAt)*100)+'%';$('#warProg').setAttribute('aria-valuetext',`${battle-1} of ${stopAt} done`)}resetBeat('war',[$('#sL .pulse'),$('#sR .pulse')])}
 function pick(left){if(!cur||warSplash)return;const [w,l]=(left!==swap)?cur:[cur[1],cur[0]];
  const e=1/(1+10**((RT[l.id]-RT[w.id])/400)),k=((GM[w.id]<3?48:32)+(GM[l.id]<3?48:32))/2;RT[w.id]+=k*(1-e);RT[l.id]-=k*(1-e);
  GM[w.id]++;GM[l.id]++;FC[w.id].add(l.id);FC[l.id].add(w.id);PA[find(w.id)]=find(l.id);cur=null;
