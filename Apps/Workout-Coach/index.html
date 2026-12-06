@@ -122,7 +122,8 @@ body.left #fan>:nth-last-child(2){transform:translateX(4px)}body.left #fan>:nth-
 /* main action on the thumb side, the safe/destructive one away from it */
 body.left .acts{flex-direction:row-reverse}
 /* set rows: checkmark on the thumb side */
-body.right .set{grid-template-columns:1.7fr 1fr 56px}body.right .set>.check{order:3}
+body.right .set{grid-template-columns:1.7fr 1fr 56px}
+.set.hold{grid-template-columns:56px minmax(0,1fr)}body.right .set.hold{grid-template-columns:minmax(0,1fr) 56px}body.right .set>.check{order:3}
 body.right .card .between>button.primary{order:2}
 body.left .card.between{flex-direction:row-reverse}
 #thumbPick .sheet{border-radius:0;max-height:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
@@ -144,6 +145,56 @@ body.left .card.between{flex-direction:row-reverse}
 .prog i{display:block;height:100%;background:var(--green)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .badges span{border:1px solid var(--green);color:#bff3d7;border-radius:999px;padding:3px 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.chips button{flex:0 0 auto;min-height:44px;border-radius:999px;padding:0 16px;font-size:16px}
+.chips button[aria-pressed=true]{background:var(--green-d);border-color:var(--green);color:#fff}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pick b{display:block;font-size:17px}.pick .muted{font-size:15px}
+.pick a{font-size:15px;white-space:nowrap}
+.pick button{min-height:48px;padding:0 16px}
+.secthead{margin:22px 0 4px;font-size:20px}
+/* foldable cards */
+.fold{padding:0;overflow:hidden}
+.foldhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:16px;min-height:64px}
+.foldhead .ft{font-size:18px;font-weight:800}
+.foldhead .fh{grid-column:1/2;color:var(--muted);font-size:16px}
+.foldhead .chev{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;transition:transform .2s;color:var(--muted)}
+.fold.open .chev{transform:rotate(180deg)}
+.fold>:not(.foldhead){margin-left:16px;margin-right:16px}
+.fold>.foldbody{display:none;padding-bottom:16px}
+.fold.open>.foldbody{display:block}
+.fold>:nth-child(2):not(.foldbody){margin-bottom:16px}
+/* route map */
+.routemap{width:100%;height:auto;display:block;background:#0f1c24;border-radius:12px;margin-top:8px}
+.rt-all{fill:none;stroke:#3a4d59;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.rt-done{fill:none;stroke:var(--green);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.rt-7{fill:none;stroke:var(--amber);stroke-width:4;stroke-dasharray:7 6;stroke-linecap:round;animation:dash 1.2s linear infinite}
+.rt-30{fill:none;stroke:#8fd8ff;stroke-width:3;stroke-dasharray:4 7;stroke-linecap:round;animation:dash 1.6s linear infinite}
+.town{fill:#0f1c24;stroke:#7d93a0;stroke-width:2}
+.town-done{fill:var(--green);stroke:#d7ffe9;stroke-width:1.5;animation:blink 2.4s ease-in-out infinite}
+.you{fill:#fff;stroke:var(--green);stroke-width:3}
+.you-glow{fill:var(--green);opacity:.35;animation:glow 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mk-7{fill:none;stroke:var(--amber);stroke-width:3;animation:blink 1s ease-in-out infinite}
+.mk-30{fill:none;stroke:#8fd8ff;stroke-width:3;animation:blink 1.4s ease-in-out infinite}
+.routemap text{font-family:inherit;font-weight:700;paint-order:stroke;stroke:#0f1c24;stroke-width:4px}
+.lbl-done{fill:#bff3d7}.lbl-next{fill:#9fb3bc}.lbl-you{fill:#fff}.lbl-7{fill:var(--amber)}.lbl-30{fill:#8fd8ff}
+@keyframes blink{50%{opacity:.25}}
+@keyframes glow{50%{transform:scale(1.5);opacity:.1}}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.town-done,.you-glow,.mk-7,.mk-30,.rt-7,.rt-30{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:6px}
+.legend i.lg-done{border-top-color:var(--green)}.legend i.lg-7{border-top-color:var(--amber);border-top-style:dashed}.legend i.lg-30{border-top-color:#8fd8ff;border-top-style:dashed}
+/* standard app text sizes: 17 body, 15 secondary, nothing under 13 */
+.small{font-size:15px}
+label{font-size:15px}
+.stats span{font-size:15px}
+.tot .h,.tot .l{font-size:15px}
+.tag{font-size:14px}
+.badges span{font-size:14px}
+.lock small{font-size:13px}
+.chart .col span{font-size:12px}
+h3{font-size:16px}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -168,9 +219,10 @@ body.left .card.between{flex-direction:row-reverse}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
+<script src="catalog.js"></script>
 <script>
 'use strict';
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -181,8 +233,10 @@ const KINDS = {
   paired:     { label: 'Paired dumbbells',           mult: 2, unit: 'lb each' },
   unilateral: { label: 'One side at a time',         mult: 2, unit: 'lb / side' },
   machine:    { label: 'Cable, machine or barbell',  mult: 1, unit: 'lb' },
-  bodyweight: { label: 'Bodyweight',                 mult: 1, unit: 'lb added' }
+  bodyweight: { label: 'Bodyweight',                 mult: 1, unit: 'lb added' },
+  stretch:    { label: 'Stretch (timed holds)',      mult: 0, unit: 'sec' }
 };
+const isStretch = e => e && e.kind === 'stretch';
 
 /* ---------- Seed data (from prototype v0.1) ---------- */
 const SEED_EXERCISES = [
@@ -257,12 +311,16 @@ const unit = kind => (KINDS[kind] || KINDS.machine).unit;
 const fmtDate = iso => new Date(iso).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 const localISO = () => { const d = new Date(); const z = d.getTimezoneOffset() * 60000; return new Date(d - z).toISOString().slice(0, 19); };
 function parseNum(v, min, max) { const n = Number(String(v).replace(',', '.')); return (isFinite(n) && n >= min && n <= max) ? n : null; }
-function videoLink(ex) { return ex.video || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' proper form')); }
+function videoLink(ex) { return ex.video || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' how to #shorts')); }
 function sessionTotals(sess) {
-  let sets = 0, done = 0, reps = 0, vol = 0;
-  for (const e of sess.entries) for (const s of e.sets) { sets++; if (s.done) { done++; reps += s.r; vol += s.w * s.r * mult(e.kind); } }
-  return { sets, done, reps, vol };
+  let sets = 0, done = 0, reps = 0, vol = 0, stretchSec = 0;
+  for (const e of sess.entries) for (const s of e.sets) {
+    sets++; if (!s.done) continue; done++;
+    if (isStretch(e)) stretchSec += s.r; else { reps += s.r; vol += s.w * s.r * mult(e.kind); }
+  }
+  return { sets, done, reps, vol, stretchSec };
 }
+const fmtMin = sec => sec >= 60 ? `${Math.round(sec / 6) / 10} min` : `${sec} sec`;
 function lastPerf(exId) {
   const hist = [...S.history].sort((a, b) => b.date.localeCompare(a.date));
   for (const h of hist) { const e = h.entries.find(x => x.exId === exId); if (!e) continue;
@@ -446,10 +504,11 @@ function summaryText(h) {
     const groups = [];
     done.forEach(x => { const g = groups[groups.length - 1]; if (g && g.w === x.w) g.r.push(x.r); else groups.push({ w: x.w, r: [x.r] }); });
     const u = unit(e.kind);
-    L.push(`${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
+    L.push(isStretch(e) ? `🧘 ${e.name}: ${done.map(x => x.r + 's').join(', ')}` : `${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
   });
   const fun = funFacts(t.vol, h.id, 2).join(' · ');
   L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
+  if (t.stretchSec) L.push(`Stretching: ${fmtMin(t.stretchSec)}`);
   const km = [];
   if (k.warm != null) km.push(`Warm-up${k.warmAct ? ' (' + k.warmAct + ')' : ''}: ${fmtKm(k.warm)} km`);
   if (k.gym != null) km.push(`Gym: ${fmtKm(k.gym)} km`);
@@ -556,13 +615,14 @@ function renderBar() {
     if (S.active) { label = '✓ Finish workout'; fn = finishSession; }
     else { const t = suggestedTemplate(); if (t) { label = `▶ Start workout<small>${esc(t.name)}</small>`; fn = () => startSession(t.id); } }
   } else if (S.tab === 'templates') { label = '+ New routine'; fn = () => editTemplate(null); }
+  else if (S.tab === 'map') { label = '← Back to Dashboard'; fn = () => { S.tab = 'dash'; render(); window.scrollTo(0, 0); }; }
   const b = $('#barAct'); b.hidden = !fn; b.innerHTML = label; b.onclick = fn;
   document.querySelectorAll('#fan [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === S.tab));
 }
 function render() {
-  const titles = { today: S.active ? S.active.name : 'Today', dash: 'Dashboard', templates: 'Routines', history: 'History', more: 'More' };
+  const titles = { today: S.active ? S.active.name : 'Today', dash: 'Dashboard', map: 'Map', templates: 'Routines', history: 'History', more: 'More' };
   $('#title').textContent = titles[S.tab];
-  ({ today: renderToday, dash: renderDash, templates: renderTemplates, history: renderHistory, more: renderMore })[S.tab]();
+  ({ today: renderToday, dash: renderDash, map: renderMap, templates: renderTemplates, history: renderHistory, more: renderMore })[S.tab]();
   renderBar();
 }
 
@@ -590,7 +650,8 @@ function renderToday() {
   v.innerHTML = `
     <div class="card" id="summary"></div>
     ${kmCard(a, 'Kilometres')}
-    ${a.entries.map((e, i) => exerciseCard(e, i)).join('')}
+    ${a.entries.map((e, i) => isStretch(e) ? '' : exerciseCard(e, i)).join('')}
+    ${a.entries.some(isStretch) ? `<h2 class="secthead">🧘 Stretching</h2>${a.entries.map((e, i) => isStretch(e) ? exerciseCard(e, i) : '').join('')}` : ''}
     <button class="wide" id="addEx" style="min-height:56px;font-size:18px;margin-top:4px">+ Add exercise</button>
     <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
@@ -604,17 +665,17 @@ function exerciseCard(e, i) {
   return `<article class="card" data-ex="${i}">
     <div class="between"><h2>${esc(e.name)}</h2><span class="row" style="flex:0 0 auto;gap:4px"><span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button></span></div>
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
-    <p class="prev">${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}</p>
-    ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''}" data-i="${i}" data-j="${j}">
+    <p class="prev">${isStretch(e) ? (prev ? `Last time: ${prev.r} sec holds` : 'Hold each stretch, breathe slowly') : `${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}`}</p>
+    ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${isStretch(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
       <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="Set ${j + 1} done">${s.done ? '✓' : j + 1}</button>
-      ${lockHTML('w', s.w, unit(e.kind))}
-      ${lockHTML('r', s.r, 'reps')}
+      ${isStretch(e) ? '' : lockHTML('w', s.w, unit(e.kind))}
+      ${isStretch(e) ? lockHTML('r', s.r, 'seconds', true) : lockHTML('r', s.r, 'reps')}
     </div>`).join('')}
-    <div class="row"><button class="ghost small" data-addset="${i}">+ Add set</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove set</button></div>
+    <div class="row"><button class="ghost small" data-addset="${i}">+ Add ${isStretch(e) ? 'hold' : 'set'}</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove ${isStretch(e) ? 'hold' : 'set'}</button></div>
     <details><summary>Technique notes</summary>
       ${ex.notes ? `<ul class="notes">${ex.notes.split('\n').filter(Boolean).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="muted small">No personal notes yet.</p>'}
       ${ex.guide ? `<p class="muted small"><b>How to:</b> ${esc(ex.guide)}</p>` : ''}
-      <div class="row"><a href="${esc(videoLink(ex))}" target="_blank" rel="noopener">▶︎ Watch form video</a><button class="ghost small" data-editex="${esc(e.exId)}">✏️ Edit notes</button></div>
+      <div class="row"><a href="${esc(videoLink(ex))}" target="_blank" rel="noopener">▶︎ Watch a Short</a><button class="ghost small" data-editex="${esc(e.exId)}">✏️ Edit notes</button></div>
     </details>
   </article>`;
 }
@@ -623,7 +684,7 @@ function updateSummary() {
   const t = sessionTotals(a);
   $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmtLb(t.vol)} lb</div></div>
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
-    <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>${t.vol ? funInline(t.vol) : ''}`;
+    <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>${t.stretchSec ? `<p style="margin-top:8px">🧘 ${fmtMin(t.stretchSec)} stretched</p>` : ''}${t.vol ? funInline(t.vol) : ''}`;
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
 }
 function bindSession() {
@@ -651,9 +712,9 @@ function bindSession() {
   $('#discard').onclick = async () => { if (await ask('Discard this session? Nothing from it will be saved to history.')) { S.active = null; save('active'); render(); } };
 }
 const FRACS = [0, 0.25, 0.5, 0.75];
-function lockHTML(f, v, label) {
+function lockHTML(f, v, label, three) {
   const whole = Math.floor(v + 1e-9), fr = Math.round((v - whole) * 100);
-  const places = f === 'w' ? [100, 10, 1] : [10, 1];
+  const places = f === 'w' || three ? [100, 10, 1] : [10, 1];
   const dials = places.map(p => { const d = Math.floor(whole / p) % 10, dim = p > 1 && whole < p;
     return `<div class="dial ${dim ? 'dim' : ''}"><button data-p="${p}" data-dir="1" aria-label="Up">▲</button><span data-tap>${d}</span><button data-p="${p}" data-dir="-1" aria-label="Down">▼</button></div>`; }).join('');
   const frac = f === 'w' ? `<span class="dot">.</span><div class="dial frac"><button data-p="frac" data-dir="1" aria-label="Quarter up">▲</button><span data-tap>${String(fr).padStart(2, '0')}</span><button data-p="frac" data-dir="-1" aria-label="Quarter down">▼</button></div>` : '';
@@ -681,7 +742,7 @@ function bindLock(row, i, j, f) {
     lock.innerHTML = `<input inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f]}" aria-label="Type ${f === 'w' ? 'weight' : 'reps'}">`;
     const inp = lock.querySelector('input'); inp.focus(); inp.select();
     const done = () => {
-      const n = f === 'w' ? parseNum(inp.value, 0, 999.99) : parseNum(inp.value, 0, 99);
+      const n = f === 'w' ? parseNum(inp.value, 0, 999.99) : parseNum(inp.value, 0, isStretch(S.active.entries[i]) ? 999 : 99);
       if (n === null || (f === 'r' && !Number.isInteger(n))) toast('Please enter a valid number');
       else s[f] = Math.round(n * 100) / 100;
       setVal(i, j, f, s[f]);
@@ -697,7 +758,7 @@ function setVal(i, j, f, n) {
   for (let k = j + 1; k < e.sets.length; k++) if (!e.sets[k].done) e.sets[k][f] = n;
   e.sets.forEach((s, k) => {
     const row = document.querySelector(`.set[data-i="${i}"][data-j="${k}"]`), lock = row && row.querySelector(`.lock[data-f="${f}"]`);
-    if (lock) { lock.outerHTML = lockHTML(f, s[f], f === 'w' ? unit(e.kind) : 'reps'); bindLock(row, i, k, f); }
+    if (lock) { lock.outerHTML = lockHTML(f, s[f], f === 'w' ? unit(e.kind) : isStretch(e) ? 'seconds' : 'reps', isStretch(e)); bindLock(row, i, k, f); }
   });
   updateSummary(); saveActiveSoon();
 }
@@ -709,31 +770,60 @@ function entryFromItem(it) {
   return { exId: ex.id, name: ex.name, kind: ex.kind, range: it.range || '', sets: Array.from({ length: it.sets }, () => ({ w, r: it.reps, done: false })) };
 }
 /* Add an exercise to the workout in progress (just for today, or also to the routine) */
+/* The laundry list: category → body part → exercise (or search). Custom exercises live under "Mine". */
+function ensureEx(c) {
+  if (!exById(c.id)) { S.exercises.push({ id: c.id, name: c.name, equipment: c.equipment, muscles: c.muscles, kind: c.kind, guide: c.guide, notes: '', video: '' }); save('exercises'); }
+  return c.id;
+}
+const pickState = { cat: 'free', part: 'Arms', q: '' };
+function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(), extra = '', onExtra, onPick, onBack }) {
+  pickState.q = '';
+  const draw = () => {
+    const q = pickState.q.trim().toLowerCase();
+    const catalogIds = new Set(CATALOG.map(c => c.id));
+    const mine = S.exercises.filter(x => !catalogIds.has(x.id)).map(x => ({ ...x, cat: 'mine', part: '' }));
+    let list = q ? [...CATALOG, ...mine].filter(c => (c.name + ' ' + c.muscles).toLowerCase().includes(q))
+      : pickState.cat === 'mine' ? mine : CATALOG.filter(c => c.cat === pickState.cat && c.part === pickState.part);
+    openSheet(`<h2>${esc(title)}</h2>${note ? `<p class="muted small">${note}</p>` : ''}${extra}
+      <input id="pq" placeholder="🔍 Search, e.g. curl, hamstring" value="${esc(pickState.q)}" style="margin:6px 0 8px">
+      ${q ? '' : `<div class="chips" role="group" aria-label="Category">${[...CATS, ['mine', '⭐ Mine']].map(([k, l]) => `<button data-cat="${k}" aria-pressed="${pickState.cat === k}">${l}</button>`).join('')}</div>
+      ${pickState.cat === 'mine' ? '' : `<div class="chips" role="group" aria-label="Body part">${PARTS.filter(pp => CATALOG.some(c => c.cat === pickState.cat && c.part === pp)).map(pp => `<button data-part="${pp}" aria-pressed="${pickState.part === pp}">${pp}</button>`).join('')}</div>`}`}
+      <div>${list.map(c => `<div class="pick"><div><b>${esc(c.name)}</b><span class="muted">${esc(c.equipment || '')}${c.muscles ? ' · ' + esc(c.muscles) : ''}</span></div>
+        <a href="${esc(videoLink(exById(c.id) || c))}" target="_blank" rel="noopener" aria-label="Watch a Short for ${esc(c.name)}">▶︎ Short</a>
+        ${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</div>`).join('') || '<p class="muted">Nothing here yet.</p>'}</div>
+      <button class="wide" id="pNew" style="margin-top:14px">+ Create my own exercise</button>
+      <button class="wide ghost" id="pBack" style="margin-top:8px">${onBack ? '← Back' : 'Cancel'}</button>`);
+    $('#pq').oninput = e => { pickState.q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; const parts = PARTS.filter(pp => CATALOG.some(c => c.cat === pickState.cat && c.part === pp)); if (!parts.includes(pickState.part)) pickState.part = parts[0]; draw(); });
+    $('#sheet').querySelectorAll('[data-part]').forEach(b => b.onclick = () => { pickState.part = b.dataset.part; draw(); });
+    $('#sheet').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const c = CATALOG.find(x => x.id === b.dataset.pick); onPick(c ? ensureEx(c) : b.dataset.pick); });
+    if (onExtra) onExtra();
+    $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw);
+    $('#pBack').onclick = () => onBack ? onBack() : closeSheet();
+  };
+  draw();
+}
+/* default plan for a newly added exercise: last time's numbers, else 3 × 12 (stretches: 2 × 30 sec holds) */
+function newItem(exId) {
+  const ex = exById(exId), p = lastPerf(exId);
+  return isStretch(ex) ? { exId, sets: 2, reps: p ? p.r : 30, weight: 0, range: '' } : { exId, sets: 3, reps: p ? p.r : 12, weight: p ? p.w : 0, range: '10–12' };
+}
 function addToSession() {
   const inToday = new Set(S.active.entries.map(e => e.exId));
   const t = S.templates.find(x => x.id === S.active.templateId);
   let alsoRoutine = false;
   const add = exId => {
-    const p = lastPerf(exId), item = { exId, sets: 3, reps: p ? p.r : 12, weight: p ? p.w : 0, range: '' };
-    S.active.entries.push(entryFromItem(item));
-    if (alsoRoutine && t && !t.items.some(i => i.exId === exId)) { t.items.push({ ...item, range: '10–12' }); save('templates'); }
+    const item = newItem(exId);
+    S.active.entries.push(entryFromItem({ ...item, range: '' }));
+    if (alsoRoutine && t && !t.items.some(i => i.exId === exId)) { t.items.push(item); save('templates'); }
     saveActiveSoon(); closeSheet(); render();
     const cards = document.querySelectorAll('[data-ex]'); cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     toast(`${exById(exId).name} added ${alsoRoutine && t ? 'to today and your routine' : 'to today'} ✅`);
   };
-  const draw = () => {
-    openSheet(`<h2>Add an exercise</h2>
-      <p class="muted small">Added to today’s workout only, unless you tick the box.</p>
-      ${t ? `<label style="display:flex;gap:10px;align-items:center;color:var(--text);font-size:16px;margin:12px 0"><input type="checkbox" id="alsoR" style="width:26px;height:26px" ${alsoRoutine ? 'checked' : ''}> Also add it to “${esc(t.name)}”</label>` : ''}
-      ${S.exercises.map(x => `<button class="wide" data-addex="${x.id}" style="margin:6px 0;text-align:left" ${inToday.has(x.id) ? 'disabled' : ''}>${esc(x.name)}${inToday.has(x.id) ? ' <span class="muted small">· already in today</span>' : ''}</button>`).join('')}
-      <button class="wide primary" id="newHere" style="margin-top:10px">+ Create a new exercise</button>
-      <button class="wide ghost" id="addCancel" style="margin-top:8px">Cancel</button>`);
-    if ($('#alsoR')) $('#alsoR').onchange = e => alsoRoutine = e.target.checked;
-    $('#sheet').querySelectorAll('[data-addex]').forEach(b => b.onclick = () => add(b.dataset.addex));
-    $('#newHere').onclick = () => editExercise(null, id => { if (typeof id === 'string') add(id); }, draw);
-    $('#addCancel').onclick = closeSheet;
-  };
-  draw();
+  pickExercise({ note: 'Added to today’s workout only, unless you tick the box.', exclude: inToday,
+    extra: t ? `<label style="display:flex;gap:10px;align-items:center;color:var(--text);font-size:17px;margin:12px 0"><input type="checkbox" id="alsoR" style="width:26px;height:26px" ${alsoRoutine ? 'checked' : ''}> Also add it to “${esc(t.name)}”</label>` : '',
+    onExtra: () => { if ($('#alsoR')) $('#alsoR').onchange = e => alsoRoutine = e.target.checked; },
+    onPick: add });
 }
 function startSession(tid) {
   const t = S.templates.find(x => x.id === tid); if (!t) return;
@@ -744,7 +834,7 @@ function startSession(tid) {
 async function finishSession() {
   const t = sessionTotals(S.active);
   if (!t.done && !await ask('No sets are checked yet. Save this workout anyway?')) return;
-  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
+  openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${t.stretchSec ? ' · 🧘 ' + fmtMin(t.stretchSec) + ' stretched' : ''}${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
     ${(() => { const w = periodStats(localDay(6)).vol + t.vol, m = periodStats(localDay(29)).vol + t.vol;
       return funGrid([{ label: 'Workout', vol: t.vol }, { label: '7 days', vol: w }, { label: '30 days', vol: m }]); })()}
     <div class="best">
@@ -791,18 +881,16 @@ function editTemplate(tid) {
       <datalist id="tsugg">${suggestions.map(s => `<option value="${s}">`).join('')}</datalist>
       ${d.items.map((it, k) => { const ex = exById(it.exId) || { name: '?', kind: 'machine' }; return `<div class="item-edit">
         <div class="between"><b>${k + 1}. ${esc(ex.name)}</b><span class="row" style="flex:0 0 auto"><button class="ghost" data-up="${k}" ${k ? '' : 'disabled'} aria-label="Move up">↑</button><button class="ghost" data-down="${k}" ${k < d.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="ghost danger" data-del="${k}" aria-label="Remove">✕</button></span></div>
-        <div class="grid4"><div><label>Sets</label><input data-k="${k}" data-f="sets" inputmode="numeric" value="${it.sets}"></div><div><label>Reps</label><input data-k="${k}" data-f="reps" inputmode="numeric" value="${it.reps}"></div><div><label>${unit(ex.kind)}</label><input data-k="${k}" data-f="weight" inputmode="decimal" value="${it.weight}"></div>
+        <div class="grid4"><div><label>Sets</label><input data-k="${k}" data-f="sets" inputmode="numeric" value="${it.sets}"></div><div><label>${isStretch(ex) ? 'Sec' : 'Reps'}</label><input data-k="${k}" data-f="reps" inputmode="numeric" value="${it.reps}"></div>${isStretch(ex) ? '<div></div>' : `<div><label>${unit(ex.kind)}</label><input data-k="${k}" data-f="weight" inputmode="decimal" value="${it.weight}"></div>`}
         <div><label>Range</label><select data-k="${k}" data-f="range">${['', '6–8', '10–12', '15–20'].map(r => `<option ${it.range === r ? 'selected' : ''} value="${r}">${r || '—'}</option>`).join('')}</select></div></div></div>`; }).join('')}
-      <label for="addEx">Add exercise</label>
-      <div class="row"><select id="addEx"><option value="">Choose…</option>${S.exercises.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select><button id="addBtn" style="flex:0 0 auto">Add</button></div>
-      <button class="ghost wide" id="newExHere" style="margin-top:6px">+ Create a new exercise</button>
+      <button class="wide" id="addBtn" style="margin-top:12px;min-height:56px">+ Add exercise</button>
       <div class="row acts" style="margin-top:16px"><button id="cancel">Cancel</button><button class="primary" id="saveT">Save routine</button></div>
       ${orig ? '<button class="ghost danger wide" id="delT" style="margin-top:12px">Delete routine</button>' : ''}`);
     $('#tname').oninput = e => d.name = e.target.value;
     $('#sheet').querySelectorAll('[data-k]').forEach(inp => inp.onchange = () => {
       const it = d.items[+inp.dataset.k], f = inp.dataset.f;
       if (f === 'range') { it.range = inp.value; return; }
-      const n = f === 'weight' ? parseNum(inp.value, 0, 2000) : parseNum(inp.value, 1, 99);
+      const n = f === 'weight' ? parseNum(inp.value, 0, 2000) : parseNum(inp.value, 1, 999);
       if (n === null || (f !== 'weight' && !Number.isInteger(n))) { inp.value = it[f]; toast('Please enter a valid number'); return; }
       it[f] = n;
     });
@@ -810,8 +898,7 @@ function editTemplate(tid) {
     $('#sheet').querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(+b.dataset.up, -1));
     $('#sheet').querySelectorAll('[data-down]').forEach(b => b.onclick = () => move(+b.dataset.down, 1));
     $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d.items.splice(+b.dataset.del, 1); draw(); });
-    $('#addBtn').onclick = () => { const id = $('#addEx').value; if (!id) return; const p = lastPerf(id); d.items.push({ exId: id, sets: 3, reps: 12, weight: p ? p.w : 0, range: '10–12' }); draw(); };
-    $('#newExHere').onclick = () => editExercise(null, newId => { if (typeof newId === 'string') d.items.push({ exId: newId, sets: 3, reps: 12, weight: 0, range: '10–12' }); draw(); }, draw);
+    $('#addBtn').onclick = () => pickExercise({ title: 'Add to routine', exclude: new Set(d.items.map(it => it.exId)), onBack: draw, onPick: id => { d.items.push(newItem(id)); draw(); } });
     $('#cancel').onclick = closeSheet;
     $('#saveT').onclick = async () => {
       d.name = d.name.trim(); if (!d.name) { toast('Give the routine a name'); $('#tname').focus(); return; }
@@ -868,7 +955,7 @@ function renderHistory() {
       <div><b>${fmtKm(Object.values(recent.reduce((m, h) => { const d = h.date.slice(0, 10); m[d] = Math.max(m[d] || 0, dayKm(h)); return m; }, {})).reduce((a, x) => a + x, 0))}</b><span>km, 7 days</span></div></div>
     ${hist.length ? '' : '<p class="muted">No workouts yet. Your finished sessions land here.</p>'}
     <div class="card">${hist.map(h => { const t = sessionTotals(h); return `<div class="list-item" data-h="${h.id}" role="button" tabindex="0">
-      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${kmSummary(h) ? '<br>' + kmSummary(h) : ''}</div></div><span class="muted">›</span></div>`; }).join('')}</div>
+      <div><b>${fmtDate(h.date)}</b> ${bestE[h.best] || ''}<div class="muted small">${esc(h.name)} · ${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${t.stretchSec ? ' · 🧘 ' + fmtMin(t.stretchSec) : ''}${kmSummary(h) ? '<br>' + kmSummary(h) : ''}</div></div><span class="muted">›</span></div>`; }).join('')}</div>
     <p class="muted small">km, 7 days uses each day’s end-of-day total, or the gym total if that’s missing. Workload (lb × reps) is a tally of work done, not a strength score. Numbers aren’t comparable across different machines.</p>`;
   v.querySelectorAll('[data-h]').forEach(el => el.onclick = () => showSession(el.dataset.h));
 }
@@ -880,7 +967,7 @@ function showSession(id) {
     <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmtLb(t.vol)}</b> lb</p>
     ${funList(t.vol, h.id)}
     ${kmCard(h, 'Kilometres')}
-    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} Set ${j + 1}: ${fmtW(s.w)} ${unit(e.kind)} × ${s.r}</div>`).join('')}</div>`).join('')}
+    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} ${isStretch(e) ? `Hold ${j + 1}: ${s.r} sec` : `Set ${j + 1}: ${fmtW(s.w)} ${unit(e.kind)} × ${s.r}`}</div>`).join('')}</div>`).join('')}
     ${shareButtons(h.id)}
     <button class="wide" id="he" style="margin-top:10px">✏️ Edit workout</button>
     <div class="row acts" style="margin-top:14px"><button class="danger" id="hd">Delete</button><button id="hc">Close</button></div>`);
@@ -904,12 +991,11 @@ function editWorkout(id) {
       ${d.entries.map((e, i) => `<div class="item-edit"><div class="between"><b>${esc(e.name)}</b><button class="ghost danger" data-rmex="${i}" aria-label="Remove exercise">✕</button></div>
         ${e.sets.map((x, j) => `<div class="set" style="grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px;margin:8px 0">
           <button class="check ${x.done ? 'done' : ''}" style="width:52px;height:52px" data-tg="${i},${j}" aria-label="Set ${j + 1} done">${x.done ? '✓' : j + 1}</button>
-          <div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>
-          <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="Reps"><small class="muted">reps</small></div>
+          ${isStretch(e) ? '<div></div>' : `<div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>`}
+          <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="${isStretch(e) ? 'Seconds' : 'Reps'}"><small class="muted">${isStretch(e) ? 'sec' : 'reps'}</small></div>
           <button class="ghost" data-rms="${i},${j}" aria-label="Remove set" ${e.sets.length < 2 ? 'disabled' : ''}>−</button></div>`).join('')}
         <button class="ghost small" data-adds="${i}">+ Add set</button></div>`).join('')}
-      <label for="wa">Add an exercise</label>
-      <div class="row"><select id="wa"><option value="">Choose…</option>${S.exercises.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button id="wab" style="flex:0 0 auto">Add</button></div>
+      <button class="wide" id="wab" style="margin-top:12px;min-height:56px">+ Add exercise</button>
       <div class="row acts" style="margin-top:16px"><button id="wc">Cancel</button><button class="primary" id="ws">Save changes</button></div>`);
     $('#sheet').scrollTop = y;
     const at = v => v.split(',').map(Number);
@@ -925,8 +1011,8 @@ function editWorkout(id) {
     $('#sheet').querySelectorAll('[data-rms]').forEach(b => b.onclick = () => { const [i, j] = at(b.dataset.rms); d.entries[i].sets.splice(j, 1); draw(); });
     $('#sheet').querySelectorAll('[data-adds]').forEach(b => b.onclick = () => { const e = d.entries[+b.dataset.adds], l = e.sets[e.sets.length - 1] || { w: 0, r: 10 }; e.sets.push({ w: l.w, r: l.r, done: true }); draw(); });
     $('#sheet').querySelectorAll('[data-rmex]').forEach(b => b.onclick = async () => { const e = d.entries[+b.dataset.rmex]; if (await ask(`Remove ${e.name} from this workout?`, 'Remove')) { d.entries.splice(+b.dataset.rmex, 1); draw(); } });
-    $('#wab').onclick = () => { const ex = exById($('#wa').value); if (!ex) return; const p = lastPerf(ex.id);
-      d.entries.push({ exId: ex.id, name: ex.name, kind: ex.kind, range: '', sets: [{ w: p ? p.w : 0, r: p ? p.r : 10, done: true }] }); draw(); };
+    $('#wab').onclick = () => pickExercise({ exclude: new Set(d.entries.map(e => e.exId)), onBack: draw, onPick: id => {
+      const ex = exById(id), it = newItem(id); d.entries.push({ exId: id, name: ex.name, kind: ex.kind, range: '', sets: Array.from({ length: it.sets }, () => ({ w: it.weight, r: it.reps, done: true })) }); draw(); } });
     $('#wc').onclick = () => showSession(id);
     $('#ws').onclick = async () => {
       document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -1064,22 +1150,122 @@ function goalsHTML(full) {
   const lbAll = periodStats('0000').vol, nW = S.history.length;
   const m = [['🏋️', 'lb lifted all-time', lbAll, MILES.lb, x => fmtLb(x)], ['📅', 'workouts', nW, MILES.workouts, x => x], ['🔥', 'workouts in a row on schedule', sc.best, MILES.streak, x => x]];
   const earned = m.flatMap(([e, label, v, list, f]) => nextMile(list, v).got.map(x => `${e} ${f(x)} ${label.replace(' all-time', '').replace(' on schedule', '')}`));
-  return `<div class="card"><h3 style="margin-top:0">🎯 Goals</h3>${today_}
+  return fold('goals', '🎯 Goals', `streak ${sc.streak} · best ${sc.best} · ${earned.length} badge${earned.length === 1 ? '' : 's'}`, `
     <div class="stats four" style="margin-top:12px"><div><b>${sc.streak}</b><span>schedule streak (every ${sc.N === 2 ? 'other' : sc.N} day${sc.N === 2 ? '' : 's'})</span></div><div><b>${sc.best}</b><span>best schedule streak</span></div>
       <div><b>${ws}</b><span>day ${goal} km streak</span></div><div><b>${ss}</b><span>day 10k-steps streak</span></div></div>
     <p class="small" style="margin-top:10px">😌 <b>${rest30}</b> active rest day${rest30 === 1 ? '' : 's'} in 30 days (a rest day where you still walked ${goal} km).</p>
     <h3>Next up</h3>
     ${m.map(([e, label, v, list, f]) => { const x = nextMile(list, v); return x.nx ? `<div class="between small"><span>${e} ${f(x.nx)} ${label}</span><b>${f(v)}</b></div><div class="prog"><i style="width:${Math.min(100, (v - x.prev) / (x.nx - x.prev) * 100)}%"></i></div>` : ''; }).join('')}
-    ${earned.length ? `<h3>Earned</h3><div class="badges">${earned.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}
-  </div>`;
+    ${earned.length ? `<h3>Earned</h3><div class="badges">${earned.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}`, `<div style="margin-top:6px">${today_}</div>`);
 }
 
 /* ---------- DASHBOARD ---------- */
 /* #obbg virtual route east from Abbotsford (approximate highway km) */
-const ROUTE = [['Abbotsford', 0], ['Hope', 75], ['Merritt', 190], ['Kamloops', 277], ['Revelstoke', 489], ['Golden', 637], ['Banff', 779], ['Calgary', 907],
-  ['Medicine Hat', 1200], ['Saskatchewan border', 1250], ['Swift Current', 1420], ['Moose Jaw', 1595], ['Regina', 1666], ['Brandon', 2016], ['Winnipeg', 2230],
-  ['Kenora', 2440], ['Thunder Bay', 2930], ['Sault Ste. Marie', 3630], ['Sudbury', 3930], ['Ottawa', 4410], ['Montreal', 4610], ['Quebec City', 4860], ['Moncton', 5580], ['Halifax', 5840]];
+const ROUTE = [['Abbotsford', 0, -122.3, 49.05], ['Hope', 75, -121.44, 49.38], ['Merritt', 190, -120.79, 50.11], ['Kamloops', 277, -120.33, 50.67],
+  ['Revelstoke', 489, -118.2, 51.0], ['Golden', 637, -116.96, 51.3], ['Banff', 779, -115.57, 51.18], ['Calgary', 907, -114.07, 51.05],
+  ['Medicine Hat', 1200, -110.68, 50.04], ['Saskatchewan border', 1250, -110.0, 50.0], ['Swift Current', 1420, -107.8, 50.29], ['Moose Jaw', 1595, -105.53, 50.39],
+  ['Regina', 1666, -104.62, 50.45], ['Brandon', 2016, -99.95, 49.85], ['Winnipeg', 2230, -97.14, 49.9], ['Kenora', 2440, -94.49, 49.77],
+  ['Thunder Bay', 2930, -89.25, 48.38], ['Sault Ste. Marie', 3630, -84.33, 46.52], ['Sudbury', 3930, -81.0, 46.49], ['Ottawa', 4410, -75.7, 45.42],
+  ['Montreal', 4610, -73.57, 45.5], ['Quebec City', 4860, -71.21, 46.81], ['Moncton', 5580, -64.78, 46.09], ['Halifax', 5840, -63.57, 44.65]];
+const MAJOR = new Set(['Abbotsford', 'Kamloops', 'Calgary', 'Regina', 'Winnipeg', 'Thunder Bay', 'Ottawa', 'Halifax']);
 const bars = (items, max, goal) => `<div class="chart">${goal ? `<i class="goal" style="bottom:${Math.min(100, goal / max * 100)}%"></i>` : ''}${items.map(x => `<div class="col"><div class="barv ${x.hit ? 'hit' : ''}" style="height:${max ? Math.max(x.v ? 2 : 0, x.v / max * 100) : 0}%"></div><span>${esc(x.l)}</span></div>`).join('')}</div>`;
+/* Foldable cards: a headline when closed, details when open. Open/closed is remembered. */
+const foldState = () => { try { return JSON.parse(localStorage.getItem('wc-fold') || '{}'); } catch { return {}; } };
+function fold(id, title, headline, body, always = '') {
+  const open = !!foldState()[id];
+  return `<section class="card fold ${open ? 'open' : ''}" data-fold="${id}">
+    <button class="foldhead" aria-expanded="${open}"><span class="ft">${title}</span><span class="chev" aria-hidden="true">▾</span><span class="fh">${headline}</span></button>
+    ${always}<div class="foldbody">${body}</div></section>`;
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('.foldhead'); if (!h) return;
+  const sec = h.closest('[data-fold]'), open = !sec.classList.contains('open');
+  sec.classList.toggle('open', open); h.setAttribute('aria-expanded', open);
+  const st = foldState(); st[sec.dataset.fold] = open; try { localStorage.setItem('wc-fold', JSON.stringify(st)); } catch {}
+});
+
+/* ---------- MAP: progress across Canada ---------- */
+function routeAt(km) {
+  km = Math.max(0, Math.min(km, ROUTE.at(-1)[1]));
+  for (let k = 1; k < ROUTE.length; k++) if (km <= ROUTE[k][1]) {
+    const a = ROUTE[k - 1], b = ROUTE[k], f = (km - a[1]) / (b[1] - a[1] || 1);
+    return [a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+  }
+  return [ROUTE.at(-1)[2], ROUTE.at(-1)[3]];
+}
+function walkProgress() {
+  const start = S.settings.startDate || '2026-09-01', byDay = kmByDay(start), days = Object.keys(byDay).sort();
+  let cum = 0; const reached = {};
+  days.forEach(d => { cum += byDay[d]; ROUTE.forEach(r => { if (!reached[r[0]] && r[1] > 0 && cum >= r[1]) reached[r[0]] = d; }); });
+  // pace = average of the 30 days ending on the last day we have data for (days not imported yet don't count as 0)
+  const lastData = days.length ? days.at(-1) : localDay(0);
+  const pace = Object.values(kmByDay(addDays(lastData, -29), lastData)).reduce((a, x) => a + x, 0) / 30;
+  return { km: cum, reached, pace, start };
+}
+/* SVG route map. Labels are placed so they never overlap each other or the edges. */
+function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260, labelAll = true } = {}) {
+  const k7 = wp.km + wp.pace * 7, k30 = wp.km + wp.pace * 30;
+  const inRange = ROUTE.filter(r => r[1] >= kmFrom && r[1] <= kmTo);
+  const pts = [routeAt(kmFrom), ...inRange.map(r => [r[2], r[3]]), routeAt(kmTo), routeAt(Math.min(k30, kmTo))];
+  const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+  let lo0 = Math.min(...lons), lo1 = Math.max(...lons), la0 = Math.min(...lats), la1 = Math.max(...lats);
+  const cx = Math.cos(50 * Math.PI / 180), pad = 26;
+  const latSpan = Math.max(la1 - la0, 0.6);
+  const sx = (W - 2 * pad) / Math.max((lo1 - lo0) * cx, 0.5);
+  let H = Math.round(Math.min(maxH, Math.max(minH, latSpan * sx * ex + 2 * pad + 30)));
+  const sy = Math.min(sx * ex, (H - 2 * pad - 30) / latSpan);
+  const X = lon => pad + (lon - lo0) * cx * sx, Y = lat => pad + 18 + (la1 - lat) * sy;
+  const P = km => { const [a, b] = routeAt(km); return [X(a), Y(b)]; };
+  const line = (a, b) => { const out = [P(a)]; ROUTE.forEach(r => { if (r[1] > a && r[1] < b) out.push([X(r[2]), Y(r[3])]); }); out.push(P(b)); return out.map(p => p.map(n => n.toFixed(1)).join(',')).join(' '); };
+  const boxes = [], labels = [];
+  const fits = (x, y, w, h) => x >= 2 && x + w <= W - 2 && y >= 2 && y + h <= H - 2 && !boxes.some(b => x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]);
+  const place = (text, px, py, cls, size = 14) => {
+    const w = text.length * size * 0.56, h = size + 2;
+    for (const [dx, dy] of [[-w / 2, -h - 10], [-w / 2, 10], [12, -h / 2], [-w - 12, -h / 2], [-w / 2, -h - 26], [-w / 2, 26]]) {
+      const x = px + dx, y = py + dy;
+      if (fits(x, y, w, h)) { boxes.push([x, y, w, h]); labels.push(`<text x="${(x + w / 2).toFixed(1)}" y="${(y + h - 3).toFixed(1)}" class="${cls}" font-size="${size}" text-anchor="middle">${esc(text)}</text>`); return true; }
+    }
+    return false;
+  };
+  const [cxp, cyp] = P(wp.km), [x7, y7] = P(Math.min(k7, kmTo)), [x30, y30] = P(Math.min(k30, kmTo));
+  // reserve the markers themselves so no label sits on them
+  [[cxp, cyp], [x7, y7], [x30, y30]].forEach(([x, y]) => boxes.push([x - 9, y - 9, 18, 18]));
+  inRange.forEach(r => boxes.push([X(r[2]) - 5, Y(r[3]) - 5, 10, 10]));
+  place('You', cxp, cyp, 'lbl-you', 15);
+  if (wp.pace > 0 && k7 <= kmTo) place('7 days', x7, y7, 'lbl-7', 14);
+  if (wp.pace > 0 && k30 <= kmTo) place('30 days', x30, y30, 'lbl-30', 14);
+  inRange.filter(r => labelAll || MAJOR.has(r[0])).sort((a, b) => (MAJOR.has(b[0]) - MAJOR.has(a[0]))).forEach(r => place(r[0], X(r[2]), Y(r[3]), r[1] <= wp.km ? 'lbl-done' : 'lbl-next', 14));
+  return `<svg class="routemap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map">
+    <polyline points="${line(kmFrom, kmTo)}" class="rt-all"/>
+    <polyline points="${line(kmFrom, Math.min(wp.km, kmTo))}" class="rt-done"/>
+    ${wp.pace > 0 ? `<polyline points="${line(Math.min(wp.km, kmTo), Math.min(k30, kmTo))}" class="rt-30"/><polyline points="${line(Math.min(wp.km, kmTo), Math.min(k7, kmTo))}" class="rt-7"/>` : ''}
+    ${inRange.map(r => `<circle cx="${X(r[2]).toFixed(1)}" cy="${Y(r[3]).toFixed(1)}" r="${MAJOR.has(r[0]) ? 6 : 4.5}" class="${r[1] <= wp.km ? 'town-done' : 'town'}"/>`).join('')}
+    ${wp.pace > 0 && k30 <= kmTo ? `<circle cx="${x30.toFixed(1)}" cy="${y30.toFixed(1)}" r="8" class="mk-30"/>` : ''}
+    ${wp.pace > 0 && k7 <= kmTo ? `<circle cx="${x7.toFixed(1)}" cy="${y7.toFixed(1)}" r="8" class="mk-7"/>` : ''}
+    <circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="13" class="you-glow"/><circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="7" class="you"/>
+    ${labels.join('')}</svg>`;
+}
+function renderMap() {
+  const v = $('#view'), wp = walkProgress(), end = ROUTE.at(-1)[1];
+  const etaFor = km => wp.pace > 0 ? addDays(localDay(0), Math.ceil((km - wp.km) / wp.pace)) : null;
+  const k7 = wp.km + wp.pace * 7, k30 = wp.km + wp.pace * 30;
+  const near = km => { let a = ROUTE[0]; ROUTE.forEach(r => { if (r[1] <= km) a = r; }); const nx = ROUTE.find(r => r[1] > km); return nx ? `between ${a[0]} and ${nx[0]}` : `at ${a[0]}`; };
+  const upcoming = ROUTE.filter(r => r[1] > wp.km).slice(0, 5), done = ROUTE.filter(r => wp.reached[r[0]]);
+  v.innerHTML = `
+    <div class="card"><div class="big">${fmtKm(Math.round(wp.km))} km</div><p class="muted small">walked since ${fmtDate(wp.start + 'T12:00')} · ${fmtKm(Math.round(wp.pace * 10) / 10)} km/day lately</p>
+      <h3>Close-up</h3>${routeSVG(Math.max(0, wp.km - 350), Math.min(end, Math.max(wp.km + 450, k30 + 120)), wp)}
+      <div class="legend"><span><i class="lg-done"></i>Walked</span><span><i class="lg-7"></i>Next 7 days</span><span><i class="lg-30"></i>Next 30 days</span></div></div>
+    <div class="card"><h3 style="margin-top:0">Across Canada</h3>${routeSVG(0, end, wp, { ex: 2.4, minH: 140, maxH: 200, labelAll: false })}
+      <div class="bar" style="height:12px;margin-top:6px"><i style="width:${Math.min(100, wp.km / end * 100)}%"></i></div>
+      <p class="small">${Math.round(wp.km / end * 100)}% of the way to Halifax (${fmtKm(end)} km)</p></div>
+    <div class="card"><h3 style="margin-top:0">🔮 At your current pace</h3>
+      ${wp.pace > 0 ? `<p>📅 <b>In 7 days</b> (${niceDay(addDays(localDay(0), 7))}): about ${fmtKm(Math.round(k7))} km, ${near(k7)}</p>
+      <p>🗓️ <b>In 30 days</b> (${niceDay(addDays(localDay(0), 30))}): about ${fmtKm(Math.round(k30))} km, ${near(k30)}</p>` : '<p class="muted">Import Samsung Health or log km to see where you’ll be.</p>'}
+      <h3>Coming up</h3>${upcoming.map(r => `<div class="list-item"><span>${esc(r[0])}</span><b>${fmtKm(Math.round(r[1] - wp.km))} km${etaFor(r[1]) ? ' · ' + niceDay(etaFor(r[1])) : ''}</b></div>`).join('')}</div>
+    <div class="card"><h3 style="margin-top:0">✅ Reached</h3>${done.length ? done.reverse().map(r => `<div class="list-item"><span>${esc(r[0])}</span><b>${niceDay(wp.reached[r[0]])}</b></div>`).join('') : '<p class="muted">Your first stop is Hope, 75 km in.</p>'}
+      <p class="muted small">A virtual route east from Abbotsford, using approximate highway distances. ETAs use your average over the last 30 days.</p></div>`;
+}
+
 function renderDash() {
   const v = $('#view'), today = localDay(0), goal = S.settings.goalKm || 15;
   // walking
@@ -1103,38 +1289,41 @@ function renderDash() {
     return { l: k === 7 ? 'now' : `-${7 - k}w`, v: vol }; });
   // personal bests: heaviest completed set per exercise
   const pb = {};
-  S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
+  S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done || isStretch(e)) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
   // consistency
   let wkStreak = 0; for (let k = 0; ; k++) { const end = localDay(7 * k), start = localDay(7 * k + 6); if (S.history.some(h => { const d = h.date.slice(0, 10); return d >= start && d <= end; })) wkStreak++; else if (k === 0) continue; else break; }
   const active30 = new Set([...S.history.filter(h => h.date.slice(0, 10) >= localDay(29)).map(h => h.date.slice(0, 10)), ...Object.keys(km30).filter(d => (S.walk[d]?.steps || 0) >= 10000 || km30[d] >= goal)]).size;
   const walkTo = S.settings.walkTo;
+  const avg30 = Math.round(walkProgress().pace * 10) / 10, pbs = Object.values(pb);
+  const todayKm = allKm[today] === undefined ? '–' : fmtKm(Math.round(allKm[today] * 10) / 10) + ' km';
   v.innerHTML = `
     ${goalsHTML(true)}
-    <div class="card"><h3 style="margin-top:0">🚶 #obbg · Walking across Canada</h3>
-      <div class="big">${fmtKm(Math.round(sinceStart))} km</div><p class="muted small">since ${fmtDate((S.settings.startDate || '2026-09-01') + 'T12:00')}</p>
-      <div class="bar" style="height:12px"><i style="width:${pct}%"></i></div>
-      <p>📍 Past <b>${esc(at[0])}</b> · next stop <b>${esc(next[0])}</b> in ${fmtKm(Math.max(0, Math.round(next[1] - sinceStart)))} km</p>
-      <p class="muted small">Virtual route to Halifax (${fmtKm(ROUTE.at(-1)[1])} km), approximate highway distances.</p></div>
-    <div class="card"><h3 style="margin-top:0">👟 Walking</h3>
-      <div class="tot"><span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
+    ${fold('obbg', '🚶 Across Canada', `${fmtKm(Math.round(sinceStart))} km · next: ${esc(next[0])} in ${fmtKm(Math.max(0, Math.round(next[1] - sinceStart)))} km`,
+      `<div class="bar" style="height:12px"><i style="width:${pct}%"></i></div>
+      <p>📍 Past <b>${esc(at[0])}</b>, ${fmtKm(Math.round(sinceStart))} km since ${fmtDate((S.settings.startDate || '2026-09-01') + 'T12:00')}</p>
+      <p class="muted small">Virtual route to Halifax (${fmtKm(ROUTE.at(-1)[1])} km), approximate highway distances.</p>`,
+      `<button class="primary wide" data-openmap style="margin-top:4px;min-height:56px">🗺️ Map</button>`)}
+    ${fold('walk', '👟 Walking', `Today ${todayKm} · ${avg30} km/day lately`,
+      `<div class="tot"><span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
         <span class="l">km</span><b class="g">${fmtKm(Math.round((allKm[today] || 0) * 10) / 10)}</b><b class="g">${fmtKm(Math.round(sum(km7)))}</b><b class="g">${fmtKm(Math.round(sum(km30)))}</b>
         <span class="l">steps</span><b>${tw ? tw.steps.toLocaleString('en-CA') : '–'}</b><b>${fmtLb(Object.keys(km7).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b><b>${fmtLb(Object.keys(km30).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b></div>
       ${bars(last14, Math.max(goal * 1.3, ...last14.map(x => x.v)), goal)}
       <div class="stats four" style="margin-top:10px"><div><b>${hit30}/30</b><span>days at ${goal} km+</span></div><div><b>${streak}</b><span>day ${goal} km streak</span></div>
-        <div><b>${fmtKm(Math.round(sum(km30) / 30 * 10) / 10)}</b><span>km/day, 30 days</span></div><div><b>${best ? fmtKm(Math.round(allKm[best] * 10) / 10) : '–'}</b><span>best day${best ? ' · ' + new Date(best + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</span></div></div>
+        <div><b>${avg30}</b><span>km/day, 30 days</span></div><div><b>${best ? fmtKm(Math.round(allKm[best] * 10) / 10) : '–'}</b><span>best day${best ? ', ' + new Date(best + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</span></div></div>
       <p class="muted small">${walkTo ? `Samsung Health data up to ${fmtDate(walkTo + 'T12:00')}.` : 'No Samsung Health data yet. Days use the km from your workouts.'}</p>
-      ${importButton()}</div>
-    <div class="card"><h3 style="margin-top:0">🏋️ Lifting</h3>
-      <div class="stats four"><div><b>${p7.n}</b><span>workouts, 7 days</span></div><div><b>${p30.n}</b><span>workouts, 30 days</span></div>
+      ${importButton()}`)}
+    ${fold('lift', '🏋️ Lifting', `${fmtLb(p30.vol)} lb in 30 days · ${p30.n} workout${p30.n === 1 ? '' : 's'}`,
+      `<div class="stats four"><div><b>${p7.n}</b><span>workouts, 7 days</span></div><div><b>${p30.n}</b><span>workouts, 30 days</span></div>
         <div><b>${fmtLb(p30.vol)}</b><span>lb, 30 days</span></div><div><b>${fmtLb(all.vol)}</b><span>lb all-time</span></div></div>
       ${bars(weeks, Math.max(1, ...weeks.map(x => x.v)))}<p class="muted small" style="text-align:center">lb lifted per week</p>
-      ${funGrid([{ label: '7 days', vol: p7.vol }, { label: '30 days', vol: p30.vol }, { label: 'All-time', vol: all.vol }])}</div>
-    <div class="card"><h3 style="margin-top:0">🏆 Personal bests</h3>
-      ${Object.values(pb).length ? Object.values(pb).map(x => `<div class="list-item"><div><b>${esc(x.name)}</b><div class="muted small">${fmtDate(x.d)}</div></div><b>${fmtW(x.w)} ${unit(x.kind)} × ${x.r}</b></div>`).join('') : '<p class="muted">Finish a workout to set your first bests.</p>'}
-      <p class="muted small">Heaviest completed set for each exercise.</p></div>
-    <div class="card"><h3 style="margin-top:0">🔥 Consistency</h3>
-      <div class="stats"><div><b>${wkStreak}</b><span>weeks in a row with a workout</span></div><div><b>${active30}/30</b><span>active days</span></div><div><b>${all.n}</b><span>workouts all-time</span></div></div>
-      <p class="muted small">Active = a workout, ${goal} km+, or 10,000+ steps. Rest days never break anything.</p></div>`;
+      ${funGrid([{ label: '7 days', vol: p7.vol }, { label: '30 days', vol: p30.vol }, { label: 'All-time', vol: all.vol }])}`)}
+    ${fold('pb', '🏆 Personal bests', pbs.length ? `${pbs.length} exercise${pbs.length === 1 ? '' : 's'} with a best` : 'None yet',
+      `${pbs.length ? pbs.map(x => `<div class="list-item"><div><b>${esc(x.name)}</b><div class="muted small">${fmtDate(x.d)}</div></div><b>${fmtW(x.w)} ${unit(x.kind)} × ${x.r}</b></div>`).join('') : '<p class="muted">Finish a workout to set your first bests.</p>'}
+      <p class="muted small">Heaviest completed set for each exercise.</p>`)}
+    ${fold('cons', '🔥 Consistency', `${active30}/30 active days · ${wkStreak} week${wkStreak === 1 ? '' : 's'} in a row`,
+      `<div class="stats"><div><b>${wkStreak}</b><span>weeks in a row with a workout</span></div><div><b>${active30}/30</b><span>active days</span></div><div><b>${all.n}</b><span>workouts all-time</span></div></div>
+      <p class="muted small">Active = a workout, ${goal} km+, or 10,000+ steps. Rest days never break anything.</p>`)}`;
+  v.querySelectorAll('[data-openmap]').forEach(b => b.onclick = () => { S.tab = 'map'; render(); window.scrollTo(0, 0); });
   bindImport(v, renderDash);
 }
 

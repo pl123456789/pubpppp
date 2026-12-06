@@ -1,7 +1,7 @@
 // Workout Coach service worker. Bump CACHE on every release.
 // Your workout data lives in IndexedDB, which updates never touch.
-const CACHE = 'workout-coach-v0.4.1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest',
+const CACHE = 'workout-coach-v0.5.0';
+const ASSETS = ['./', './index.html', './catalog.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

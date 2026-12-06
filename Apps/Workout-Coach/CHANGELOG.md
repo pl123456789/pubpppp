@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0 — 5 Dec 2026 — Map, exercise list, stretching, tidy dashboard
+- 🗺️ Map (Dashboard → Across Canada → Map):
+  - Close-up of where you are and the whole route to Halifax, with walked towns blinking
+  - Dashed blinking lines and markers for where you'll be in 7 and 30 days at your recent pace
+  - Coming-up towns with ETAs, and reached towns with the date you passed them
+- 📋 Exercise list, 87 exercises: Free weights · Machines · Bodyweight · Stretching, then Arms · Chest · Shoulders · Back · Legs · Core, plus search and ⭐ Mine. Each has a ▶ YouTube Shorts link. Used when adding to a workout, a routine, or a past workout.
+- 🧘 Stretching is its own thing: timed holds in seconds (3-digit lock), its own section in the workout, "minutes stretched" in totals and history, never counted as lifting.
+- Dashboard cards fold. Closed, each shows a headline; tap to open. Goals always shows today's status. The app remembers which cards are open.
+- Standard app text sizes (body 17px, secondary 15px). An automatic check runs every screen at 360 and 412 px with both thumbs: no overlapping text, nothing cut off, no sideways scrolling.
+- Walking pace uses the 30 days ending on your last day of data, so days not imported yet don't drag it down.
+
 ## v0.4.1 — 5 Dec 2026 — Little goals
 - 🎯 Goals built around an every-other-day schedule (you can change it under More):
   - Today: 💪 Workout day / 😌 Rest day (streak safe) / ✅ Done / 🌱 Fresh start (no guilt), on the Today screen and the Dashboard
