@@ -160,7 +160,8 @@ body.left .card.between{flex-direction:row-reverse}
 .foldhead .fh{grid-column:1/2;color:var(--muted);font-size:16px}
 .foldhead .chev{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;transition:transform .2s;color:var(--muted)}
 .fold.open .chev{transform:rotate(180deg)}
-.fold>:not(.foldhead){margin-left:16px;margin-right:16px}
+.fold>:not(.foldhead){margin-left:16px;margin-right:16px;width:auto;max-width:calc(100% - 32px)}
+.fold>button.wide{display:block;width:calc(100% - 32px)}
 .fold>.foldbody{display:none;padding-bottom:16px}
 .fold.open>.foldbody{display:block}
 .fold>:nth-child(2):not(.foldbody){margin-bottom:16px}
@@ -195,6 +196,9 @@ label{font-size:15px}
 .lock small{font-size:13px}
 .chart .col span{font-size:12px}
 h3{font-size:16px}
+.erow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0}
+body.right .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 52px}body.right .erow>.check{order:4}
+.erow input{min-width:0}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -222,7 +226,7 @@ h3{font-size:16px}
 <script src="catalog.js"></script>
 <script>
 'use strict';
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -989,7 +993,7 @@ function editWorkout(id) {
       <div class="row"><div><label for="wd">Date</label><input type="date" id="wd" value="${d.date.slice(0, 10)}"></div>
       <div><label for="wb">Did my best?</label><select id="wb">${[['', '—'], ['yes', '💪 Yes'], ['mostly', '👍 Mostly'], ['easy', '😌 Took it easy']].map(([v, l]) => `<option value="${v}" ${(d.best || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       ${d.entries.map((e, i) => `<div class="item-edit"><div class="between"><b>${esc(e.name)}</b><button class="ghost danger" data-rmex="${i}" aria-label="Remove exercise">✕</button></div>
-        ${e.sets.map((x, j) => `<div class="set" style="grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px;margin:8px 0">
+        ${e.sets.map((x, j) => `<div class="erow">
           <button class="check ${x.done ? 'done' : ''}" style="width:52px;height:52px" data-tg="${i},${j}" aria-label="Set ${j + 1} done">${x.done ? '✓' : j + 1}</button>
           ${isStretch(e) ? '<div></div>' : `<div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>`}
           <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="${isStretch(e) ? 'Seconds' : 'Reps'}"><small class="muted">${isStretch(e) ? 'sec' : 'reps'}</small></div>
@@ -1203,10 +1207,10 @@ function walkProgress() {
   return { km: cum, reached, pace, start };
 }
 /* SVG route map. Labels are placed so they never overlap each other or the edges. */
-function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260, labelAll = true } = {}) {
-  const k7 = wp.km + wp.pace * 7, k30 = wp.km + wp.pace * 30;
+function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260, labelAll = true, forecast = true } = {}) {
+  const k7 = wp.km + wp.pace * 7, k30 = wp.km + wp.pace * 30, fc = forecast && wp.pace > 0;
   const inRange = ROUTE.filter(r => r[1] >= kmFrom && r[1] <= kmTo);
-  const pts = [routeAt(kmFrom), ...inRange.map(r => [r[2], r[3]]), routeAt(kmTo), routeAt(Math.min(k30, kmTo))];
+  const pts = [routeAt(kmFrom), ...inRange.map(r => [r[2], r[3]]), routeAt(kmTo)];
   const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
   let lo0 = Math.min(...lons), lo1 = Math.max(...lons), la0 = Math.min(...lats), la1 = Math.max(...lats);
   const cx = Math.cos(50 * Math.PI / 180), pad = 26;
@@ -1221,7 +1225,7 @@ function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260,
   const fits = (x, y, w, h) => x >= 2 && x + w <= W - 2 && y >= 2 && y + h <= H - 2 && !boxes.some(b => x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]);
   const place = (text, px, py, cls, size = 14) => {
     const w = text.length * size * 0.56, h = size + 2;
-    for (const [dx, dy] of [[-w / 2, -h - 10], [-w / 2, 10], [12, -h / 2], [-w - 12, -h / 2], [-w / 2, -h - 26], [-w / 2, 26]]) {
+    for (const [dx, dy] of [[-w / 2, -h - 12], [-w / 2, 12], [15, -h / 2], [-w - 15, -h / 2], [6, -h - 8], [-w - 6, -h - 8], [6, 8], [-w - 6, 8], [-w / 2, -h - 24], [-w / 2, 24], [-w + 8, -h - 14], [-w + 8, 14], [-8, -h - 14], [-8, 14]]) {
       const x = px + dx, y = py + dy;
       if (fits(x, y, w, h)) { boxes.push([x, y, w, h]); labels.push(`<text x="${(x + w / 2).toFixed(1)}" y="${(y + h - 3).toFixed(1)}" class="${cls}" font-size="${size}" text-anchor="middle">${esc(text)}</text>`); return true; }
     }
@@ -1229,19 +1233,22 @@ function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260,
   };
   const [cxp, cyp] = P(wp.km), [x7, y7] = P(Math.min(k7, kmTo)), [x30, y30] = P(Math.min(k30, kmTo));
   // reserve the markers themselves so no label sits on them
-  [[cxp, cyp], [x7, y7], [x30, y30]].forEach(([x, y]) => boxes.push([x - 9, y - 9, 18, 18]));
-  inRange.forEach(r => boxes.push([X(r[2]) - 5, Y(r[3]) - 5, 10, 10]));
+  const marks = [[cxp, cyp], ...(fc && k7 <= kmTo ? [[x7, y7]] : []), ...(fc && k30 <= kmTo ? [[x30, y30]] : [])];
+  // a town dot that would sit under You or a forecast marker is not drawn (the marker is the position)
+  const towns = inRange.filter(r => !marks.some(([x, y]) => Math.hypot(X(r[2]) - x, Y(r[3]) - y) < 16));
+  marks.forEach(([x, y]) => boxes.push([x - 14, y - 14, 28, 28]));
+  towns.forEach(r => boxes.push([X(r[2]) - 7, Y(r[3]) - 7, 14, 14]));
   place('You', cxp, cyp, 'lbl-you', 15);
-  if (wp.pace > 0 && k7 <= kmTo) place('7 days', x7, y7, 'lbl-7', 14);
-  if (wp.pace > 0 && k30 <= kmTo) place('30 days', x30, y30, 'lbl-30', 14);
-  inRange.filter(r => labelAll || MAJOR.has(r[0])).sort((a, b) => (MAJOR.has(b[0]) - MAJOR.has(a[0]))).forEach(r => place(r[0], X(r[2]), Y(r[3]), r[1] <= wp.km ? 'lbl-done' : 'lbl-next', 14));
+  if (fc && k7 <= kmTo) place('7 days', x7, y7, 'lbl-7', 14);
+  if (fc && k30 <= kmTo) place('30 days', x30, y30, 'lbl-30', 14);
+  towns.filter(r => labelAll || MAJOR.has(r[0])).sort((a, b) => (MAJOR.has(b[0]) - MAJOR.has(a[0]))).forEach(r => place(r[0], X(r[2]), Y(r[3]), r[1] <= wp.km ? 'lbl-done' : 'lbl-next', 14));
   return `<svg class="routemap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map">
     <polyline points="${line(kmFrom, kmTo)}" class="rt-all"/>
     <polyline points="${line(kmFrom, Math.min(wp.km, kmTo))}" class="rt-done"/>
-    ${wp.pace > 0 ? `<polyline points="${line(Math.min(wp.km, kmTo), Math.min(k30, kmTo))}" class="rt-30"/><polyline points="${line(Math.min(wp.km, kmTo), Math.min(k7, kmTo))}" class="rt-7"/>` : ''}
-    ${inRange.map(r => `<circle cx="${X(r[2]).toFixed(1)}" cy="${Y(r[3]).toFixed(1)}" r="${MAJOR.has(r[0]) ? 6 : 4.5}" class="${r[1] <= wp.km ? 'town-done' : 'town'}"/>`).join('')}
-    ${wp.pace > 0 && k30 <= kmTo ? `<circle cx="${x30.toFixed(1)}" cy="${y30.toFixed(1)}" r="8" class="mk-30"/>` : ''}
-    ${wp.pace > 0 && k7 <= kmTo ? `<circle cx="${x7.toFixed(1)}" cy="${y7.toFixed(1)}" r="8" class="mk-7"/>` : ''}
+    ${fc ? `<polyline points="${line(Math.min(wp.km, kmTo), Math.min(k30, kmTo))}" class="rt-30"/><polyline points="${line(Math.min(wp.km, kmTo), Math.min(k7, kmTo))}" class="rt-7"/>` : ''}
+    ${towns.map(r => `<circle cx="${X(r[2]).toFixed(1)}" cy="${Y(r[3]).toFixed(1)}" r="${MAJOR.has(r[0]) ? 6 : 4.5}" class="${r[1] <= wp.km ? 'town-done' : 'town'}"/>`).join('')}
+    ${fc && k30 <= kmTo ? `<circle cx="${x30.toFixed(1)}" cy="${y30.toFixed(1)}" r="8" class="mk-30"/>` : ''}
+    ${fc && k7 <= kmTo ? `<circle cx="${x7.toFixed(1)}" cy="${y7.toFixed(1)}" r="8" class="mk-7"/>` : ''}
     <circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="13" class="you-glow"/><circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="7" class="you"/>
     ${labels.join('')}</svg>`;
 }
@@ -1253,9 +1260,9 @@ function renderMap() {
   const upcoming = ROUTE.filter(r => r[1] > wp.km).slice(0, 5), done = ROUTE.filter(r => wp.reached[r[0]]);
   v.innerHTML = `
     <div class="card"><div class="big">${fmtKm(Math.round(wp.km))} km</div><p class="muted small">walked since ${fmtDate(wp.start + 'T12:00')} · ${fmtKm(Math.round(wp.pace * 10) / 10)} km/day lately</p>
-      <h3>Close-up</h3>${routeSVG(Math.max(0, wp.km - 350), Math.min(end, Math.max(wp.km + 450, k30 + 120)), wp)}
+      <h3>Close-up</h3>${routeSVG(Math.max(0, wp.km - 350), Math.min(end, Math.max(wp.km + 450, k30 + 120)), wp, { minH: 190 })}
       <div class="legend"><span><i class="lg-done"></i>Walked</span><span><i class="lg-7"></i>Next 7 days</span><span><i class="lg-30"></i>Next 30 days</span></div></div>
-    <div class="card"><h3 style="margin-top:0">Across Canada</h3>${routeSVG(0, end, wp, { ex: 2.4, minH: 140, maxH: 200, labelAll: false })}
+    <div class="card"><h3 style="margin-top:0">Across Canada</h3>${routeSVG(0, end, wp, { ex: 1.5, minH: 130, maxH: 190, labelAll: false, forecast: false })}
       <div class="bar" style="height:12px;margin-top:6px"><i style="width:${Math.min(100, wp.km / end * 100)}%"></i></div>
       <p class="small">${Math.round(wp.km / end * 100)}% of the way to Halifax (${fmtKm(end)} km)</p></div>
     <div class="card"><h3 style="margin-top:0">🔮 At your current pace</h3>

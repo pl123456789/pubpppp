@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.1 — 5 Dec 2026 — Layout fixes
+- The 🗺️ Map button on the dashboard no longer runs off the edge of its card.
+- Map: town dots aren't drawn underneath You or the 7/30-day markers, every marker keeps its label right beside it, and the Across Canada overview is calmer (only You and major towns).
+- Edit workout: ✓ buttons fit inside their rows with right-thumb layout.
+- The layout check now also catches anything poking out of its card and any map label or dot overlapping another. It runs at 360, 390 and 412 px.
+
 ## v0.5.0 — 5 Dec 2026 — Map, exercise list, stretching, tidy dashboard
 - 🗺️ Map (Dashboard → Across Canada → Map):
   - Close-up of where you are and the whole route to Halifax, with walked towns blinking
