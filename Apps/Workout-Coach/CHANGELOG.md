@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.3 — 7 Dec 2026 — Notes & questions
+- 📝 A Notes & questions box at the end of every workout, also on the finish screen. It's saved with the workout, shown in History (📝 marks workouts that have notes), editable in Edit workout, included in the copy summary for trainers and in the CSV export.
+
 ## v0.5.2 — 7 Dec 2026 — Treadmill details + bulletproof saving
 - Warm-up details: **time (min), speed (km/h), incline (%) and average heart rate (bpm)**. Time × speed fills in the warm-up km if it's empty. Shown on the finish screen, in history, in the copy summary and in the CSV export.
 - Saving fix: the very last tap (a dial, a ✓, a km field) is kept even if the app is closed instantly, and a finished workout is recovered if the app closes mid-save. Tested by closing within milliseconds, three times in a row.
