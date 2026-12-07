@@ -1,6 +1,6 @@
 // Workout Coach service worker. Bump CACHE on every release.
 // Your workout data lives in IndexedDB, which updates never touch.
-const CACHE = 'workout-coach-v0.5.1';
+const CACHE = 'workout-coach-v0.5.2';
 const ASSETS = ['./', './index.html', './catalog.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 

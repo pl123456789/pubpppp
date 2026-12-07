@@ -199,6 +199,11 @@ h3{font-size:16px}
 .erow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0}
 body.right .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 52px}body.right .erow>.check{order:4}
 .erow input{min-width:0}
+.warmx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:8px;padding:12px;background:#0f1c24;border-radius:12px}
+.wx{display:block;margin:0;color:var(--muted);font-size:15px}
+.wxin{display:flex;align-items:center;gap:6px;margin-top:4px}
+.wxin input{flex:1;min-width:0;text-align:center;font-size:20px;font-weight:800;padding:8px 4px;background:var(--card)}
+.wxin small{flex:0 0 auto;font-size:14px;color:var(--muted)}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -226,7 +231,7 @@ body.right .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 52px}bod
 <script src="catalog.js"></script>
 <script>
 'use strict';
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -298,9 +303,14 @@ const Store = {
 };
 
 const S = { exercises: [], templates: [], history: [], active: null, walk: {}, settings: { goalKm: 15, startDate: '2026-09-01', everyDays: 2 }, tab: 'today', persisted: false };
-async function save(...keys) { for (const k of keys) { try { await Store.set(k, S[k]); } catch (e) { toast('⚠️ Could not save: ' + e.message); } } }
+/* instant mirror of the workout in progress: survives the app being closed mid-save */
+function mirrorActive() { try { localStorage.setItem('wc-active-mirror', JSON.stringify({ a: S.active })); } catch {} }
+async function save(...keys) {
+  if (keys.includes('active')) mirrorActive(); for (const k of keys) { try { await Store.set(k, S[k]); } catch (e) { toast('⚠️ Could not save: ' + e.message); } } }
 let activeTimer = null;
-function saveActiveSoon() { clearTimeout(activeTimer); activeTimer = setTimeout(() => save('active'), 250); }
+function saveActiveSoon() { mirrorActive(); clearTimeout(activeTimer); activeTimer = setTimeout(() => { activeTimer = null; save('active'); }, 250); }
+function flushActive() { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; save('active'); } }
+addEventListener('pagehide', () => { flushActive(); if (S.active) save('active'); });
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -514,7 +524,7 @@ function summaryText(h) {
   L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
   if (t.stretchSec) L.push(`Stretching: ${fmtMin(t.stretchSec)}`);
   const km = [];
-  if (k.warm != null) km.push(`Warm-up${k.warmAct ? ' (' + k.warmAct + ')' : ''}: ${fmtKm(k.warm)} km`);
+  if (k.warm != null || warmDetails(k)) km.push(`Warm-up${k.warmAct ? ' (' + k.warmAct + ')' : ''}: ${[k.warm != null ? fmtKm(k.warm) + ' km' : '', warmDetails(k)].filter(Boolean).join(' · ')}`);
   if (k.gym != null) km.push(`Gym: ${fmtKm(k.gym)} km`);
   if (k.day != null) km.push(`Day total: ${fmtKm(k.day)} km`);
   if (km.length) L.push(km.join(' · '));
@@ -561,22 +571,55 @@ const KM_FIELDS = [['warm', 'Warm-up'], ['gym', 'Gym total'], ['day', 'End-of-da
 const WARM_ACTS = ['Walk', 'Treadmill', 'Track', 'Bike', 'Elliptical', 'Run', 'Other'];
 const kmOf = o => (o.km && typeof o.km === 'object') ? o.km : (o.km = {});
 const fmtKm = n => (Math.round(n * 100) / 100).toLocaleString('en-CA', { maximumFractionDigits: 2 });
+const WARM_X = [['warmMin', 'Time', 'min', 0, 600, 'numeric'], ['warmSpeed', 'Speed', 'km/h', 0, 30, 'decimal'], ['warmIncline', 'Incline', '%', 0, 40, 'decimal'], ['warmBpm', 'Avg heart rate', 'bpm', 30, 230, 'numeric']];
+function warmDetails(k) {
+  const p = [];
+  if (k.warmMin != null) p.push(`${k.warmMin} min`);
+  if (k.warmSpeed != null) p.push(`${fmtKm(k.warmSpeed)} km/h`);
+  if (k.warmIncline != null) p.push(`${fmtKm(k.warmIncline)}% incline`);
+  if (k.warmBpm != null) p.push(`avg ${k.warmBpm} bpm`);
+  return p.join(' · ');
+}
 function kmSummary(o) {
   const k = o.km || {}, parts = [];
   if (k.warm != null) parts.push(`${fmtKm(k.warm)} km warm-up`);
+  const wd = warmDetails(k); if (wd) parts.push(wd);
   if (k.gym != null) parts.push(`${fmtKm(k.gym)} km gym`);
   if (k.day != null) parts.push(`${fmtKm(k.day)} km day`);
   return parts.join(' · ');
+}
+function warmxHTML(k) {
+  return `<div class="warmx" aria-label="Warm-up details">${WARM_X.map(([f, label, u, , , im]) => `<label class="wx"><span>${label}</span><span class="wxin"><input data-kx="${f}" inputmode="${im}" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} (${u})"><small>${u}</small></span></label>`).join('')}</div>
+    <p class="muted small" style="margin:4px 0 0">Time × speed fills in the warm-up km if it’s empty.</p>`;
 }
 function kmCard(o, title) {
   const k = kmOf(o);
   return `<div class="card" data-kmcard><h2>🚶 ${title}</h2>
     ${KM_FIELDS.map(([f, label]) => `<div class="kmrow"><div><span>${label}</span>${f === 'warm' ? `<select data-kact aria-label="Warm-up activity">${WARM_ACTS.map(a => `<option ${k.warmAct === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
-      <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>`).join('')}
+      <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>${f === 'warm' ? warmxHTML(k) : ''}`).join('')}
   </div>`;
 }
 function bindKm(root, o, onSave) {
   const k = kmOf(o);
+  root.querySelectorAll('input[data-kx]').forEach(inp => {
+    const [f, label, , lo, hi, im] = WARM_X.find(x => x[0] === inp.dataset.kx);
+    inp.onfocus = () => inp.select();
+    inp.onchange = () => {
+      if (inp.value.trim() === '') k[f] = null;
+      else {
+        const n = parseNum(inp.value, lo, hi);
+        if (n === null || (im === 'numeric' && !Number.isInteger(n))) { inp.value = k[f] ?? ''; toast(`Please enter a valid ${label.toLowerCase()}`); return; }
+        k[f] = Math.round(n * 10) / 10; inp.value = k[f];
+      }
+      // time × speed → warm-up km, only when km is still empty
+      if (k.warm == null && k.warmMin && k.warmSpeed) {
+        k.warm = Math.round(k.warmSpeed * k.warmMin / 60 * 100) / 100;
+        const w = root.querySelector('input[data-kf="warm"]'); if (w) w.value = k.warm;
+        toast(`Warm-up: ${fmtKm(k.warm)} km ✅`);
+      }
+      onSave();
+    };
+  });
   const sel = root.querySelector('[data-kact]');
   if (sel) { if (!k.warmAct) k.warmAct = sel.value; sel.onchange = () => { k.warmAct = sel.value; onSave(); }; }
   root.querySelectorAll('input[data-kf]').forEach(inp => {
@@ -660,7 +703,7 @@ function renderToday() {
     <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
   bindSession();
-  bindKm(v.querySelector('[data-kmcard]'), a, saveActiveSoon);
+  bindKm(v.querySelector('[data-kmcard]'), a, () => save('active'));
 }
 function exerciseCard(e, i) {
   const ex = exById(e.exId) || { name: e.name, notes: '', guide: '', equipment: '', muscles: '' };
@@ -850,8 +893,10 @@ async function finishSession() {
   $('#sheet').querySelectorAll('[data-best]').forEach(b => b.onclick = async () => {
     const msg = { yes: 'Best effort logged. That’s how it’s done! 🔥', mostly: 'Solid work. Consistency wins. ✅', easy: 'Showing up counts. Recovery is training too. 🌱' }[b.dataset.best];
     const sess = { ...S.active, best: b.dataset.best, finishedAt: localISO() };
+    try { localStorage.setItem('wc-finish-pending', JSON.stringify(sess)); } catch {}   // instant safety copy
     S.history.push(sess); S.active = null;
     await save('history', 'active');
+    try { localStorage.removeItem('wc-finish-pending'); } catch {}
     const sc = schedule(); closeSheet(); toast(sc.streak > 1 ? `${msg} Schedule streak ${sc.streak} 🔥` : msg); render();
   });
 }
@@ -1388,9 +1433,9 @@ function renderMore() {
   };
   $('#csv').onclick = () => {
     const q = x => `"${String(x).replace(/"/g, '""')}"`;
-    const rows = [['date', 'routine', 'exercise', 'type', 'set', 'weight_lb', 'weight_basis', 'reps', 'done', 'workload_lb', 'did_my_best', 'warmup_activity', 'warmup_km', 'gym_km', 'day_km']];
+    const rows = [['date', 'routine', 'exercise', 'type', 'set', 'weight_lb', 'weight_basis', 'reps', 'done', 'workload_lb', 'did_my_best', 'warmup_activity', 'warmup_km', 'warmup_min', 'warmup_speed_kmh', 'warmup_incline_pct', 'warmup_avg_bpm', 'gym_km', 'day_km']];
     [...S.history].sort((a, b) => a.date.localeCompare(b.date)).forEach(h => h.entries.forEach(e => e.sets.forEach((s, j) =>
-      rows.push([h.date.slice(0, 10), h.name, e.name, e.kind, j + 1, s.w, unit(e.kind), s.r, s.done ? 'yes' : 'no', s.done ? s.w * s.r * mult(e.kind) : 0, h.best || '', (h.km || {}).warmAct || '', (h.km || {}).warm ?? '', (h.km || {}).gym ?? '', (h.km || {}).day ?? '']))));
+      rows.push([h.date.slice(0, 10), h.name, e.name, e.kind, j + 1, s.w, unit(e.kind), s.r, s.done ? 'yes' : 'no', s.done ? s.w * s.r * mult(e.kind) : 0, h.best || '', (h.km || {}).warmAct || '', (h.km || {}).warm ?? '', (h.km || {}).warmMin ?? '', (h.km || {}).warmSpeed ?? '', (h.km || {}).warmIncline ?? '', (h.km || {}).warmBpm ?? '', (h.km || {}).gym ?? '', (h.km || {}).day ?? '']))));
     download(`workout-coach-history-${localISO().slice(0, 10)}.csv`, rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
     toast('CSV exported');
   };
@@ -1414,6 +1459,11 @@ function renderMore() {
       if (Array.isArray(old)) old.forEach((o, k) => { const it = S.templates[0].items[k]; if (it && typeof o.w === 'number') it.weight = o.w; if (it && typeof o.r === 'number') it.reps = o.r; }); } catch {}
     await save('exercises', 'templates', 'history', 'active');
   } else { S.exercises = ex; S.templates = tp || []; S.history = hi || []; S.active = ac || null; }
+  // a finished workout whose save was cut short gets recovered
+  try { const pend = JSON.parse(localStorage.getItem('wc-finish-pending') || 'null');
+    if (pend && pend.id && ex) { if (!S.history.some(h => h.id === pend.id)) { S.history.push(pend); await Store.set('history', S.history); } if (S.active && S.active.id === pend.id) S.active = null; localStorage.removeItem('wc-finish-pending'); } } catch {}
+  // the instant mirror wins: it has the very last tap even if the app closed mid-save
+  try { const m = JSON.parse(localStorage.getItem('wc-active-mirror') || 'null'); if (m && 'a' in m && ex) { S.active = m.a; Store.set('active', S.active); } } catch {}
   try { if (navigator.storage && navigator.storage.persist) S.persisted = await navigator.storage.persist(); } catch {}
   render();
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.active) save('active'); });

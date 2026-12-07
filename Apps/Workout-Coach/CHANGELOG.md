@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.2 — 7 Dec 2026 — Treadmill details + bulletproof saving
+- Warm-up details: **time (min), speed (km/h), incline (%) and average heart rate (bpm)**. Time × speed fills in the warm-up km if it's empty. Shown on the finish screen, in history, in the copy summary and in the CSV export.
+- Saving fix: the very last tap (a dial, a ✓, a km field) is kept even if the app is closed instantly, and a finished workout is recovered if the app closes mid-save. Tested by closing within milliseconds, three times in a row.
+
 ## v0.5.1 — 5 Dec 2026 — Layout fixes
 - The 🗺️ Map button on the dashboard no longer runs off the edge of its card.
 - Map: town dots aren't drawn underneath You or the 7/30-day markers, every marker keeps its label right beside it, and the Across Canada overview is calmer (only You and major towns).
