@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.1 — 7 Dec 2026 — Rest box on the set + fresh start for new phones
+- ⏱ Checking off a set puts the rest countdown right on top of that set (−15 / +15 / Skip). The ✓ stays tappable to undo a mis-tap.
+- ⏱ "Rest between sets" picker at the top of every workout (0:30 to 3:00) with an Auto switch. It sets the rest for every set.
+- New phones are asked how to start: ✨ Start fresh (empty history, "Starter full body" routine, no personal notes) or 👀 Sample setup (Philippe's example routine and sample workout). Phones already set up aren't asked.
+
 ## v0.6.0 — 7 Dec 2026 — Rest counter
 - ⏱ Checking off a set ✓ starts a rest counter right between that set and the next one, with −15 / +15 / Skip. It turns green with a beep and buzz when rest is done.
 - A round rest button in the thumb bar mirrors the countdown with a draining ring, so you can see it after scrolling away. Tap it when idle to start a rest; tap while running (or hold) to adjust: −15s / +15s, pause, stop, default rest (0:30 to 3:00), and auto-start on or off.

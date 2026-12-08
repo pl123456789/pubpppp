@@ -215,7 +215,11 @@ body.right .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 52px}bod
 .restbtn small{position:relative;font-size:11px;color:var(--muted);line-height:1.1}
 .restbtn.running{border-color:var(--amber)}
 .restbtn.done{background:var(--green-d);border-color:var(--green);animation:blink .5s 6}
-.reststrip{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;margin:2px 0 10px;padding:8px 10px;border:1px dashed var(--amber);border-radius:14px;background:#2a2412}
+.set{position:relative}
+.set.resting>.lock{visibility:hidden}
+body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
+@media (max-width:380px){body.right .set>.reststrip{right:56px}body.left .set>.reststrip{left:56px}}
+.reststrip{position:absolute;inset:-3px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:8px 10px;border:2px dashed var(--amber);border-radius:14px;background:#2a2412}
 .reststrip .rt{font-size:15px;color:var(--amber);line-height:1.2}
 .reststrip .rt b{display:block;font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
 .reststrip button{min-height:44px;padding:0 10px;font-size:15px}
@@ -227,6 +231,13 @@ body.left #restPanel{margin-left:0;margin-right:auto}
 #restPanel .bigt{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 #restPanel label{display:flex;gap:10px;align-items:center;color:var(--text);font-size:16px;margin:10px 0 0}
 #restPanel input[type=checkbox]{width:26px;height:26px;flex:0 0 26px}
+.autolbl{display:flex;align-items:center;gap:8px;margin:0;color:var(--text);font-size:16px}
+.autolbl input{width:24px;height:24px}
+#setupPick .sheet{border-radius:0;max-height:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#setupPick h1{font-size:32px;line-height:1.1;margin:0}
+#setupPick button{display:block;text-align:left;min-height:96px;padding:14px 16px}
+#setupPick button b{display:block;font-size:20px}
+#setupPick button span{display:block;font-size:16px;font-weight:400;margin-top:4px;opacity:.9}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -249,13 +260,19 @@ body.left #restPanel{margin-left:0;margin-right:auto}
   <p class="muted">Buttons and the menu go where your thumb lands. You can flip it any time from the ☰ menu.</p>
   <div class="row"><button data-thumb="left">👈 Left thumb</button><button class="primary" data-thumb="right">Right thumb 👉</button></div>
 </div></div>
+<div id="setupPick" class="modal" hidden style="z-index:49"><div class="sheet">
+  <h1>Welcome to Workout Coach 💪</h1>
+  <p class="muted">How do you want to start?</p>
+  <button class="primary" data-setup="fresh"><b>✨ Start fresh</b><span>Empty history and a simple starter routine you can change.</span></button>
+  <button data-setup="sample"><b>👀 Sample setup</b><span>Philippe's example routine and one sample workout, to look around.</span></button>
+</div></div>
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
 <script src="catalog.js"></script>
 <script>
 'use strict';
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -698,7 +715,7 @@ function startRest(i = -1, j = -1, dur = restDur()) {
   REST.endAt = Date.now() + dur * 1000; REST.dur = dur; REST.i = i; REST.j = j; REST.pausedAt = null; REST.doneShown = false; saveRest();
   placeStrip(); runTicker();
 }
-function stopRest() { REST.endAt = null; REST.pausedAt = null; saveRest(); clearInterval(restTick); restTick = null; document.querySelectorAll('.reststrip').forEach(x => x.remove()); drawRestBtn(); }
+function stopRest() { REST.endAt = null; REST.pausedAt = null; saveRest(); clearInterval(restTick); restTick = null; document.querySelectorAll('.reststrip').forEach(x => x.remove()); document.querySelectorAll('.set.resting').forEach(x => x.classList.remove('resting')); drawRestBtn(); }
 function adjustRest(sec) { if (!REST.endAt) return; REST.endAt += sec * 1000; REST.dur = Math.max(5, (REST.dur || restDur()) + sec); if (restLeft() <= 0) REST.endAt = Date.now() + 1000; saveRest(); paintRest(); }
 function togglePause() { if (!REST.endAt) return; if (REST.pausedAt) { REST.endAt += Date.now() - REST.pausedAt; REST.pausedAt = null; } else REST.pausedAt = Date.now(); saveRest(); paintRest(); }
 function stripHTML() {
@@ -708,10 +725,18 @@ function stripHTML() {
 }
 function bindStrip(el) { el.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => b.dataset.rs === 'x' ? stopRest() : adjustRest(Number(b.dataset.rs))); }
 function placeStrip() {
-  document.querySelectorAll('.reststrip').forEach(x => x.remove());
+  document.querySelectorAll('.reststrip').forEach(x => x.remove()); document.querySelectorAll('.set.resting').forEach(x => x.classList.remove('resting'));
   if (!REST.endAt || !S.active || S.tab !== 'today') return;
   const row = document.querySelector(`.set[data-i="${REST.i}"][data-j="${REST.j}"]`); if (!row) return;
-  row.insertAdjacentHTML('afterend', stripHTML()); bindStrip(row.nextElementSibling);
+  row.classList.add('resting'); row.insertAdjacentHTML('beforeend', stripHTML()); bindStrip(row.lastElementChild);
+}
+function drawRestCfg() {
+  const c = $('#restCfg'); if (!c) return;
+  c.innerHTML = `<div class="between"><b style="font-size:17px">⏱ Rest between sets</b><label class="autolbl"><input type="checkbox" id="rcAuto" ${restAuto() ? 'checked' : ''}> Auto</label></div>
+    <div class="chips" style="margin-top:6px">${[30, 45, 60, 90, 120, 180].map(x => `<button data-rc="${x}" aria-pressed="${restDur() === x}">${mmss(x)}</button>`).join('')}</div>
+    <p class="muted small" style="margin:2px 0 0">${restAuto() ? 'Checking off a set starts the countdown on that set.' : 'Auto is off. Tap the ⏱ button to rest.'}</p>`;
+  c.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { S.settings.restSec = Number(b.dataset.rc); save('settings'); drawRestCfg(); drawRestBtn(); });
+  $('#rcAuto').onchange = e => { S.settings.restAuto = e.target.checked; save('settings'); drawRestCfg(); };
 }
 function drawRestBtn() {
   const b = $('#restBtn'); if (!b) return;
@@ -745,8 +770,8 @@ function drawRestPanel() {
   $('#rpClose').onclick = () => setRestPanel(false);
   $('#restPanel').querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const a = b.dataset.rp; unlockAudio();
     if (a === 'start') startRest(); else if (a === 'stop') stopRest(); else if (a === 'pause') togglePause(); else adjustRest(Number(a)); drawRestPanel(); });
-  $('#restPanel').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { S.settings.restSec = Number(b.dataset.rd); save('settings'); drawRestBtn(); drawRestPanel(); });
-  $('#rpAuto').onchange = e => { S.settings.restAuto = e.target.checked; save('settings'); };
+  $('#restPanel').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { S.settings.restSec = Number(b.dataset.rd); save('settings'); drawRestBtn(); drawRestPanel(); drawRestCfg(); });
+  $('#rpAuto').onchange = e => { S.settings.restAuto = e.target.checked; save('settings'); drawRestCfg(); };
 }
 function setRestPanel(open) { $('#restPanel').hidden = !open; $('#scrim').hidden = !open && $('#fan').hidden; if (open) drawRestPanel(); }
 (() => {
@@ -799,6 +824,7 @@ function renderToday() {
   const a = S.active;
   v.innerHTML = `
     <div class="card" id="summary"></div>
+    <div class="card" id="restCfg"></div>
     ${kmCard(a, 'Kilometres')}
     ${a.entries.map((e, i) => isStretch(e) ? '' : exerciseCard(e, i)).join('')}
     ${a.entries.some(isStretch) ? `<h2 class="secthead">🧘 Stretching</h2>${a.entries.map((e, i) => isStretch(e) ? exerciseCard(e, i) : '').join('')}` : ''}
@@ -808,7 +834,7 @@ function renderToday() {
   updateSummary();
   bindSession();
   bindKm(v.querySelector('[data-kmcard]'), a, () => save('active'));
-  placeStrip(); if (REST.endAt) runTicker();
+  drawRestCfg(); placeStrip(); if (REST.endAt) runTicker();
 }
 function exerciseCard(e, i) {
   const ex = exById(e.exId) || { name: e.name, notes: '', guide: '', equipment: '', muscles: '' };
@@ -1566,13 +1592,27 @@ function renderMore() {
   try { [ex, tp, hi, ac] = await Promise.all(['exercises', 'templates', 'history', 'active'].map(k => Store.get(k))); } catch {}
   try { const [wk, st] = await Promise.all([Store.get('walk'), Store.get('settings')]); if (wk) S.walk = wk; if (st) S.settings = { ...S.settings, ...st }; } catch {}
   if (!ex) {
-    // First run: seed from prototype v0.1 (picks up any weights edited in v0.1 if it ran on this same site)
+    // New phone: ask how to start (fresh is the default for everyone new; sample = Philippe's prototype data)
+    let choice = null; try { choice = localStorage.getItem('wc-setup-choice'); } catch {}
+    if (choice !== 'fresh' && choice !== 'sample') choice = await new Promise(res => {
+      $('#setupPick').hidden = false;
+      document.querySelectorAll('[data-setup]').forEach(b => b.onclick = () => { $('#setupPick').hidden = true; res(b.dataset.setup); });
+    });
+    if (choice === 'fresh') {
+      const ids = ['db-bench', 'lat-pulldown', 'c-leg-press', 'db-shoulder-press', 'c-seated-row', 'db-curl', 'tri-pushdown', 's-hamstring'];
+      S.exercises = ids.map(id => { const c = CATALOG.find(x => x.id === id); return { id, name: c.name, equipment: c.equipment, muscles: c.muscles, kind: c.kind, guide: c.guide, notes: '', video: '' }; });
+      S.templates = [{ id: 't-starter', name: 'Starter full body', items: ids.map(id => id.startsWith('s-') ? { exId: id, sets: 2, reps: 30, weight: 0, range: '' } : { exId: id, sets: 3, reps: 12, weight: 0, range: '10–12' }) }];
+      S.history = []; S.settings = { ...S.settings, goalKm: 8, startDate: localDay(0) };
+      await save('exercises', 'templates', 'history', 'active', 'settings');
+    } else {
+    // Sample: seed from prototype v0.1 (picks up any weights edited in v0.1 if it ran on this same site)
     S.exercises = JSON.parse(JSON.stringify(SEED_EXERCISES));
     S.templates = [JSON.parse(JSON.stringify(SEED_TEMPLATE))];
     S.history = seedHistory();
     try { const old = JSON.parse(localStorage.getItem('workout-dec1-v1') || 'null');
       if (Array.isArray(old)) old.forEach((o, k) => { const it = S.templates[0].items[k]; if (it && typeof o.w === 'number') it.weight = o.w; if (it && typeof o.r === 'number') it.reps = o.r; }); } catch {}
     await save('exercises', 'templates', 'history', 'active');
+    }
   } else { S.exercises = ex; S.templates = tp || []; S.history = hi || []; S.active = ac || null; }
   // a finished workout whose save was cut short gets recovered
   try { const pend = JSON.parse(localStorage.getItem('wc-finish-pending') || 'null');
