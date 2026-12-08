@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.0 — 7 Dec 2026 — Rest counter
+- ⏱ Checking off a set ✓ starts a rest counter right between that set and the next one, with −15 / +15 / Skip. It turns green with a beep and buzz when rest is done.
+- A round rest button in the thumb bar mirrors the countdown with a draining ring, so you can see it after scrolling away. Tap it when idle to start a rest; tap while running (or hold) to adjust: −15s / +15s, pause, stop, default rest (0:30 to 3:00), and auto-start on or off.
+- The timer keeps the right time through screen locks and app restarts. Unchecking the set stops its rest. Stretches rest at most 30 s.
+
 ## v0.5.3 — 7 Dec 2026 — Notes & questions
 - 📝 A Notes & questions box at the end of every workout, also on the finish screen. It's saved with the workout, shown in History (📝 marks workouts that have notes), editable in Edit workout, included in the copy summary for trainers and in the CSV export.
 
