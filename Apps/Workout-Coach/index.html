@@ -269,10 +269,10 @@ body.left #restPanel{margin-left:0;margin-right:auto}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js"></script>
+<script src="catalog.js?v=0.6.2"></script>
 <script>
 'use strict';
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -284,9 +284,13 @@ const KINDS = {
   unilateral: { label: 'One side at a time',         mult: 2, unit: 'lb / side' },
   machine:    { label: 'Cable, machine or barbell',  mult: 1, unit: 'lb' },
   bodyweight: { label: 'Bodyweight',                 mult: 1, unit: 'lb added' },
-  stretch:    { label: 'Stretch (timed holds)',      mult: 0, unit: 'sec' }
+  stretch:    { label: 'Stretch (timed holds)',      mult: 0, unit: 'sec' },
+  timed:      { label: 'Timed hold, e.g. plank',     mult: 0, unit: 'sec' },
+  reps:       { label: 'Reps only (no weight)',      mult: 0, unit: 'reps' }
 };
-const isStretch = e => e && e.kind === 'stretch';
+const isStretch = e => e && e.kind === 'stretch';                       // counts as stretching
+const isHold = e => e && (e.kind === 'stretch' || e.kind === 'timed');  // logged in seconds
+const noWeight = e => isHold(e) || (e && e.kind === 'reps');           // no weight dial
 
 /* ---------- Seed data (from prototype v0.1) ---------- */
 const SEED_EXERCISES = [
@@ -371,7 +375,7 @@ function sessionTotals(sess) {
   let sets = 0, done = 0, reps = 0, vol = 0, stretchSec = 0;
   for (const e of sess.entries) for (const s of e.sets) {
     sets++; if (!s.done) continue; done++;
-    if (isStretch(e)) stretchSec += s.r; else { reps += s.r; vol += s.w * s.r * mult(e.kind); }
+    if (isStretch(e)) stretchSec += s.r; else if (e.kind === 'timed') { /* plank-style holds: not reps, not weight */ } else { reps += s.r; vol += s.w * s.r * mult(e.kind); }
   }
   return { sets, done, reps, vol, stretchSec };
 }
@@ -559,7 +563,7 @@ function summaryText(h) {
     const groups = [];
     done.forEach(x => { const g = groups[groups.length - 1]; if (g && g.w === x.w) g.r.push(x.r); else groups.push({ w: x.w, r: [x.r] }); });
     const u = unit(e.kind);
-    L.push(isStretch(e) ? `🧘 ${e.name}: ${done.map(x => x.r + 's').join(', ')}` : `${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
+    L.push(isHold(e) ? `${isStretch(e) ? '🧘 ' : ''}${e.name}: ${done.map(x => x.r + 's').join(', ')}` : e.kind === 'reps' ? `${e.name}: ${done.map(x => x.r).join(', ')} reps` : `${e.name}: ` + groups.map(g => `${fmtW(g.w)} ${u} × ${g.r.join(', ')}`).join(' · '));
   });
   const fun = funFacts(t.vol, h.id, 2).join(' · ');
   L.push('', `Sets: ${t.done} · Reps: ${t.reps} · Total: ${fmtLb(t.vol)} lb${fun ? ` (≈ ${fun})` : ''}`);
@@ -843,13 +847,13 @@ function exerciseCard(e, i) {
   return `<article class="card" data-ex="${i}">
     <div class="between"><h2>${esc(e.name)}</h2><span class="row" style="flex:0 0 auto;gap:4px"><span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button></span></div>
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
-    <p class="prev">${isStretch(e) ? (prev ? `Last time: ${prev.r} sec holds` : 'Hold each stretch, breathe slowly') : `${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}`}</p>
-    ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${isStretch(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
+    ${/Physio plan: ([^]*)$/.test(ex.guide || '') ? `<p class="prev" style="color:#8fd8ff">🩺 ${esc((ex.guide.match(/Physio plan: ([^]*)$/) || [])[1].replace(/\.$/, ''))}</p>` : ''}<p class="prev">${isHold(e) ? (prev ? `Last time: ${prev.r} sec holds` : 'Hold steady, breathe slowly') : e.kind === 'reps' ? (prev ? `Last time: ${prev.r} reps` : 'Reps only, no weight') : `${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}`}</p>
+    ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${noWeight(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
       <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="Set ${j + 1} done">${s.done ? '✓' : j + 1}</button>
-      ${isStretch(e) ? '' : lockHTML('w', s.w, unit(e.kind))}
-      ${isStretch(e) ? lockHTML('r', s.r, 'seconds', true) : lockHTML('r', s.r, 'reps')}
+      ${noWeight(e) ? '' : lockHTML('w', s.w, unit(e.kind))}
+      ${isHold(e) ? lockHTML('r', s.r, 'seconds', true) : lockHTML('r', s.r, 'reps')}
     </div>`).join('')}
-    <div class="row"><button class="ghost small" data-addset="${i}">+ Add ${isStretch(e) ? 'hold' : 'set'}</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove ${isStretch(e) ? 'hold' : 'set'}</button></div>
+    <div class="row"><button class="ghost small" data-addset="${i}">+ Add ${isHold(e) ? 'hold' : 'set'}</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove ${isHold(e) ? 'hold' : 'set'}</button></div>
     <details><summary>Technique notes</summary>
       ${ex.notes ? `<ul class="notes">${ex.notes.split('\n').filter(Boolean).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="muted small">No personal notes yet.</p>'}
       ${ex.guide ? `<p class="muted small"><b>How to:</b> ${esc(ex.guide)}</p>` : ''}
@@ -875,7 +879,7 @@ function bindSession() {
       btn.setAttribute('aria-pressed', s.done); row.classList.toggle('isdone', s.done);
       if (s.done && navigator.vibrate) navigator.vibrate(30);
       unlockAudio();
-      if (s.done && restAuto()) startRest(i, j, isStretch(S.active.entries[i]) ? Math.min(restDur(), 30) : restDur());
+      if (s.done && restAuto()) startRest(i, j, isHold(S.active.entries[i]) ? Math.min(restDur(), 30) : restDur());
       else if (!s.done && REST.i === i && REST.j === j) stopRest();
       updateSummary(); saveActiveSoon();
     };
@@ -924,7 +928,7 @@ function bindLock(row, i, j, f) {
     lock.innerHTML = `<input inputmode="${f === 'w' ? 'decimal' : 'numeric'}" value="${s[f]}" aria-label="Type ${f === 'w' ? 'weight' : 'reps'}">`;
     const inp = lock.querySelector('input'); inp.focus(); inp.select();
     const done = () => {
-      const n = f === 'w' ? parseNum(inp.value, 0, 999.99) : parseNum(inp.value, 0, isStretch(S.active.entries[i]) ? 999 : 99);
+      const n = f === 'w' ? parseNum(inp.value, 0, 999.99) : parseNum(inp.value, 0, isHold(S.active.entries[i]) ? 999 : 99);
       if (n === null || (f === 'r' && !Number.isInteger(n))) toast('Please enter a valid number');
       else s[f] = Math.round(n * 100) / 100;
       setVal(i, j, f, s[f]);
@@ -940,7 +944,7 @@ function setVal(i, j, f, n) {
   for (let k = j + 1; k < e.sets.length; k++) if (!e.sets[k].done) e.sets[k][f] = n;
   e.sets.forEach((s, k) => {
     const row = document.querySelector(`.set[data-i="${i}"][data-j="${k}"]`), lock = row && row.querySelector(`.lock[data-f="${f}"]`);
-    if (lock) { lock.outerHTML = lockHTML(f, s[f], f === 'w' ? unit(e.kind) : isStretch(e) ? 'seconds' : 'reps', isStretch(e)); bindLock(row, i, k, f); }
+    if (lock) { lock.outerHTML = lockHTML(f, s[f], f === 'w' ? unit(e.kind) : isHold(e) ? 'seconds' : 'reps', isHold(e)); bindLock(row, i, k, f); }
   });
   updateSummary(); saveActiveSoon();
 }
@@ -988,6 +992,8 @@ function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(
 /* default plan for a newly added exercise: last time's numbers, else 3 × 12 (stretches: 2 × 30 sec holds) */
 function newItem(exId) {
   const ex = exById(exId), p = lastPerf(exId);
+  if (ex && ex.kind === 'timed') return { exId, sets: 3, reps: p ? p.r : 20, weight: 0, range: '' };
+  if (ex && ex.kind === 'reps') return { exId, sets: 3, reps: p ? p.r : 10, weight: 0, range: '' };
   return isStretch(ex) ? { exId, sets: 2, reps: p ? p.r : 30, weight: 0, range: '' } : { exId, sets: 3, reps: p ? p.r : 12, weight: p ? p.w : 0, range: '10–12' };
 }
 function addToSession() {
@@ -1068,7 +1074,7 @@ function editTemplate(tid) {
       <datalist id="tsugg">${suggestions.map(s => `<option value="${s}">`).join('')}</datalist>
       ${d.items.map((it, k) => { const ex = exById(it.exId) || { name: '?', kind: 'machine' }; return `<div class="item-edit">
         <div class="between"><b>${k + 1}. ${esc(ex.name)}</b><span class="row" style="flex:0 0 auto"><button class="ghost" data-up="${k}" ${k ? '' : 'disabled'} aria-label="Move up">↑</button><button class="ghost" data-down="${k}" ${k < d.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="ghost danger" data-del="${k}" aria-label="Remove">✕</button></span></div>
-        <div class="grid4"><div><label>Sets</label><input data-k="${k}" data-f="sets" inputmode="numeric" value="${it.sets}"></div><div><label>${isStretch(ex) ? 'Sec' : 'Reps'}</label><input data-k="${k}" data-f="reps" inputmode="numeric" value="${it.reps}"></div>${isStretch(ex) ? '<div></div>' : `<div><label>${unit(ex.kind)}</label><input data-k="${k}" data-f="weight" inputmode="decimal" value="${it.weight}"></div>`}
+        <div class="grid4"><div><label>Sets</label><input data-k="${k}" data-f="sets" inputmode="numeric" value="${it.sets}"></div><div><label>${isHold(ex) ? 'Sec' : 'Reps'}</label><input data-k="${k}" data-f="reps" inputmode="numeric" value="${it.reps}"></div>${noWeight(ex) ? '<div></div>' : `<div><label>${unit(ex.kind)}</label><input data-k="${k}" data-f="weight" inputmode="decimal" value="${it.weight}"></div>`}
         <div><label>Range</label><select data-k="${k}" data-f="range">${['', '6–8', '10–12', '15–20'].map(r => `<option ${it.range === r ? 'selected' : ''} value="${r}">${r || '—'}</option>`).join('')}</select></div></div></div>`; }).join('')}
       <button class="wide" id="addBtn" style="margin-top:12px;min-height:56px">+ Add exercise</button>
       <div class="row acts" style="margin-top:16px"><button id="cancel">Cancel</button><button class="primary" id="saveT">Save routine</button></div>
@@ -1154,7 +1160,7 @@ function showSession(id) {
     <p><b>${t.done}</b> sets · <b>${t.reps}</b> reps · <b>${fmtLb(t.vol)}</b> lb</p>
     ${funList(t.vol, h.id)}
     ${kmCard(h, 'Kilometres')}
-    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} ${isStretch(e) ? `Hold ${j + 1}: ${s.r} sec` : `Set ${j + 1}: ${fmtW(s.w)} ${unit(e.kind)} × ${s.r}`}</div>`).join('')}</div>`).join('')}
+    ${h.entries.map(e => `<div class="item-edit"><b>${esc(e.name)}</b>${e.sets.map((s, j) => `<div class="small ${s.done ? '' : 'muted'}">${s.done ? '✅' : '◻️'} ${isHold(e) ? `Hold ${j + 1}: ${s.r} sec` : e.kind === 'reps' ? `Set ${j + 1}: ${s.r} reps` : `Set ${j + 1}: ${fmtW(s.w)} ${unit(e.kind)} × ${s.r}`}</div>`).join('')}</div>`).join('')}
     ${h.notes ? `<div class="item-edit"><b>📝 Notes & questions</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(h.notes)}</p></div>` : ''}
     ${shareButtons(h.id)}
     <button class="wide" id="he" style="margin-top:10px">✏️ Edit workout</button>
@@ -1179,8 +1185,8 @@ function editWorkout(id) {
       ${d.entries.map((e, i) => `<div class="item-edit"><div class="between"><b>${esc(e.name)}</b><button class="ghost danger" data-rmex="${i}" aria-label="Remove exercise">✕</button></div>
         ${e.sets.map((x, j) => `<div class="erow">
           <button class="check ${x.done ? 'done' : ''}" style="width:52px;height:52px" data-tg="${i},${j}" aria-label="Set ${j + 1} done">${x.done ? '✓' : j + 1}</button>
-          ${isStretch(e) ? '<div></div>' : `<div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>`}
-          <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="${isStretch(e) ? 'Seconds' : 'Reps'}"><small class="muted">${isStretch(e) ? 'sec' : 'reps'}</small></div>
+          ${noWeight(e) ? '<div></div>' : `<div><input data-ew="${i},${j}" inputmode="decimal" value="${x.w}" aria-label="Weight"><small class="muted">${unit(e.kind)}</small></div>`}
+          <div><input data-er="${i},${j}" inputmode="numeric" value="${x.r}" aria-label="${isHold(e) ? 'Seconds' : 'Reps'}"><small class="muted">${isHold(e) ? 'sec' : 'reps'}</small></div>
           <button class="ghost" data-rms="${i},${j}" aria-label="Remove set" ${e.sets.length < 2 ? 'disabled' : ''}>−</button></div>`).join('')}
         <button class="ghost small" data-adds="${i}">+ Add set</button></div>`).join('')}
       <button class="wide" id="wab" style="margin-top:12px;min-height:56px">+ Add exercise</button>
@@ -1482,7 +1488,7 @@ function renderDash() {
     return { l: k === 7 ? 'now' : `-${7 - k}w`, v: vol }; });
   // personal bests: heaviest completed set per exercise
   const pb = {};
-  S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done || isStretch(e)) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
+  S.history.forEach(h => h.entries.forEach(e => e.sets.forEach(x => { if (!x.done || noWeight(e)) return; const c = pb[e.exId]; if (!c || x.w > c.w || (x.w === c.w && x.r > c.r)) pb[e.exId] = { name: e.name, kind: e.kind, w: x.w, r: x.r, d: h.date }; })));
   // consistency
   let wkStreak = 0; for (let k = 0; ; k++) { const end = localDay(7 * k), start = localDay(7 * k + 6); if (S.history.some(h => { const d = h.date.slice(0, 10); return d >= start && d <= end; })) wkStreak++; else if (k === 0) continue; else break; }
   const active30 = new Set([...S.history.filter(h => h.date.slice(0, 10) >= localDay(29)).map(h => h.date.slice(0, 10)), ...Object.keys(km30).filter(d => (S.walk[d]?.steps || 0) >= 10000 || km30[d] >= goal)]).size;
@@ -1614,6 +1620,15 @@ function renderMore() {
     await save('exercises', 'templates', 'history', 'active');
     }
   } else { S.exercises = ex; S.templates = tp || []; S.history = hi || []; S.active = ac || null; }
+  // one-time: Philippe's physio home program (9 Dec 2026) as a routine, on his phone / the sample setup
+  if (!S.settings.physioAdded && (S.templates.some(t => t.id === 't-free-cables') || S.history.some(h => h.id === 's-2026-12-01'))) {
+    const plan = [['p-scalene', 6, 30], ['p-scalene-seated', 6, 30], ['p-pelvic-tilt', 3, 10], ['p-side-plank-knees', 3, 20], ['p-rhomboid-row', 3, 10]];
+    if (typeof CATALOG === 'undefined' || plan.some(([id]) => !CATALOG.some(c => c.id === id))) { /* exercise list not updated yet: try again next open */ } else {
+    plan.forEach(([id]) => ensureEx(CATALOG.find(c => c.id === id)));
+    if (!S.templates.some(t => t.id === 't-physio')) S.templates.push({ id: 't-physio', name: 'Physio home program', items: plan.map(([id, sets, reps]) => ({ exId: id, sets, reps, weight: 0, range: '' })) });
+    S.settings.physioAdded = true; await save('exercises', 'templates', 'settings');
+    }
+  }
   // a finished workout whose save was cut short gets recovered
   try { const pend = JSON.parse(localStorage.getItem('wc-finish-pending') || 'null');
     if (pend && pend.id && ex) { if (!S.history.some(h => h.id === pend.id)) { S.history.push(pend); await Store.set('history', S.history); } if (S.active && S.active.id === pend.id) S.active = null; localStorage.removeItem('wc-finish-pending'); } } catch {}

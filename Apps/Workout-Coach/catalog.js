@@ -1,10 +1,16 @@
 /* Workout Coach exercise catalog: categories → body parts → exercises.
    kind: paired (2 dumbbells, lb each), unilateral (one side at a time), machine (stack / bar / one weight), bodyweight, stretch (timed holds).
    Videos: each opens a YouTube Shorts search for that exercise. */
-const PARTS = ['Arms', 'Chest', 'Shoulders', 'Back', 'Legs', 'Core'];
-const CATS = [['free', '🏋️ Free weights'], ['machine', '⚙️ Machines'], ['body', '🤸 Bodyweight'], ['stretch', '🧘 Stretching']];
+const PARTS = ['Neck', 'Arms', 'Chest', 'Shoulders', 'Back', 'Legs', 'Core'];
+const CATS = [['free', '🏋️ Free weights'], ['machine', '⚙️ Machines'], ['body', '🤸 Bodyweight'], ['stretch', '🧘 Stretching'], ['physio', '🩺 Physio']];
 const C = (cat, part, id, name, kind, equipment, muscles, guide) => ({ cat, part, id, name, kind, equipment, muscles, guide });
 const CATALOG = [
+  // ---- Physio home program (kind: stretch = timed stretch holds, timed = timed strength hold, reps = reps without weight)
+  C('physio', 'Neck', 'p-scalene', 'Scalene stretch', 'stretch', 'Chair', 'Scalenes (side of the neck)', 'Hand on the collarbone of the side to stretch, press down slightly, look over the opposite shoulder and tip your head back. Physio plan: hold 30 s, 3 times, 2 sets, 2× a day.'),
+  C('physio', 'Neck', 'p-scalene-seated', 'Scalene stretch (hand under thigh)', 'stretch', 'Chair', 'Scalenes (side of the neck)', 'Sit with the hand on the sore side under your thigh or holding the seat, then side-bend your head away. No stretch? Try the other head angles, or ask your therapist. Physio plan: hold 30 s, 3 times, 2 sets, 2× a day.'),
+  C('physio', 'Core', 'p-pelvic-tilt', 'Supine posterior pelvic tilt', 'reps', 'Mat or table', 'Core, glutes, hamstrings', 'On your back, knees bent, feet flat. Tighten your glutes, flatten your low back into the table and tuck your tail. Hold 10 s each rep. Physio plan: 10 reps, 3 sets, 4× a week.'),
+  C('physio', 'Core', 'p-side-plank-knees', 'Side plank (from knees)', 'timed', 'Mat or table', 'Obliques, core, hips', 'On your side, forearm under your shoulder, knees bent. Lift your hips into a straight line from knees to head and hold. Do both sides.'),
+  C('physio', 'Back', 'p-rhomboid-row', 'Shoulder row (rhomboids)', 'machine', 'Band or cable', 'Rhomboids, mid-back', 'Sit or stand tall, pull your elbows straight back and squeeze your shoulder blades together. Pause, then return slowly.'),
   // ---- Free weights
   C('free', 'Arms', 'db-curl', 'Dumbbell bicep curl', 'paired', 'Dumbbells', 'Biceps, forearms', 'Elbows pinned to your sides, curl up, lower slowly.'),
   C('free', 'Arms', 'c-hammer-curl', 'Hammer curl', 'paired', 'Dumbbells', 'Biceps, forearms', 'Palms facing each other the whole time. No swinging.'),

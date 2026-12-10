@@ -55,5 +55,5 @@ The first visit needs internet. After that, it works offline.
 ## Releasing an update
 
 1. Change the code and bump `VERSION` in `index.html`.
-2. Bump `CACHE` in `sw.js` to match (e.g. `workout-coach-v0.2.1`).
+2. Bump `CACHE` in `sw.js` to match (e.g. `workout-coach-v0.2.1`), and the `?v=` on `catalog.js` in both `index.html` and `sw.js`.
 3. Add a CHANGELOG entry, then upload. Phones pick up the update the next time the app opens online.
