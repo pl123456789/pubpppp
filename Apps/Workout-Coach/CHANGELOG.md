@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.3 — 10 Dec 2026 — Simple rest timer + minimize cards
+- Rest timer, simplified: checking off a set starts a 2:00 rest right on that set, with ▲ +30 s, ▼ −30 s and Skip. Holds such as stretches and planks rest 30 s. The settings card, presets, Auto switch and thumb-bar rest button are gone.
+- Minimize / expand: ▾ on the exercise, Kilometres and Notes cards in a workout, and on the Today screen's Today, Scoreboard and Last workout cards. Your choice is remembered.
+
 ## v0.6.2 — 10 Dec 2026 — Physio home program
 - New 🩺 Physio category, with Neck added to the body parts: Scalene stretch, Scalene stretch (hand under thigh), Supine posterior pelvic tilt, Side plank (from knees), Shoulder row (rhomboids). Each includes the physio's instructions and a ▶ Shorts link.
 - "Physio home program" routine added once to Philippe's phone: scalene stretches 6 × 30 s holds (3 holds × 2 sets), pelvic tilt 3 × 10 (hold 10 s each), side plank 3 × 20 s, shoulder row 3 × 10.

@@ -206,31 +206,20 @@ body.right .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 52px}bod
 .wxin small{flex:0 0 auto;font-size:14px;color:var(--muted)}
 .notes textarea{min-height:110px;font-size:17px;margin-top:8px}
 .sheet .notes{background:var(--card2);margin:12px 0}
-.restbtn{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card2)}
-.restbtn[hidden]{display:none}
-.restbtn svg{position:absolute;inset:0;width:58px;height:58px;transform:rotate(-90deg)}
-.rb-track{fill:none;stroke:#3a4d59;stroke-width:4}
-.rb-ring{fill:none;stroke:var(--amber);stroke-width:4;stroke-linecap:round;stroke-dasharray:157.08;stroke-dashoffset:157.08;transition:stroke-dashoffset .25s linear}
-.restbtn span{position:relative;font-size:15px;font-weight:800;line-height:1}
-.restbtn small{position:relative;font-size:11px;color:var(--muted);line-height:1.1}
-.restbtn.running{border-color:var(--amber)}
-.restbtn.done{background:var(--green-d);border-color:var(--green);animation:blink .5s 6}
 .set{position:relative}
 .set.resting>.lock{visibility:hidden}
 body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 @media (max-width:380px){body.right .set>.reststrip{right:56px}body.left .set>.reststrip{left:56px}}
 .reststrip{position:absolute;inset:-3px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:8px 10px;border:2px dashed var(--amber);border-radius:14px;background:#2a2412}
-.reststrip .rt{font-size:15px;color:var(--amber);line-height:1.2}
+.reststrip{grid-template-columns:minmax(0,1fr) auto auto!important}
+.reststrip .rt{font-size:17px;font-weight:700;color:var(--amber);line-height:1.2}
+.rtime{display:flex;flex-direction:column;align-items:center;gap:0}
+.rtime b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.rtime button{min-height:36px!important;height:36px;width:64px;padding:0;font-size:16px}
 .reststrip .rt b{display:block;font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
 .reststrip button{min-height:44px;padding:0 10px;font-size:15px}
 .reststrip.over{border-style:solid;border-color:var(--green);background:#123222}
 .reststrip.over .rt{color:#bff3d7}
-#restPanel{position:fixed;z-index:12;bottom:calc(88px + env(safe-area-inset-bottom));right:12px;left:12px;max-width:420px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-body.left #restPanel{margin-left:0;margin-right:auto}
-#restPanel[hidden]{display:none}
-#restPanel .bigt{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
-#restPanel label{display:flex;gap:10px;align-items:center;color:var(--text);font-size:16px;margin:10px 0 0}
-#restPanel input[type=checkbox]{width:26px;height:26px;flex:0 0 26px}
 .autolbl{display:flex;align-items:center;gap:8px;margin:0;color:var(--text);font-size:16px}
 .autolbl input{width:24px;height:24px}
 #setupPick .sheet{border-radius:0;max-height:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
@@ -238,6 +227,13 @@ body.left #restPanel{margin-left:0;margin-right:auto}
 #setupPick button{display:block;text-align:left;min-height:96px;padding:14px 16px}
 #setupPick button b{display:block;font-size:20px}
 #setupPick button span{display:block;font-size:16px;font-weight:400;margin-top:4px;opacity:.9}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cardhead h2{margin:0;min-width:0}
+.ch-right{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.minbtn{min-height:44px;min-width:44px;padding:0;font-size:20px;color:var(--muted);transition:transform .2s}
+.card.min .minbtn{transform:rotate(-90deg)}
+.card.min>:not(.cardhead){display:none!important}
+.card.min .cardhead{margin:0}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -253,8 +249,7 @@ body.left #restPanel{margin-left:0;margin-right:auto}
   <button data-tab="dash">📊 Dashboard</button>
   <button data-tab="today">🏋️ Today</button>
 </nav>
-<div class="tbar"><button class="primary" id="barAct" hidden></button><button id="restBtn" class="restbtn" hidden aria-label="Rest timer"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" class="rb-track"/><circle cx="29" cy="29" r="25" class="rb-ring" id="restRing"/></svg><span id="restTxt">1:30</span><small>rest</small></button><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></div>
-<div id="restPanel" hidden role="dialog" aria-label="Rest timer settings"></div>
+<div class="tbar"><button class="primary" id="barAct" hidden></button><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></div>
 <div id="thumbPick" class="modal" hidden style="z-index:50"><div class="sheet">
   <h1>Which thumb do you use on your phone?</h1>
   <p class="muted">Buttons and the menu go where your thumb lands. You can flip it any time from the ☰ menu.</p>
@@ -269,10 +264,10 @@ body.left #restPanel{margin-left:0;margin-right:auto}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.6.2"></script>
+<script src="catalog.js?v=0.6.3"></script>
 <script>
 'use strict';
-const VERSION = '0.6.2';
+const VERSION = '0.6.3';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -543,7 +538,7 @@ function totalsCard() {
   const p = [periodStats(localDay(0)), periodStats(localDay(6)), periodStats(localDay(29))];
   const all = periodStats('0000');
   const cell = (x, g) => `<b class="${g ? 'g' : ''}">${x}</b>`;
-  return `<div class="card"><div class="tot">
+  return `<div class="card ${isMin('score') ? 'min' : ''}">${cardHead('score', '<h2>📊 Scoreboard</h2>')}<div class="tot">
       <span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
       <span class="l">lb lifted</span>${p.map(x => cell(x.vol >= 100000 ? Math.round(x.vol / 1000) + 'k' : x.vol >= 10000 ? Math.round(x.vol).toLocaleString('en-CA') : fmtLb(x.vol), 1)).join('')}
       <span class="l">km walked</span>${p.map(x => cell(fmtKm(x.km))).join('')}
@@ -626,7 +621,17 @@ function warmDetails(k) {
   if (k.warmBpm != null) p.push(`avg ${k.warmBpm} bpm`);
   return p.join(' · ');
 }
-const notesBox = (o, id) => `<div class="card notes"><h2>📝 Notes & questions</h2><textarea id="${id}" placeholder="Anything to remember, or to ask your trainer…" aria-label="Notes and questions">${esc(o.notes || '')}</textarea></div>`;
+/* minimize / expand any card: ▾ in its header, remembered per card */
+const isMin = key => !!foldState()['m:' + key];
+const minBtn = key => `<button class="ghost minbtn" data-min="${key}" aria-expanded="${!isMin(key)}" aria-label="Minimize or expand">▾</button>`;
+const cardHead = (key, title, right = '') => `<div class="cardhead">${title}<span class="ch-right">${right}${minBtn(key)}</span></div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-min]'); if (!b) return;
+  const card = b.closest('.card'), min = !card.classList.contains('min');
+  card.classList.toggle('min', min); b.setAttribute('aria-expanded', !min);
+  const st = foldState(); st['m:' + b.dataset.min] = min; try { localStorage.setItem('wc-fold', JSON.stringify(st)); } catch {}
+});
+const notesBox = (o, id) => `<div class="card notes ${isMin('notes') ? 'min' : ''}">${cardHead('notes', '<h2>📝 Notes & questions</h2>')}<textarea id="${id}" placeholder="Anything to remember, or to ask your trainer…" aria-label="Notes and questions">${esc(o.notes || '')}</textarea></div>`;
 function kmSummary(o) {
   const k = o.km || {}, parts = [];
   if (k.warm != null) parts.push(`${fmtKm(k.warm)} km warm-up`);
@@ -641,7 +646,7 @@ function warmxHTML(k) {
 }
 function kmCard(o, title) {
   const k = kmOf(o);
-  return `<div class="card" data-kmcard><h2>🚶 ${title}</h2>
+  return `<div class="card ${isMin('km') ? 'min' : ''}" data-kmcard>${cardHead('km', `<h2>🚶 ${title}</h2>`)}
     ${KM_FIELDS.map(([f, label]) => `<div class="kmrow"><div><span>${label}</span>${f === 'warm' ? `<select data-kact aria-label="Warm-up activity">${WARM_ACTS.map(a => `<option ${k.warmAct === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
       <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>${f === 'warm' ? warmxHTML(k) : ''}`).join('')}
   </div>`;
@@ -705,8 +710,8 @@ function suggestedTemplate() {
 /* The bar's main action changes with the screen: Start / Finish / New routine */
 /* ---------- REST TIMER: appears between the set you just checked and the next one ---------- */
 const REST = (() => { try { return JSON.parse(localStorage.getItem('wc-rest') || '{}'); } catch { return {}; } })();
-const restDur = () => S.settings.restSec || 90;
-const restAuto = () => S.settings.restAuto !== false;
+const restDur = () => 120;   // 2 minutes
+const restAuto = () => true;
 const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.max(0, Math.floor(sec % 60))).padStart(2, '0')}`;
 let restTick = null, audioCtx = null;
 function unlockAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {} }
@@ -724,8 +729,10 @@ function adjustRest(sec) { if (!REST.endAt) return; REST.endAt += sec * 1000; RE
 function togglePause() { if (!REST.endAt) return; if (REST.pausedAt) { REST.endAt += Date.now() - REST.pausedAt; REST.pausedAt = null; } else REST.pausedAt = Date.now(); saveRest(); paintRest(); }
 function stripHTML() {
   const left = restLeft(), over = REST.endAt && left <= 0;
-  return `<div class="reststrip ${over ? 'over' : ''}" role="timer" aria-live="off"><div class="rt">${over ? '✅ Rest done, next set 💪' : `⏱ Rest${REST.pausedAt ? ' (paused)' : ''}<b>${mmss(Math.ceil(left))}</b>`}</div>
-    ${over ? '' : '<button data-rs="-15" aria-label="15 seconds less">−15</button><button data-rs="15" aria-label="15 seconds more">+15</button>'}<button data-rs="x" aria-label="${over ? 'Dismiss' : 'Skip rest'}">${over ? 'OK' : 'Skip'}</button></div>`;
+  if (over) return `<div class="reststrip over" role="timer"><div class="rt">✅ Rest done<br>next set 💪</div><button data-rs="x" aria-label="Dismiss">OK</button></div>`;
+  return `<div class="reststrip" role="timer" aria-live="off"><div class="rt">⏱ Rest</div>
+    <div class="rtime"><button data-rs="30" aria-label="30 seconds more">▲</button><b>${mmss(Math.ceil(left))}</b><button data-rs="-30" aria-label="30 seconds less">▼</button></div>
+    <button data-rs="x" aria-label="Skip rest">Skip</button></div>`;
 }
 function bindStrip(el) { el.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => b.dataset.rs === 'x' ? stopRest() : adjustRest(Number(b.dataset.rs))); }
 function placeStrip() {
@@ -734,57 +741,20 @@ function placeStrip() {
   const row = document.querySelector(`.set[data-i="${REST.i}"][data-j="${REST.j}"]`); if (!row) return;
   row.classList.add('resting'); row.insertAdjacentHTML('beforeend', stripHTML()); bindStrip(row.lastElementChild);
 }
-function drawRestCfg() {
-  const c = $('#restCfg'); if (!c) return;
-  c.innerHTML = `<div class="between"><b style="font-size:17px">⏱ Rest between sets</b><label class="autolbl"><input type="checkbox" id="rcAuto" ${restAuto() ? 'checked' : ''}> Auto</label></div>
-    <div class="chips" style="margin-top:6px">${[30, 45, 60, 90, 120, 180].map(x => `<button data-rc="${x}" aria-pressed="${restDur() === x}">${mmss(x)}</button>`).join('')}</div>
-    <p class="muted small" style="margin:2px 0 0">${restAuto() ? 'Checking off a set starts the countdown on that set.' : 'Auto is off. Tap the ⏱ button to rest.'}</p>`;
-  c.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { S.settings.restSec = Number(b.dataset.rc); save('settings'); drawRestCfg(); drawRestBtn(); });
-  $('#rcAuto').onchange = e => { S.settings.restAuto = e.target.checked; save('settings'); drawRestCfg(); };
-}
-function drawRestBtn() {
-  const b = $('#restBtn'); if (!b) return;
-  b.hidden = !(S.active && S.tab === 'today');
-  const running = !!REST.endAt && restLeft() > 0, left = restLeft();
-  $('#restTxt').textContent = running ? mmss(Math.ceil(left)) : mmss(restDur());
-  b.classList.toggle('running', running);
-  $('#restRing').style.strokeDashoffset = running ? (157.08 * (1 - left / (REST.dur || restDur()))).toFixed(1) : '157.08';
-  b.setAttribute('aria-label', running ? `Rest ${mmss(Math.ceil(left))} left. Tap to adjust.` : `Start a ${mmss(restDur())} rest. Hold to adjust.`);
-}
+function drawRestBtn() {}
 function paintRest() {
   const strip = document.querySelector('.reststrip'), left = restLeft();
   if (strip) { const n = document.createElement('div'); n.innerHTML = stripHTML(); const fresh = n.firstElementChild; strip.replaceWith(fresh); bindStrip(fresh); }
-  drawRestBtn(); if (!$('#restPanel').hidden) drawRestPanel();
+  drawRestBtn();
   if (REST.endAt && left <= 0 && !REST.doneShown) {
     REST.doneShown = true; saveRest(); beep(); if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
-    toast('Rest done, next set 💪'); const rb = $('#restBtn'); rb.classList.add('done'); setTimeout(() => rb.classList.remove('done'), 3200);
+    toast('Rest done, next set 💪');
     clearInterval(restTick); restTick = null;
     setTimeout(() => { if (REST.doneShown && restLeft() <= 0) stopRest(); }, 6000);
   }
 }
 function runTicker() { clearInterval(restTick); restTick = setInterval(paintRest, 250); paintRest(); }
-function drawRestPanel() {
-  const running = !!REST.endAt && restLeft() > 0;
-  $('#restPanel').innerHTML = `<div class="between"><b style="font-size:18px">⏱ Rest timer</b><button class="ghost" id="rpClose" aria-label="Close" style="min-height:44px">✕</button></div>
-    <div class="bigt">${running ? mmss(Math.ceil(restLeft())) : mmss(restDur())}</div>
-    ${running ? `<div class="row"><button data-rp="-15">−15s</button><button data-rp="15">+15s</button><button data-rp="pause">${REST.pausedAt ? 'Resume' : 'Pause'}</button><button data-rp="stop" class="danger">Stop</button></div>` : `<button class="primary wide" data-rp="start" style="min-height:52px">▶ Start ${mmss(restDur())} rest</button>`}
-    <p class="muted small" style="margin:12px 0 4px">Default rest</p>
-    <div class="chips">${[30, 45, 60, 90, 120, 180].map(x => `<button data-rd="${x}" aria-pressed="${restDur() === x}">${mmss(x)}</button>`).join('')}</div>
-    <label><input type="checkbox" id="rpAuto" ${restAuto() ? 'checked' : ''}> Start a rest automatically when I check off a set</label>`;
-  $('#rpClose').onclick = () => setRestPanel(false);
-  $('#restPanel').querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const a = b.dataset.rp; unlockAudio();
-    if (a === 'start') startRest(); else if (a === 'stop') stopRest(); else if (a === 'pause') togglePause(); else adjustRest(Number(a)); drawRestPanel(); });
-  $('#restPanel').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { S.settings.restSec = Number(b.dataset.rd); save('settings'); drawRestBtn(); drawRestPanel(); drawRestCfg(); });
-  $('#rpAuto').onchange = e => { S.settings.restAuto = e.target.checked; save('settings'); drawRestCfg(); };
-}
-function setRestPanel(open) { $('#restPanel').hidden = !open; $('#scrim').hidden = !open && $('#fan').hidden; if (open) drawRestPanel(); }
-(() => {
-  const b = $('#restBtn'); let hold = null, held = false;
-  b.addEventListener('pointerdown', () => { held = false; hold = setTimeout(() => { held = true; setRestPanel(true); }, 450); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(hold)));
-  b.addEventListener('click', () => { if (held) return; unlockAudio(); if (REST.endAt && restLeft() > 0) setRestPanel($('#restPanel').hidden); else startRest(); });
-  b.addEventListener('contextmenu', e => e.preventDefault());
-})();
+function setRestPanel() {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && REST.endAt) runTicker(); });
 
 function renderBar() {
@@ -813,7 +783,7 @@ function renderToday() {
     v.innerHTML = `
       ${S.history.length ? goalsHTML(false) : ''}
       ${totalsCard()}
-      ${last ? `<div class="card"><h3 style="margin-top:0">Last workout</h3><p>${esc(last.name)} · ${fmtDate(last.date)}</p>
+      ${last ? `<div class="card ${isMin('last') ? 'min' : ''}">${cardHead('last', '<h2>🏁 Last workout</h2>')}<p>${esc(last.name)} · ${fmtDate(last.date)}</p>
         <p class="muted small">${sessionTotals(last).done} sets · ${fmtLb(sessionTotals(last).vol)} lb lifted${kmSummary(last) ? ' · ' + kmSummary(last) : ''}</p>${last.date.slice(0, 10) === localISO().slice(0, 10) ? `<button class="wide" data-editlast style="margin-top:10px">✏️ Add to / edit today’s workout</button>` : ''}${shareButtons(last.id)}</div>` : ''}
       ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}
       ${S.templates.length > 1 ? `<h3>Routines</h3>${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
@@ -828,7 +798,6 @@ function renderToday() {
   const a = S.active;
   v.innerHTML = `
     <div class="card" id="summary"></div>
-    <div class="card" id="restCfg"></div>
     ${kmCard(a, 'Kilometres')}
     ${a.entries.map((e, i) => isStretch(e) ? '' : exerciseCard(e, i)).join('')}
     ${a.entries.some(isStretch) ? `<h2 class="secthead">🧘 Stretching</h2>${a.entries.map((e, i) => isStretch(e) ? exerciseCard(e, i) : '').join('')}` : ''}
@@ -838,14 +807,14 @@ function renderToday() {
   updateSummary();
   bindSession();
   bindKm(v.querySelector('[data-kmcard]'), a, () => save('active'));
-  drawRestCfg(); placeStrip(); if (REST.endAt) runTicker();
+  placeStrip(); if (REST.endAt) runTicker();
 }
 function exerciseCard(e, i) {
   const ex = exById(e.exId) || { name: e.name, notes: '', guide: '', equipment: '', muscles: '' };
   const prev = lastPerf(e.exId);
   const target = e.sets[0] ? e.sets[0].r : '';
-  return `<article class="card" data-ex="${i}">
-    <div class="between"><h2>${esc(e.name)}</h2><span class="row" style="flex:0 0 auto;gap:4px"><span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button></span></div>
+  return `<article class="card ${isMin('ex-' + e.exId) ? 'min' : ''}" data-ex="${i}">
+    ${cardHead('ex-' + e.exId, `<h2>${esc(e.name)}</h2>`, `<span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button>`)}
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
     ${/Physio plan: ([^]*)$/.test(ex.guide || '') ? `<p class="prev" style="color:#8fd8ff">🩺 ${esc((ex.guide.match(/Physio plan: ([^]*)$/) || [])[1].replace(/\.$/, ''))}</p>` : ''}<p class="prev">${isHold(e) ? (prev ? `Last time: ${prev.r} sec holds` : 'Hold steady, breathe slowly') : e.kind === 'reps' ? (prev ? `Last time: ${prev.r} reps` : 'Reps only, no weight') : `${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}`}</p>
     ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${noWeight(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
@@ -879,7 +848,7 @@ function bindSession() {
       btn.setAttribute('aria-pressed', s.done); row.classList.toggle('isdone', s.done);
       if (s.done && navigator.vibrate) navigator.vibrate(30);
       unlockAudio();
-      if (s.done && restAuto()) startRest(i, j, isHold(S.active.entries[i]) ? Math.min(restDur(), 30) : restDur());
+      if (s.done) startRest(i, j, isHold(S.active.entries[i]) ? 30 : restDur());
       else if (!s.done && REST.i === i && REST.j === j) stopRest();
       updateSummary(); saveActiveSoon();
     };
@@ -1342,7 +1311,7 @@ function goalsHTML(full) {
   const today_ = `<div class="goal-today"><span class="ico">${head[0]}</span><div><b style="font-size:20px">${head[1]}</b><div class="small">${head[2]}</div></div></div>
     <div style="margin-top:10px"><div class="between small"><span>👟 Walk ${goal} km today</span><b>${fmtKm(Math.round(kmToday * 10) / 10)} / ${goal}</b></div><div class="prog"><i style="width:${Math.min(100, kmToday / goal * 100)}%"></i></div></div>
     <div><div class="between small"><span>🗓️ Workouts, last 7 days</span><b>${wk} / ${wkTarget}</b></div><div class="prog"><i style="width:${Math.min(100, wk / wkTarget * 100)}%"></i></div></div>`;
-  if (!full) return `<div class="card">${today_}</div>`;
+  if (!full) return `<div class="card ${isMin('goals') ? 'min' : ''}">${cardHead('goals', `<h2>🎯 Today</h2>`, `<span class="muted small">${head[0]} ${head[1]}</span>`)}<div>${today_}</div></div>`;
   const lbAll = periodStats('0000').vol, nW = S.history.length;
   const m = [['🏋️', 'lb lifted all-time', lbAll, MILES.lb, x => fmtLb(x)], ['📅', 'workouts', nW, MILES.workouts, x => x], ['🔥', 'workouts in a row on schedule', sc.best, MILES.streak, x => x]];
   const earned = m.flatMap(([e, label, v, list, f]) => nextMile(list, v).got.map(x => `${e} ${f(x)} ${label.replace(' all-time', '').replace(' on schedule', '')}`));
