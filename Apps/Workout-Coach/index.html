@@ -234,6 +234,8 @@ body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 .card.min .minbtn{transform:rotate(-90deg)}
 .card.min>:not(.cardhead){display:none!important}
 .card.min .cardhead{margin:0}
+.reststrip.holding{border-color:#8fd8ff;background:#10283a}
+.reststrip.holding .rt{color:#8fd8ff}
 .best button{display:block;width:100%;margin:8px 0;font-size:19px;text-align:left}
 </style>
 </head>
@@ -264,10 +266,10 @@ body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.6.3"></script>
+<script src="catalog.js?v=0.6.4"></script>
 <script>
 'use strict';
-const VERSION = '0.6.3';
+const VERSION = '0.6.4';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -720,21 +722,25 @@ function beep() {
 }
 function saveRest() { try { localStorage.setItem('wc-rest', JSON.stringify(REST)); } catch {} }
 function restLeft() { return REST.endAt ? Math.max(0, (REST.endAt - (REST.pausedAt || Date.now())) / 1000) : 0; }
-function startRest(i = -1, j = -1, dur = restDur()) {
-  REST.endAt = Date.now() + dur * 1000; REST.dur = dur; REST.i = i; REST.j = j; REST.pausedAt = null; REST.doneShown = false; saveRest();
+/* mode 'rest' = rest between sets/reps; mode 'hold' = timing a stretch / plank hold */
+function startRest(i = -1, j = -1, dur = restDur(), mode = 'rest') {
+  REST.endAt = Date.now() + dur * 1000; REST.dur = dur; REST.i = i; REST.j = j; REST.pausedAt = null; REST.doneShown = false; REST.mode = mode; saveRest();
   placeStrip(); runTicker();
 }
 function stopRest() { REST.endAt = null; REST.pausedAt = null; saveRest(); clearInterval(restTick); restTick = null; document.querySelectorAll('.reststrip').forEach(x => x.remove()); document.querySelectorAll('.set.resting').forEach(x => x.classList.remove('resting')); drawRestBtn(); }
-function adjustRest(sec) { if (!REST.endAt) return; REST.endAt += sec * 1000; REST.dur = Math.max(5, (REST.dur || restDur()) + sec); if (restLeft() <= 0) REST.endAt = Date.now() + 1000; saveRest(); paintRest(); }
+function adjustRest(sec) { if (!REST.endAt) return; REST.endAt += sec * 1000; REST.dur = Math.max(5, (REST.dur || restDur()) + sec); if (restLeft() <= 0) REST.endAt = Date.now() + (REST.mode === 'hold' ? 5000 : 1000); saveRest(); paintRest(); }
 function togglePause() { if (!REST.endAt) return; if (REST.pausedAt) { REST.endAt += Date.now() - REST.pausedAt; REST.pausedAt = null; } else REST.pausedAt = Date.now(); saveRest(); paintRest(); }
 function stripHTML() {
   const left = restLeft(), over = REST.endAt && left <= 0;
+  if (REST.mode === 'hold') return `<div class="reststrip holding" role="timer" aria-live="off"><div class="rt">🧘 Hold</div>
+    <div class="rtime"><button data-rs="5" aria-label="5 seconds more">▲</button><b>${mmss(Math.ceil(left))}</b><button data-rs="-5" aria-label="5 seconds less">▼</button></div>
+    <button data-rs="done" aria-label="Done holding">Done</button></div>`;
   if (over) return `<div class="reststrip over" role="timer"><div class="rt">✅ Rest done<br>next set 💪</div><button data-rs="x" aria-label="Dismiss">OK</button></div>`;
   return `<div class="reststrip" role="timer" aria-live="off"><div class="rt">⏱ Rest</div>
     <div class="rtime"><button data-rs="30" aria-label="30 seconds more">▲</button><b>${mmss(Math.ceil(left))}</b><button data-rs="-30" aria-label="30 seconds less">▼</button></div>
     <button data-rs="x" aria-label="Skip rest">Skip</button></div>`;
 }
-function bindStrip(el) { el.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => b.dataset.rs === 'x' ? stopRest() : adjustRest(Number(b.dataset.rs))); }
+function bindStrip(el) { el.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => b.dataset.rs === 'x' ? stopRest() : b.dataset.rs === 'done' ? finishHold(true) : adjustRest(Number(b.dataset.rs))); }
 function placeStrip() {
   document.querySelectorAll('.reststrip').forEach(x => x.remove()); document.querySelectorAll('.set.resting').forEach(x => x.classList.remove('resting'));
   if (!REST.endAt || !S.active || S.tab !== 'today') return;
@@ -746,12 +752,29 @@ function paintRest() {
   const strip = document.querySelector('.reststrip'), left = restLeft();
   if (strip) { const n = document.createElement('div'); n.innerHTML = stripHTML(); const fresh = n.firstElementChild; strip.replaceWith(fresh); bindStrip(fresh); }
   drawRestBtn();
+  if (REST.mode === 'hold' && REST.endAt && left <= 0) { finishHold(false); return; }
   if (REST.endAt && left <= 0 && !REST.doneShown) {
     REST.doneShown = true; saveRest(); beep(); if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
     toast('Rest done, next set 💪');
     clearInterval(restTick); restTick = null;
     setTimeout(() => { if (REST.doneShown && restLeft() <= 0) stopRest(); }, 6000);
   }
+}
+/* a hold finished (or Done tapped): check off the rep, log the seconds actually held, then rest 30 s before the next rep */
+function finishHold(early) {
+  const i = REST.i, j = REST.j, e = S.active && S.active.entries[i], x = e && e.sets[j];
+  if (!x) { stopRest(); return; }
+  if (early) { const held = Math.round((REST.dur || x.r) - restLeft()); if (held >= 1) x.r = held; }
+  x.done = true; saveActiveSoon();
+  const row = document.querySelector(`.set[data-i="${i}"][data-j="${j}"]`);
+  if (row) {
+    const btn = row.querySelector('.check'); btn.classList.add('done'); btn.textContent = '✓'; btn.setAttribute('aria-pressed', true); row.classList.add('isdone');
+    const lock = row.querySelector('.lock[data-f="r"]'); if (lock && early) { lock.outerHTML = lockHTML('r', x.r, 'seconds', true); bindLock(row, i, j, 'r'); }
+  }
+  beep(); if (navigator.vibrate) navigator.vibrate(120);
+  updateSummary();
+  const more = e.sets.some(y => !y.done);
+  if (more) startRest(i, j, 30); else { stopRest(); toast(`${e.name} done ✅`); }
 }
 function runTicker() { clearInterval(restTick); restTick = setInterval(paintRest, 250); paintRest(); }
 function setRestPanel() {}
@@ -818,7 +841,7 @@ function exerciseCard(e, i) {
     <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
     ${/Physio plan: ([^]*)$/.test(ex.guide || '') ? `<p class="prev" style="color:#8fd8ff">🩺 ${esc((ex.guide.match(/Physio plan: ([^]*)$/) || [])[1].replace(/\.$/, ''))}</p>` : ''}<p class="prev">${isHold(e) ? (prev ? `Last time: ${prev.r} sec holds` : 'Hold steady, breathe slowly') : e.kind === 'reps' ? (prev ? `Last time: ${prev.r} reps` : 'Reps only, no weight') : `${prev ? `Last time: ${fmtW(prev.w)} ${unit(e.kind)} × ${prev.r}` : 'First time logging this one'}${target ? ` · Target ${target} reps${e.range ? ` (${esc(e.range)})` : ''}` : ''}`}</p>
     ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${noWeight(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
-      <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="Set ${j + 1} done">${s.done ? '✓' : j + 1}</button>
+      <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="${isHold(e) ? `Start hold ${j + 1}` : `Set ${j + 1} done`}">${s.done ? '✓' : isHold(e) ? '▶' : j + 1}</button>
       ${noWeight(e) ? '' : lockHTML('w', s.w, unit(e.kind))}
       ${isHold(e) ? lockHTML('r', s.r, 'seconds', true) : lockHTML('r', s.r, 'reps')}
     </div>`).join('')}
@@ -844,11 +867,16 @@ function bindSession() {
     const i = +row.dataset.i, j = +row.dataset.j, e = S.active.entries[i], s = e.sets[j];
     const btn = row.querySelector('.check');
     btn.onclick = () => {
-      s.done = !s.done; btn.classList.toggle('done', s.done); btn.textContent = s.done ? '✓' : j + 1;
+      unlockAudio();
+      if (isHold(e) && !s.done) {   // ▶ time the hold; tapping again while it runs finishes early
+        if (REST.endAt && REST.mode === 'hold' && REST.i === i && REST.j === j) finishHold(true); else startRest(i, j, s.r, 'hold');
+        return;
+      }
+      s.done = !s.done; btn.classList.toggle('done', s.done); btn.textContent = s.done ? '✓' : isHold(e) ? '▶' : j + 1;
       btn.setAttribute('aria-pressed', s.done); row.classList.toggle('isdone', s.done);
       if (s.done && navigator.vibrate) navigator.vibrate(30);
       unlockAudio();
-      if (s.done) startRest(i, j, isHold(S.active.entries[i]) ? 30 : restDur());
+      if (s.done) startRest(i, j, isHold(e) ? 30 : restDur());
       else if (!s.done && REST.i === i && REST.j === j) stopRest();
       updateSummary(); saveActiveSoon();
     };

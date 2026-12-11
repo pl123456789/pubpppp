@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.4 — 11 Dec 2026 — Timed stretches with rest
+- Stretches and holds (scalene stretches, side plank…) are timed reps: ▶ starts a 🧘 Hold countdown on that rep (▲▼ ±5 s, Done to finish early). When it ends, the rep checks itself off with a beep, then a 30 s ⏱ Rest starts before the next rep.
+- Finishing early (Done, or tapping ▶ again) logs the seconds actually held. Tap ✓ to undo a rep.
+- Weight and rep exercises are unchanged: ✓ checks the set and starts the 2:00 rest.
+
 ## v0.6.3 — 10 Dec 2026 — Simple rest timer + minimize cards
 - Rest timer, simplified: checking off a set starts a 2:00 rest right on that set, with ▲ +30 s, ▼ −30 s and Skip. Holds such as stretches and planks rest 30 s. The settings card, presets, Auto switch and thumb-bar rest button are gone.
 - Minimize / expand: ▾ on the exercise, Kilometres and Notes cards in a workout, and on the Today screen's Today, Scoreboard and Last workout cards. Your choice is remembered.
