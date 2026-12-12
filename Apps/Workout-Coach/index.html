@@ -266,10 +266,10 @@ body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.6.4"></script>
+<script src="catalog.js?v=0.6.5"></script>
 <script>
 'use strict';
-const VERSION = '0.6.4';
+const VERSION = '0.6.5';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -784,7 +784,7 @@ function renderBar() {
   let label = '', fn = null;
   if (S.tab === 'today') {
     if (S.active) { label = '✓ Finish workout'; fn = finishSession; }
-    else { const t = suggestedTemplate(); if (t) { label = `▶ Start workout<small>${esc(t.name)}</small>`; fn = () => startSession(t.id); } }
+    else { const t = suggestedTemplate(); if (t) { label = `▶ Start workout<small>${esc(t.name)}</small>`; fn = () => startSession(t.id); } else { label = '▶ Start workout'; fn = startBlankSession; } }
   } else if (S.tab === 'templates') { label = '+ New routine'; fn = () => editTemplate(null); }
   else if (S.tab === 'map') { label = '← Back to Dashboard'; fn = () => { S.tab = 'dash'; render(); window.scrollTo(0, 0); }; }
   const b = $('#barAct'); b.hidden = !fn; b.innerHTML = label; b.onclick = fn;
@@ -811,7 +811,7 @@ function renderToday() {
       ${last && last.date.slice(0, 10) === localISO().slice(0, 10) ? kmCard(last, 'Today’s kilometres') + '<p class="muted small" style="margin-top:-4px">Add your end-of-day walking total tonight. It saves straight to today’s workout.</p>' : ''}
       ${S.templates.length > 1 ? `<h3>Routines</h3>${S.templates.map(t => `<div class="card between"><div><h2>${esc(t.name)}</h2><p class="muted small">${t.items.length} exercises · ${t.items.reduce((a, i) => a + i.sets, 0)} sets</p></div>
         <button class="primary" data-start="${t.id}">Start</button></div>`).join('')}` : ''}
-      ${S.templates.length ? '' : '<p class="muted">No routines yet. Make one in Routines.</p>'}`;
+      ${S.templates.length ? '' : '<div class="card"><h2>Ready when you are 💪</h2><p class="muted">Tap ▶ Start workout and add exercises as you go. You can save routines later under ☰ → Routines.</p></div>'}`;
     v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startSession(b.dataset.start));
     const kc = v.querySelector('[data-kmcard]'); if (kc) bindKm(kc, last, () => save('history'));
     bindShare(v);
@@ -964,24 +964,26 @@ function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(
   const draw = () => {
     const q = pickState.q.trim().toLowerCase();
     const catalogIds = new Set(CATALOG.map(c => c.id));
-    const mine = S.exercises.filter(x => !catalogIds.has(x.id)).map(x => ({ ...x, cat: 'mine', part: '' }));
-    let list = q ? [...CATALOG, ...mine].filter(c => (c.name + ' ' + c.muscles).toLowerCase().includes(q))
-      : pickState.cat === 'mine' ? mine : CATALOG.filter(c => c.cat === pickState.cat && c.part === pickState.part);
+    const own = S.exercises.filter(x => !catalogIds.has(x.id));
+    const CAT = [...CATALOG.filter(c => !(S.settings.noPhysio && c.cat === 'physio')), ...own.filter(x => x.cat && x.part)];
+    const mine = own.filter(x => !(x.cat && x.part)).map(x => ({ ...x, cat: 'mine', part: '' }));
+    let list = q ? [...CAT, ...mine].filter(c => (c.name + ' ' + c.muscles).toLowerCase().includes(q))
+      : pickState.cat === 'mine' ? mine : CAT.filter(c => c.cat === pickState.cat && c.part === pickState.part);
     openSheet(`<h2>${esc(title)}</h2>${note ? `<p class="muted small">${note}</p>` : ''}${extra}
       <input id="pq" placeholder="🔍 Search, e.g. curl, hamstring" value="${esc(pickState.q)}" style="margin:6px 0 8px">
       ${q ? '' : `<div class="chips" role="group" aria-label="Category">${[...CATS, ['mine', '⭐ Mine']].map(([k, l]) => `<button data-cat="${k}" aria-pressed="${pickState.cat === k}">${l}</button>`).join('')}</div>
-      ${pickState.cat === 'mine' ? '' : `<div class="chips" role="group" aria-label="Body part">${PARTS.filter(pp => CATALOG.some(c => c.cat === pickState.cat && c.part === pp)).map(pp => `<button data-part="${pp}" aria-pressed="${pickState.part === pp}">${pp}</button>`).join('')}</div>`}`}
+      ${pickState.cat === 'mine' ? '' : `<div class="chips" role="group" aria-label="Body part">${PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)).map(pp => `<button data-part="${pp}" aria-pressed="${pickState.part === pp}">${pp}</button>`).join('')}</div>`}`}
       <div>${list.map(c => `<div class="pick"><div><b>${esc(c.name)}</b><span class="muted">${esc(c.equipment || '')}${c.muscles ? ' · ' + esc(c.muscles) : ''}</span></div>
         <a href="${esc(videoLink(exById(c.id) || c))}" target="_blank" rel="noopener" aria-label="Watch a Short for ${esc(c.name)}">▶︎ Short</a>
-        ${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</div>`).join('') || '<p class="muted">Nothing here yet.</p>'}</div>
+        ${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</div>`).join('') || `<p class="muted">Nothing here yet. Tap “+ Create my own exercise” to add one${pickState.cat !== 'mine' && !q ? ' here' : ''}.</p>`}</div>
       <button class="wide" id="pNew" style="margin-top:14px">+ Create my own exercise</button>
       <button class="wide ghost" id="pBack" style="margin-top:8px">${onBack ? '← Back' : 'Cancel'}</button>`);
     $('#pq').oninput = e => { pickState.q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
-    $('#sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; const parts = PARTS.filter(pp => CATALOG.some(c => c.cat === pickState.cat && c.part === pp)); if (!parts.includes(pickState.part)) pickState.part = parts[0]; draw(); });
+    $('#sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; const parts = PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)); if (!parts.includes(pickState.part)) pickState.part = parts[0]; draw(); });
     $('#sheet').querySelectorAll('[data-part]').forEach(b => b.onclick = () => { pickState.part = b.dataset.part; draw(); });
     $('#sheet').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const c = CATALOG.find(x => x.id === b.dataset.pick); onPick(c ? ensureEx(c) : b.dataset.pick); });
     if (onExtra) onExtra();
-    $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw);
+    $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw, pickState.cat !== 'mine' && !pickState.q.trim() ? { cat: pickState.cat, part: CAT.some(c => c.cat === pickState.cat && c.part === pickState.part) ? pickState.part : (pickState.cat === 'physio' ? 'Neck' : pickState.part) } : null);
     $('#pBack').onclick = () => onBack ? onBack() : closeSheet();
   };
   draw();
@@ -1009,6 +1011,10 @@ function addToSession() {
     extra: t ? `<label style="display:flex;gap:10px;align-items:center;color:var(--text);font-size:17px;margin:12px 0"><input type="checkbox" id="alsoR" style="width:26px;height:26px" ${alsoRoutine ? 'checked' : ''}> Also add it to “${esc(t.name)}”</label>` : '',
     onExtra: () => { if ($('#alsoR')) $('#alsoR').onchange = e => alsoRoutine = e.target.checked; },
     onPick: add });
+}
+function startBlankSession() {
+  S.active = { id: uid('s'), date: localISO(), templateId: null, name: 'Workout', entries: [] };
+  save('active'); render(); window.scrollTo(0, 0); setTimeout(addToSession, 50);
 }
 function startSession(tid) {
   const t = S.templates.find(x => x.id === tid); if (!t) return;
@@ -1106,11 +1112,14 @@ function editTemplate(tid) {
   draw();
 }
 /* onDone(newId) after save; onCancel to return to a parent sheet */
-function editExercise(id, onDone, onCancel) {
+function editExercise(id, onDone, onCancel, preset) {
   const orig = id ? exById(id) : null;
-  const d = orig ? { ...orig } : { id: uid('ex'), name: '', equipment: '', muscles: '', kind: 'paired', guide: '', notes: '', video: '' };
+  const d = orig ? { ...orig } : { id: uid('ex'), name: '', equipment: '', muscles: '', kind: preset && preset.cat === 'stretch' ? 'stretch' : 'paired', guide: '', notes: '', video: '', cat: preset ? preset.cat : '', part: preset ? preset.part : '' };
+  const inCatalog = CATALOG.some(c => c.id === d.id);
   openSheet(`<h2>${orig ? 'Edit exercise' : 'New exercise'}</h2>
     <label for="xn">Name</label><input id="xn" value="${esc(d.name)}" placeholder="e.g. Seated cable row">
+    ${inCatalog ? '' : `<div class="row"><div><label for="xcat">Category</label><select id="xcat"><option value="">⭐ Mine</option>${CATS.map(([k, l]) => `<option value="${k}" ${d.cat === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label for="xpart">Body part</label><select id="xpart">${PARTS.map(pp => `<option ${d.part === pp ? 'selected' : ''}>${pp}</option>`).join('')}</select></div></div>`}
     <label for="xk">Type (sets how workload is counted)</label><select id="xk">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${v.label} — ${v.unit}</option>`).join('')}</select>
     <label for="xe">Equipment</label><input id="xe" value="${esc(d.equipment)}" placeholder="e.g. Cable machine">
     <label for="xm">Muscles trained</label><input id="xm" value="${esc(d.muscles)}" placeholder="e.g. Back, biceps">
@@ -1122,6 +1131,7 @@ function editExercise(id, onDone, onCancel) {
   $('#xs').onclick = async () => {
     d.name = $('#xn').value.trim(); if (!d.name) { toast('Give the exercise a name'); return; }
     d.kind = $('#xk').value; d.equipment = $('#xe').value.trim(); d.muscles = $('#xm').value.trim();
+    if ($('#xcat')) { d.cat = $('#xcat').value; d.part = d.cat ? $('#xpart').value : ''; }
     d.notes = $('#xnotes').value.trim(); d.guide = $('#xg').value.trim(); d.video = $('#xv').value.trim();
     if (d.video && !/^https?:\/\//i.test(d.video)) d.video = 'https://' + d.video;
     if (orig) Object.assign(orig, d); else S.exercises.push(d);
@@ -1596,12 +1606,16 @@ function renderMore() {
   try { const [wk, st] = await Promise.all([Store.get('walk'), Store.get('settings')]); if (wk) S.walk = wk; if (st) S.settings = { ...S.settings, ...st }; } catch {}
   if (!ex) {
     // New phone: ask how to start (fresh is the default for everyone new; sample = Philippe's prototype data)
-    let choice = null; try { choice = localStorage.getItem('wc-setup-choice'); } catch {}
-    if (choice !== 'fresh' && choice !== 'sample') choice = await new Promise(res => {
+    let choice = new URLSearchParams(location.search).get('setup');
+    if (!['fresh', 'sample', 'blank'].includes(choice)) { choice = null; try { choice = localStorage.getItem('wc-setup-choice'); } catch {} }
+    if (choice !== 'fresh' && choice !== 'sample' && choice !== 'blank') choice = await new Promise(res => {
       $('#setupPick').hidden = false;
       document.querySelectorAll('[data-setup]').forEach(b => b.onclick = () => { $('#setupPick').hidden = true; res(b.dataset.setup); });
     });
-    if (choice === 'fresh') {
+    if (choice === 'blank') {   // clean app: no history, no routines; the full exercise list is in the picker
+      S.exercises = []; S.templates = []; S.history = []; S.settings = { ...S.settings, goalKm: 8, startDate: localDay(0), physioAdded: true, noPhysio: true };
+      await save('exercises', 'templates', 'history', 'active', 'settings');
+    } else if (choice === 'fresh') {
       const ids = ['db-bench', 'lat-pulldown', 'c-leg-press', 'db-shoulder-press', 'c-seated-row', 'db-curl', 'tri-pushdown', 's-hamstring'];
       S.exercises = ids.map(id => { const c = CATALOG.find(x => x.id === id); return { id, name: c.name, equipment: c.equipment, muscles: c.muscles, kind: c.kind, guide: c.guide, notes: '', video: '' }; });
       S.templates = [{ id: 't-starter', name: 'Starter full body', items: ids.map(id => id.startsWith('s-') ? { exId: id, sets: 2, reps: 30, weight: 0, range: '' } : { exId: id, sets: 3, reps: 12, weight: 0, range: '10–12' }) }];

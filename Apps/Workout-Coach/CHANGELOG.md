@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.5 — 11 Dec 2026 — Blank start + workouts without a routine
+- With no routines, ▶ Start workout starts an empty workout and opens the exercise list to add to it.
+- Setup link: ?setup=blank gives a clean app (no history, no routines, the full exercise list, and an empty 🩺 Physio category) without asking.
+- Your own exercises can have a category and body part (e.g. Physio › Neck), so they show up there in the exercise list. One created from a category starts in it. ?setup=fresh and ?setup=sample work too.
+
 ## v0.6.4 — 11 Dec 2026 — Timed stretches with rest
 - Stretches and holds (scalene stretches, side plank…) are timed reps: ▶ starts a 🧘 Hold countdown on that rep (▲▼ ±5 s, Done to finish early). When it ends, the rep checks itself off with a beep, then a 30 s ⏱ Rest starts before the next rep.
 - Finishing early (Done, or tapping ▶ again) logs the seconds actually held. Tap ✓ to undo a rep.
