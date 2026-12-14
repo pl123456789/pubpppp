@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.0 — 14 Dec 2026 — Card flipper + Longhorns colours
+- New look: dark warm background, burnt orange buttons, Green Lantern green for anything done.
+- Workouts open one exercise card at a time, like game levels. ◀ ▶ sit in the thumb corner of the card (mirrored for left thumbs), the dots at the top jump to any card, and ☰ See all shows the full list.
+- When every set on a card is checked and the rest ends, a 5-4-3-2-1 countdown between the arrows flips to the next card. Tap the number to stay.
+- "Last time" box on each card: date and every set from your last session. Tap it for your note and the two sessions before.
+- Move-up nudge (double progression): hit the top of your rep range on every set, two workouts in a row, and the card says "Good job! … You can try moving up in weight". 💪 I'll try it / Stay only close the message: your weights never change on their own. Not shown for physio, stretches or no-weight exercises, or after a "took it easy" day.
+- Adding an exercise mid-workout jumps to its card.
+
 ## v0.6.7 — 14 Dec 2026 — Cleaner check-off
 - Set numbers sit on their own, with no box. Checking a set swaps the number for a green ✓ the same size, with no green box.
 
