@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.6.6 — 14 Dec 2026 — 3-minute rest
+- Default rest after checking off a set is now 3:00 (▲▼ still ±30 s). Stretch and hold reps keep their 30 s rest.
+
 ## v0.6.5 — 11 Dec 2026 — Blank start + workouts without a routine
 - With no routines, ▶ Start workout starts an empty workout and opens the exercise list to add to it.
 - Setup link: ?setup=blank gives a clean app (no history, no routines, the full exercise list, and an empty 🩺 Physio category) without asking.

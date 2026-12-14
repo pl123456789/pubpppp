@@ -266,10 +266,10 @@ body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.6.5"></script>
+<script src="catalog.js?v=0.6.6"></script>
 <script>
 'use strict';
-const VERSION = '0.6.5';
+const VERSION = '0.6.6';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -712,7 +712,7 @@ function suggestedTemplate() {
 /* The bar's main action changes with the screen: Start / Finish / New routine */
 /* ---------- REST TIMER: appears between the set you just checked and the next one ---------- */
 const REST = (() => { try { return JSON.parse(localStorage.getItem('wc-rest') || '{}'); } catch { return {}; } })();
-const restDur = () => 120;   // 2 minutes
+const restDur = () => 180;   // 3 minutes
 const restAuto = () => true;
 const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.max(0, Math.floor(sec % 60))).padStart(2, '0')}`;
 let restTick = null, audioCtx = null;
