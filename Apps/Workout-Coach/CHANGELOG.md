@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.6.7 — 14 Dec 2026 — Cleaner check-off
+- Set numbers sit on their own, with no box. Checking a set swaps the number for a green ✓ the same size, with no green box.
+
 ## v0.6.6 — 14 Dec 2026 — 3-minute rest
 - Default rest after checking off a set is now 3:00 (▲▼ still ±30 s). Stretch and hold reps keep their 30 s rest.
 
