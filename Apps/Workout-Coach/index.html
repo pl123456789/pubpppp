@@ -309,10 +309,10 @@ body.left .ordrow{flex-direction:row-reverse}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.3"></script>
+<script src="catalog.js?v=0.7.4"></script>
 <script>
 'use strict';
-const VERSION = '0.7.3';
+const VERSION = '0.7.4';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -1238,10 +1238,11 @@ function editTemplate(tid) {
       <label for="tname">Name</label><input id="tname" value="${esc(d.name)}" list="tsugg" placeholder="e.g. Upper body">
       <datalist id="tsugg">${suggestions.map(s => `<option value="${s}">`).join('')}</datalist>
       ${d.items.map((it, k) => { const ex = exById(it.exId) || { name: '?', kind: 'machine' }; return `<div class="item-edit">
-        <div class="between"><b>${k + 1}. ${esc(ex.name)}</b><span class="row" style="flex:0 0 auto"><button class="ghost" data-up="${k}" ${k ? '' : 'disabled'} aria-label="Move up">↑</button><button class="ghost" data-down="${k}" ${k < d.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="ghost danger" data-del="${k}" aria-label="Remove">✕</button></span></div>
+        <div class="between"><div style="min-width:0"><b>${k + 1}. ${esc(ex.name)}</b><div class="muted small">${esc(catLabel(it.exId))}</div></div><span class="row" style="flex:0 0 auto"><button class="ghost" data-up="${k}" ${k ? '' : 'disabled'} aria-label="Move up">↑</button><button class="ghost" data-down="${k}" ${k < d.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="ghost danger" data-del="${k}" aria-label="Remove">✕</button></span></div>
         <div class="grid4"><div><label>Sets</label><input data-k="${k}" data-f="sets" inputmode="numeric" value="${it.sets}"></div><div><label>${isHold(ex) ? 'Sec' : 'Reps'}</label><input data-k="${k}" data-f="reps" inputmode="numeric" value="${it.reps}"></div>${noWeight(ex) ? '<div></div>' : `<div><label>${unit(ex.kind)}</label><input data-k="${k}" data-f="weight" inputmode="decimal" value="${it.weight}"></div>`}
         <div><label>Range</label><select data-k="${k}" data-f="range">${['', '6–8', '10–12', '15–20'].map(r => `<option ${it.range === r ? 'selected' : ''} value="${r}">${r || '—'}</option>`).join('')}</select></div></div></div>`; }).join('')}
       <button class="wide" id="addBtn" style="margin-top:12px;min-height:56px">+ Add exercise</button>
+      ${d.items.length > 1 ? '<button class="wide" id="sortCatT" style="margin-top:8px">🗂 Sort by category</button>' : ''}
       <div class="row acts" style="margin-top:16px"><button id="cancel">Cancel</button><button class="primary" id="saveT">Save routine</button></div>
       ${orig ? '<button class="ghost danger wide" id="delT" style="margin-top:12px">Delete routine</button>' : ''}`);
     $('#tname').oninput = e => d.name = e.target.value;
@@ -1256,6 +1257,7 @@ function editTemplate(tid) {
     $('#sheet').querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(+b.dataset.up, -1));
     $('#sheet').querySelectorAll('[data-down]').forEach(b => b.onclick = () => move(+b.dataset.down, 1));
     $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d.items.splice(+b.dataset.del, 1); draw(); });
+    if ($('#sortCatT')) $('#sortCatT').onclick = () => { d.items = d.items.map((it, k) => [it, k]).sort((x, y) => CAT_RANK(x[0].exId) - CAT_RANK(y[0].exId) || x[1] - y[1]).map(x => x[0]); draw(); toast('Sorted by category 🗂 Tap Save routine to keep it'); };
     $('#addBtn').onclick = () => pickExercise({ title: 'Add to routine', exclude: new Set(d.items.map(it => it.exId)), onBack: draw, onPick: id => { d.items.push(newItem(id)); draw(); } });
     $('#cancel').onclick = closeSheet;
     $('#saveT').onclick = async () => {

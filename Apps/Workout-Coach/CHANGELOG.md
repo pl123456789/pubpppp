@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.4 — 15 Dec 2026 — Sort routines by category
+- Routine editor: each exercise shows its category, and 🗂 Sort by category groups them (free weights, machines, bodyweight, physio, stretching last). Tap Save routine to keep the new order for every workout.
+
 ## v0.7.3 — 15 Dec 2026 — Order + thumb side
 - Each exercise card shows its category (🏋️ Free weights · Chest, 🩺 Physio · Neck…).
 - ↕ Order: move today's exercises with ↑ ↓, or 🗂 Sort by category. Today only; your routine stays the same.
