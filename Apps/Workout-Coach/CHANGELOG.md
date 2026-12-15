@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.7 — 15 Dec 2026 — Warm-up page is back
+- 🚶 Warm-up & walking is page 1 of the card flipper (the short first dot). Workouts open on it: warm-up km, treadmill time/speed/incline/heart rate, gym total and end-of-day walking. Swipe or ▶ to your first exercise. The dot turns green once warm-up km is in.
+
 ## v0.7.6 — 15 Dec 2026 — Swipe pages, folder path, how-to page
 - Every card starts with a small folder-style path, e.g. 🏋️ Free weights / Chest /, above the exercise name.
 - 📖 in the arrow row opens a How-to page for that exercise: equipment and muscles, ▶︎ Watch a Short, your notes, how-to steps and ✏️ Edit notes. The card itself stays clean.

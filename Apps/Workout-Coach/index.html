@@ -247,6 +247,7 @@ body.right .set>.reststrip{right:62px}body.left .set>.reststrip{left:62px}
 .levels .dots button{flex:1;min-width:0;min-height:36px;padding:0;background:none;border:none;display:flex;align-items:center}
 .levels .dots button i{display:block;width:100%;height:8px;border-radius:4px;background:var(--orange)}
 .levels .dots button.done i{background:var(--green)}
+.levels .dots button.wu{flex:.6}
 .levels .dots button.cur i{background:#fff;height:10px}
 .levels>button{min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap}
 .cflip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -338,10 +339,10 @@ body.cards .set{margin:4px 0}body.cards .cflip{margin-top:6px;padding-top:6px}bo
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.6"></script>
+<script src="catalog.js?v=0.7.7"></script>
 <script>
 'use strict';
-const VERSION = '0.7.6';
+const VERSION = '0.7.7';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -899,7 +900,7 @@ function finishHold(early) {
 const cardMode = () => { try { return localStorage.getItem('wc-cardmode') || 'one'; } catch { return 'one'; } };
 const setCardMode = m => { try { localStorage.setItem('wc-cardmode', m); } catch {} };
 const cardOrder = () => { const a = S.active; if (!a) return []; const idx = a.entries.map((e, i) => i); if (a.ordered) return idx; return [...idx.filter(i => !isStretch(a.entries[i])), ...idx.filter(i => isStretch(a.entries[i]))]; };
-const curCard = () => { const a = S.active; if (!a || !a.entries.length) return 0; return Math.min(Math.max(0, a.cur || 0), a.entries.length - 1); };
+const curCard = () => { const a = S.active; if (!a || !a.entries.length) return 0; if (a.cur === -1) return -1; return Math.min(Math.max(0, a.cur || 0), a.entries.length - 1); };
 const FLIP = { t: null, n: 0, stay: -1 };
 /* reorder today's exercises: ↑ ↓ on the thumb side, or sort by category */
 function orderToday() {
@@ -908,7 +909,7 @@ function orderToday() {
   const apply = order => {   // order = old indices in their new order
     const oldI = REST.i; a.entries = order.map(i => a.entries[i]); a.ordered = true;
     if (REST.endAt && oldI >= 0) { REST.i = order.indexOf(oldI); saveRest(); }
-    a.cur = Math.max(0, a.entries.indexOf(curE)); saveActiveSoon(); draw();
+    a.cur = a.cur === -1 ? -1 : Math.max(0, a.entries.indexOf(curE)); saveActiveSoon(); draw();
   };
   const draw = () => openSheet(`<h2>↕ Order today’s exercises</h2><p class="muted small">Changes today only. Your routine stays the same.</p>
     <button class="wide" id="sortCat" style="margin:6px 0 8px">🗂 Sort by category</button>
@@ -936,9 +937,15 @@ function howTo(exId) {
   $('#htClose').onclick = closeSheet;
   $('#htEdit').onclick = () => editExercise(exId, () => howTo(exId), () => howTo(exId));
 }
+/* page 1 of the flipper: warm-up, gym total and end-of-day walking */
+function warmPage(a) {
+  const kc = kmCard(a, 'Warm-up & walking').replace('class="card min"', 'class="card"');
+  const nav = `<div class="cflip"><span class="lvl">🚶 Warm up first</span><div class="fb"><button class="nav" disabled aria-label="Previous">◀</button><button class="cd idle" data-cd aria-hidden="true">5</button><button class="nav primary" data-flip="1" aria-label="First exercise">▶</button></div></div>`;
+  return `<div data-wu>${kc.slice(0, kc.lastIndexOf('</div>'))}${nav}</div></div>`;
+}
 function flipCard(k) {
   const a = S.active; if (!a) return; cancelFlip();
-  const from = curCard(); a.cur = Math.min(Math.max(0, k), a.entries.length - 1); saveActiveSoon();
+  const from = curCard(); a.cur = Math.min(Math.max(-1, k), a.entries.length - 1); saveActiveSoon();
   renderToday(); window.scrollTo(0, 0);
   const c = document.querySelector('[data-ex]'); if (c && a.cur !== from) c.classList.add(a.cur > from ? 'inR' : 'inL');
 }
@@ -1000,19 +1007,19 @@ function renderToday() {
   document.body.classList.toggle('cards', solo);
   v.innerHTML = `
     ${solo ? '' : '<div class="card" id="summary"></div>'}
-    ${cardMode() === 'one' && a.entries.length ? `<div class="levels"><div class="dots">${cardOrder().map((i, k) => `<button data-lvl="${k}" aria-label="Go to ${esc(a.entries[i].name)}"><i></i></button>`).join('')}</div><button class="ghost" id="orderBtn">↕ Order</button><button class="ghost" id="seeAll">☰ See all</button></div>
-    ${exerciseCard(a.entries[cardOrder()[curCard()]], cardOrder()[curCard()], { pos: curCard(), n: a.entries.length })}`
+    ${cardMode() === 'one' && a.entries.length ? `<div class="levels"><div class="dots"><button data-lvl="-1" class="wu" aria-label="Warm-up and walking"><i></i></button>${cardOrder().map((i, k) => `<button data-lvl="${k}" aria-label="Go to ${esc(a.entries[i].name)}"><i></i></button>`).join('')}</div><button class="ghost" id="orderBtn">↕ Order</button><button class="ghost" id="seeAll">☰ See all</button></div>
+    ${curCard() === -1 ? warmPage(a) : exerciseCard(a.entries[cardOrder()[curCard()]], cardOrder()[curCard()], { pos: curCard(), n: a.entries.length })}`
     : `${a.entries.length ? '<div class="levels"><div class="dots"></div><button class="ghost" id="orderBtn">↕ Order</button><button class="ghost" id="seeAll">🃏 Cards</button></div>' : ''}
     ${a.entries.map((e, i) => isStretch(e) ? '' : exerciseCard(e, i)).join('')}
     ${a.entries.some(isStretch) ? `<h2 class="secthead">🧘 Stretching</h2>${a.entries.map((e, i) => isStretch(e) ? exerciseCard(e, i) : '').join('')}` : ''}`}
     ${solo ? '<div class="card" id="summary"></div>' : ''}
-    ${kmCard(a, 'Kilometres')}
+    ${solo ? '' : kmCard(a, 'Kilometres')}
     <button class="wide" id="addEx" style="min-height:56px;font-size:18px;margin-top:4px">+ Add exercise</button>
     ${notesBox(a, 'sessNotes')}
     <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
   bindSession();
-  bindKm(v.querySelector('[data-kmcard]'), a, () => save('active'));
+  const kmc = v.querySelector('[data-kmcard]'); if (kmc) bindKm(kmc, a, () => { save('active'); updateSummary(); });
   placeStrip(); if (REST.endAt) runTicker();
 }
 function exerciseCard(e, i, nav) {
@@ -1053,6 +1060,7 @@ function updateSummary() {
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
     <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>${t.stretchSec ? `<p style="margin-top:8px">🧘 ${fmtMin(t.stretchSec)} stretched</p>` : ''}${t.vol ? funInline(t.vol) : ''}`;
   paintSets();
+  const wb = document.querySelector('[data-lvl="-1"]'); if (wb) { wb.classList.toggle('done', !!kmOf(a).warm); wb.classList.toggle('cur', curCard() === -1); }
   cardOrder().forEach((i, k) => { const b = document.querySelector(`[data-lvl="${k}"]`); if (b) { b.classList.toggle('done', a.entries[i].sets.every(s => s.done)); b.classList.toggle('cur', k === curCard()); } });
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
 }
@@ -1085,7 +1093,7 @@ function bindSession() {
   v.querySelectorAll('[data-flip]').forEach(b => b.onclick = () => flipCard(curCard() + Number(b.dataset.flip)));
   v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => flipCard(+b.dataset.lvl));
   const cdb = v.querySelector('[data-cd]'); if (cdb) cdb.onclick = () => cancelFlip(true);
-  const sc = cardMode() === 'one' && v.querySelector('[data-ex]');
+  const sc = cardMode() === 'one' && v.querySelector('[data-ex], [data-wu]');
   if (sc) { let x0 = null, y0 = 0, t0 = 0;
     sc.addEventListener('touchstart', ev => { if (ev.touches.length !== 1 || ev.target.closest('input,textarea,select,.reststrip')) { x0 = null; return; } x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; t0 = Date.now(); }, { passive: true });
     sc.addEventListener('touchend', ev => { if (x0 === null) return; const t = ev.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
@@ -1237,7 +1245,7 @@ function startBlankSession() {
 }
 function startSession(tid) {
   const t = S.templates.find(x => x.id === tid); if (!t) return;
-  S.active = { id: uid('s'), date: localISO(), templateId: t.id, name: t.name,
+  S.active = { id: uid('s'), date: localISO(), templateId: t.id, name: t.name, cur: -1,
     entries: t.items.filter(it => exById(it.exId)).map(entryFromItem) };
   save('active'); render(); window.scrollTo(0, 0);
 }
