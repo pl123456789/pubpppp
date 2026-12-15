@@ -30,6 +30,7 @@ button,input,select,textarea{font:inherit;color:var(--text)}
 button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}
 button:active{transform:scale(.97)}
 button.primary{background:var(--orange);border-color:var(--orange-l);color:#fff;font-weight:700}
+button.primary[data-start],#barAct.go{background:var(--green-d);border-color:var(--green);color:#fff}
 button.danger{border-color:var(--red);color:#ffd2d2}
 button.ghost{background:transparent}
 button.wide{width:100%}
@@ -264,7 +265,7 @@ body.left .cflip{flex-direction:row-reverse}
 .lastbox .older{margin-top:8px;border-top:1px solid #6b3a14;padding-top:6px;font-size:14px}
 .lastbox .older div{margin:3px 0}
 .moveup{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--green);border-radius:12px;color:var(--text)}
-.moveup p{margin:0 0 8px;font-weight:700;font-size:15px}
+.moveup p{margin:0;font-weight:700;font-size:15px}
 .moveup .row{gap:8px}.moveup .row button{flex:1;min-height:44px}
 </style>
 </head>
@@ -295,10 +296,10 @@ body.left .cflip{flex-direction:row-reverse}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.0"></script>
+<script src="catalog.js?v=0.7.1"></script>
 <script>
 'use strict';
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -443,7 +444,7 @@ function moveUp(e) {
 function lastBox(e) {
   const ls = lastSessions(e.exId, 3), mu = moveUp(e);
   const target = isHold(e) || noWeight(e) ? '' : (e.sets[0] ? `Target ${e.sets[0].r} reps${e.range ? ` (${esc(e.range)})` : ''}` : '');
-  const muHTML = mu ? `<div class="moveup" data-mu><p>🎉 Good job! 2 workouts in a row of ${mu.sets} × ${mu.top}. You can try moving up in weight 📈</p><div class="row"><button class="primary" data-muok>💪 I’ll try it</button><button data-muok>Stay</button></div></div>` : '';
+  const muHTML = mu ? `<div class="moveup" data-mu><p>🎉 Good job! 2 workouts in a row of ${mu.sets} × ${mu.top}. You can try moving up in weight 📈</p></div>` : '';
   if (!ls.length) return `<p class="prev">${isHold(e) ? 'Hold steady, breathe slowly' : e.kind === 'reps' ? 'Reps only, no weight' : 'First time logging this one'}${target ? ' · ' + target : ''}</p>`;
   const l = ls[0], more = ls.length > 1 || l.notes;
   return `<details class="lastbox"><summary><div class="lh">Last time · ${fmtDate(l.date)}${more ? ' · tap for more' : ''}</div><div class="lv">${fmtSets(l.e)}</div>${target ? `<div class="lh">${target}</div>` : ''}</summary>
@@ -875,7 +876,7 @@ function renderBar() {
     else { const t = suggestedTemplate(); if (t) { label = `▶ Start workout<small>${esc(t.name)}</small>`; fn = () => startSession(t.id); } else { label = '▶ Start workout'; fn = startBlankSession; } }
   } else if (S.tab === 'templates') { label = '+ New routine'; fn = () => editTemplate(null); }
   else if (S.tab === 'map') { label = '← Back to Dashboard'; fn = () => { S.tab = 'dash'; render(); window.scrollTo(0, 0); }; }
-  const b = $('#barAct'); b.hidden = !fn; b.innerHTML = label; b.onclick = fn;
+  const b = $('#barAct'); b.hidden = !fn; b.innerHTML = label; b.onclick = fn; b.classList.toggle('go', label.startsWith('▶ Start'));
   drawRestBtn();
   document.querySelectorAll('#fan [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === S.tab));
 }
@@ -985,7 +986,6 @@ function bindSession() {
   v.querySelectorAll('[data-flip]').forEach(b => b.onclick = () => flipCard(curCard() + Number(b.dataset.flip)));
   v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => flipCard(+b.dataset.lvl));
   const cdb = v.querySelector('[data-cd]'); if (cdb) cdb.onclick = () => cancelFlip(true);
-  v.querySelectorAll('[data-muok]').forEach(b => b.onclick = () => { const card = b.closest('[data-ex]'); const e = S.active.entries[+card.dataset.ex]; e.muSeen = true; saveActiveSoon(); b.closest('[data-mu]').remove(); });
   const sa = $('#seeAll'); if (sa) sa.onclick = () => { setCardMode(cardMode() === 'one' ? 'all' : 'one'); cancelFlip(); renderToday(); window.scrollTo(0, 0); };
   $('#sessNotes').oninput = e => { S.active.notes = e.target.value; saveActiveSoon(); };
   v.querySelectorAll('[data-rmentry]').forEach(b => b.onclick = async () => {
@@ -1060,6 +1060,16 @@ function ensureEx(c) {
   return c.id;
 }
 const pickState = { cat: 'free', part: 'Arms', q: '' };
+
+/* delete an exercise you created: out of the list and your routines; past workouts keep it */
+async function deleteOwnExercise(id) {
+  const x = exById(id); if (!x || CATALOG.some(c => c.id === id)) return false;
+  const inR = S.templates.filter(t => t.items.some(i => i.exId === id)).length;
+  if (!await ask(`Delete “${x.name}” from your exercise list?${inR ? ` It’s also taken out of ${inR} routine${inR > 1 ? 's' : ''}.` : ''} Past workouts keep it.`, 'Delete')) return false;
+  S.exercises = S.exercises.filter(e => e.id !== id);
+  S.templates.forEach(t => t.items = t.items.filter(i => i.exId !== id));
+  await save('exercises', 'templates'); toast(`${x.name} deleted`); return true;
+}
 function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(), extra = '', onExtra, onPick, onBack }) {
   pickState.q = '';
   const draw = () => {
@@ -1076,12 +1086,13 @@ function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(
       ${pickState.cat === 'mine' ? '' : `<div class="chips" role="group" aria-label="Body part">${PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)).map(pp => `<button data-part="${pp}" aria-pressed="${pickState.part === pp}">${pp}</button>`).join('')}</div>`}`}
       <div>${list.map(c => `<div class="pick"><div><b>${esc(c.name)}</b><span class="muted">${esc(c.equipment || '')}${c.muscles ? ' · ' + esc(c.muscles) : ''}</span></div>
         <a href="${esc(videoLink(exById(c.id) || c))}" target="_blank" rel="noopener" aria-label="Watch a Short for ${esc(c.name)}">▶︎ Short</a>
-        ${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</div>`).join('') || `<p class="muted">Nothing here yet. Tap “+ Create my own exercise” to add one${pickState.cat !== 'mine' && !q ? ' here' : ''}.</p>`}</div>
+        <span style="display:flex;gap:6px;align-items:center">${catalogIds.has(c.id) ? '' : `<button class="ghost danger" data-delx="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" style="min-width:44px;padding:0 10px">🗑</button>`}${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</span></div>`).join('') || `<p class="muted">Nothing here yet. Tap “+ Create my own exercise” to add one${pickState.cat !== 'mine' && !q ? ' here' : ''}.</p>`}</div>
       <button class="wide" id="pNew" style="margin-top:14px">+ Create my own exercise</button>
       <button class="wide ghost" id="pBack" style="margin-top:8px">${onBack ? '← Back' : 'Cancel'}</button>`);
     $('#pq').oninput = e => { pickState.q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; const parts = PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)); if (!parts.includes(pickState.part)) pickState.part = parts[0]; draw(); });
     $('#sheet').querySelectorAll('[data-part]').forEach(b => b.onclick = () => { pickState.part = b.dataset.part; draw(); });
+    $('#sheet').querySelectorAll('[data-delx]').forEach(b => b.onclick = async () => { if (await deleteOwnExercise(b.dataset.delx)) draw(); });
     $('#sheet').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const c = CATALOG.find(x => x.id === b.dataset.pick); onPick(c ? ensureEx(c) : b.dataset.pick); });
     if (onExtra) onExtra();
     $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw, pickState.cat !== 'mine' && !pickState.q.trim() ? { cat: pickState.cat, part: CAT.some(c => c.cat === pickState.cat && c.part === pickState.part) ? pickState.part : (pickState.cat === 'physio' ? 'Neck' : pickState.part) } : null);
@@ -1228,8 +1239,10 @@ function editExercise(id, onDone, onCancel, preset) {
     <label for="xnotes">My technique notes (one per line)</label><textarea id="xnotes">${esc(d.notes)}</textarea>
     <label for="xg">General instructions</label><textarea id="xg">${esc(d.guide)}</textarea>
     <label for="xv">Video link (optional — leave blank for a YouTube search)</label><input id="xv" value="${esc(d.video)}" placeholder="https://youtube.com/…" inputmode="url">
-    <div class="row acts" style="margin-top:16px"><button id="xc">Cancel</button><button class="primary" id="xs">Save</button></div>`);
+    <div class="row acts" style="margin-top:16px"><button id="xc">Cancel</button><button class="primary" id="xs">Save</button></div>
+    ${orig && !inCatalog ? '<button class="ghost danger wide" id="xdel" style="margin-top:12px">🗑 Delete this exercise</button>' : ''}`);
   $('#xc').onclick = () => onCancel ? onCancel() : closeSheet();
+  if ($('#xdel')) $('#xdel').onclick = async () => { if (await deleteOwnExercise(d.id)) { if (onCancel) onCancel(); else { closeSheet(); render(); } } };
   $('#xs').onclick = async () => {
     d.name = $('#xn').value.trim(); if (!d.name) { toast('Give the exercise a name'); return; }
     d.kind = $('#xk').value; d.equipment = $('#xe').value.trim(); d.muscles = $('#xm').value.trim();

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.1 — 15 Dec 2026 — Delete your own exercises
+- Exercises you created get a 🗑 in the exercise list, and a "Delete this exercise" button when you edit them. They're also taken out of your routines; past workouts keep them. Built-in exercises can't be deleted, but you can still remove them from a routine (✕) or from today's workout.
+- Start buttons are green (Start workout and each routine's Start).
+- The move-up message is now just a message, with no buttons. Your weights never change on their own.
+
 ## v0.7.0 — 14 Dec 2026 — Card flipper + Longhorns colours
 - New look: dark warm background, burnt orange buttons, Green Lantern green for anything done.
 - Workouts open one exercise card at a time, like game levels. ◀ ▶ sit in the thumb corner of the card (mirrored for left thumbs), the dots at the top jump to any card, and ☰ See all shows the full list.
