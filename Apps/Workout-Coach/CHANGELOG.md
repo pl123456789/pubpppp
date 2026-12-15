@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.6 — 15 Dec 2026 — Swipe pages, folder path, how-to page
+- Every card starts with a small folder-style path, e.g. 🏋️ Free weights / Chest /, above the exercise name.
+- 📖 in the arrow row opens a How-to page for that exercise: equipment and muscles, ▶︎ Watch a Short, your notes, how-to steps and ✏️ Edit notes. The card itself stays clean.
+- The last-time box shows your target on the same line as the date.
+
+## v0.7.5 — 15 Dec 2026 — Swipe cards, no scrolling
+- Swipe a card left for the next exercise, right for the previous one (◀ ▶ still work). Cards slide in.
+- One card fits on the screen: the level dots and the card come first, with workload just below. + set / − sit in the arrow row, and equipment and muscles moved into Technique notes.
+
 ## v0.7.4 — 15 Dec 2026 — Sort routines by category
 - Routine editor: each exercise shows its category, and 🗂 Sort by category groups them (free weights, machines, bodyweight, physio, stretching last). Tap Save routine to keep the new order for every workout.
 
