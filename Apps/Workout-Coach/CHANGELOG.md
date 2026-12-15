@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.3 — 15 Dec 2026 — Order + thumb side
+- Each exercise card shows its category (🏋️ Free weights · Chest, 🩺 Physio · Neck…).
+- ↕ Order: move today's exercises with ↑ ↓, or 🗂 Sort by category. Today only; your routine stays the same.
+- Tap buttons sit on your thumb side everywhere: card ✕ and ▼, dashboard ▾, routine ↑ ↓ ✕, and the level bar. All of it flips for left thumbs.
+
 ## v0.7.2 — 15 Dec 2026 — Green means press me
 - The set to do now has a green number, the sets after it are orange, and finished sets get the green ✓. As you check one off, the next one turns green.
 

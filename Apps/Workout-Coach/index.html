@@ -269,6 +269,17 @@ body.left .cflip{flex-direction:row-reverse}
 .moveup{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--green);border-radius:12px;color:var(--text)}
 .moveup p{margin:0;font-weight:700;font-size:15px}
 .moveup .row{gap:8px}.moveup .row button{flex:1;min-height:44px}
+
+/* thumb side: every tap button sits on the thumb's side */
+body.left .cardhead,body.left .ch-right,body.left .item-edit .between,body.left .item-edit .between>.row{flex-direction:row-reverse}
+body.left .foldhead{grid-template-columns:auto minmax(0,1fr);text-align:right}
+body.left .foldhead .chev{grid-column:1}body.left .foldhead .ft,body.left .foldhead .fh{grid-column:2}
+body.left .levels{flex-direction:row-reverse}
+body.left .ordrow{flex-direction:row-reverse}
+.ordrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ordrow .on{flex:1;min-width:0}.ordrow .on b{display:block}.ordrow .on span{color:var(--muted);font-size:14px}
+.ordrow button{min-width:52px;min-height:52px;padding:0;font-size:20px}
+.cattag{border-color:var(--orange-l);color:var(--amber)}
 </style>
 </head>
 <body>
@@ -298,10 +309,10 @@ body.left .cflip{flex-direction:row-reverse}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.2"></script>
+<script src="catalog.js?v=0.7.3"></script>
 <script>
 'use strict';
-const VERSION = '0.7.2';
+const VERSION = '0.7.3';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -443,6 +454,11 @@ function moveUp(e) {
   const ok = two.every(x => x.best !== 'easy' && x.e.sets.length && x.e.sets.every(s => s.done && s.r >= top) && Math.min(...x.e.sets.map(s => s.w)) >= today);
   return ok ? { sets: two[0].e.sets.length, top } : null;
 }
+function catLabel(exId) {
+  const ex = { ...(exById(exId) || {}), ...(CATALOG.find(x => x.id === exId) || {}) }, c = CATS.find(([k]) => k === ex.cat);
+  return c ? c[1] + (ex.part ? ' · ' + ex.part : '') : '⭐ Mine';
+}
+const CAT_RANK = id => { const ex = { ...(exById(id) || {}), ...(CATALOG.find(x => x.id === id) || {}) }; const r = ['free', 'machine', 'body', 'physio', 'stretch'].indexOf(ex.cat); return r < 0 ? (isStretch({ kind: ex.kind }) ? 5 : 3.5) : r; };
 function lastBox(e) {
   const ls = lastSessions(e.exId, 3), mu = moveUp(e);
   const target = isHold(e) || noWeight(e) ? '' : (e.sets[0] ? `Target ${e.sets[0].r} reps${e.range ? ` (${esc(e.range)})` : ''}` : '');
@@ -849,9 +865,32 @@ function finishHold(early) {
 /* ---------- CARD FLIPPER: one exercise card at a time; when a card is done and the rest ends, 5-4-3-2-1 then flip ---------- */
 const cardMode = () => { try { return localStorage.getItem('wc-cardmode') || 'one'; } catch { return 'one'; } };
 const setCardMode = m => { try { localStorage.setItem('wc-cardmode', m); } catch {} };
-const cardOrder = () => { const a = S.active; if (!a) return []; const idx = a.entries.map((e, i) => i); return [...idx.filter(i => !isStretch(a.entries[i])), ...idx.filter(i => isStretch(a.entries[i]))]; };
+const cardOrder = () => { const a = S.active; if (!a) return []; const idx = a.entries.map((e, i) => i); if (a.ordered) return idx; return [...idx.filter(i => !isStretch(a.entries[i])), ...idx.filter(i => isStretch(a.entries[i]))]; };
 const curCard = () => { const a = S.active; if (!a || !a.entries.length) return 0; return Math.min(Math.max(0, a.cur || 0), a.entries.length - 1); };
 const FLIP = { t: null, n: 0, stay: -1 };
+/* reorder today's exercises: ↑ ↓ on the thumb side, or sort by category */
+function orderToday() {
+  const a = S.active; if (!a) return;
+  const curE = a.entries[cardOrder()[curCard()]];
+  const apply = order => {   // order = old indices in their new order
+    const oldI = REST.i; a.entries = order.map(i => a.entries[i]); a.ordered = true;
+    if (REST.endAt && oldI >= 0) { REST.i = order.indexOf(oldI); saveRest(); }
+    a.cur = Math.max(0, a.entries.indexOf(curE)); saveActiveSoon(); draw();
+  };
+  const draw = () => openSheet(`<h2>↕ Order today’s exercises</h2><p class="muted small">Changes today only. Your routine stays the same.</p>
+    <button class="wide" id="sortCat" style="margin:6px 0 8px">🗂 Sort by category</button>
+    ${cardOrder().map((i, k, arr) => `<div class="ordrow"><div class="on"><b>${k + 1}. ${esc(a.entries[i].name)}</b><span>${esc(catLabel(a.entries[i].exId))}</span></div>
+      <button class="ghost" data-oup="${k}" ${k ? '' : 'disabled'} aria-label="Move ${esc(a.entries[i].name)} earlier">↑</button><button class="ghost" data-odn="${k}" ${k < arr.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(a.entries[i].name)} later">↓</button></div>`).join('')}
+    <div class="row acts" style="margin-top:14px"><button class="primary" id="ordDone">Done</button></div>`) || bind();
+  const bind = () => {
+    const ord = cardOrder(), mv = (k, d) => { const o = [...ord]; [o[k], o[k + d]] = [o[k + d], o[k]]; apply(o); };
+    $('#sheet').querySelectorAll('[data-oup]').forEach(b => b.onclick = () => mv(+b.dataset.oup, -1));
+    $('#sheet').querySelectorAll('[data-odn]').forEach(b => b.onclick = () => mv(+b.dataset.odn, 1));
+    $('#sortCat').onclick = () => apply(ord.map((i, k) => [i, k]).sort((x, y) => CAT_RANK(a.entries[x[0]].exId) - CAT_RANK(a.entries[y[0]].exId) || x[1] - y[1]).map(x => x[0]));
+    $('#ordDone').onclick = () => { closeSheet(); renderToday(); };
+  };
+  draw();
+}
 function flipCard(k) {
   const a = S.active; if (!a) return; cancelFlip();
   a.cur = Math.min(Math.max(0, k), a.entries.length - 1); saveActiveSoon();
@@ -912,9 +951,9 @@ function renderToday() {
   const a = S.active;
   v.innerHTML = `
     <div class="card" id="summary"></div>
-    ${cardMode() === 'one' && a.entries.length ? `<div class="levels"><div class="dots">${cardOrder().map((i, k) => `<button data-lvl="${k}" aria-label="Go to ${esc(a.entries[i].name)}"><i></i></button>`).join('')}</div><button class="ghost" id="seeAll">☰ See all</button></div>
+    ${cardMode() === 'one' && a.entries.length ? `<div class="levels"><div class="dots">${cardOrder().map((i, k) => `<button data-lvl="${k}" aria-label="Go to ${esc(a.entries[i].name)}"><i></i></button>`).join('')}</div><button class="ghost" id="orderBtn">↕ Order</button><button class="ghost" id="seeAll">☰ See all</button></div>
     ${exerciseCard(a.entries[cardOrder()[curCard()]], cardOrder()[curCard()], { pos: curCard(), n: a.entries.length })}`
-    : `${a.entries.length ? '<div class="levels"><div class="dots"></div><button class="ghost" id="seeAll">🃏 One card at a time</button></div>' : ''}
+    : `${a.entries.length ? '<div class="levels"><div class="dots"></div><button class="ghost" id="orderBtn">↕ Order</button><button class="ghost" id="seeAll">🃏 Cards</button></div>' : ''}
     ${a.entries.map((e, i) => isStretch(e) ? '' : exerciseCard(e, i)).join('')}
     ${a.entries.some(isStretch) ? `<h2 class="secthead">🧘 Stretching</h2>${a.entries.map((e, i) => isStretch(e) ? exerciseCard(e, i) : '').join('')}` : ''}`}
     ${kmCard(a, 'Kilometres')}
@@ -932,7 +971,7 @@ function exerciseCard(e, i, nav) {
   const target = e.sets[0] ? e.sets[0].r : '';
   return `<article class="card ${isMin('ex-' + e.exId) ? 'min' : ''}" data-ex="${i}">
     ${cardHead('ex-' + e.exId, `<h2>${esc(e.name)}</h2>`, `<span class="muted small" data-count="${i}"></span><button class="ghost" data-rmentry="${i}" aria-label="Remove ${esc(e.name)} from today" style="min-height:40px;padding:4px 10px">✕</button>`)}
-    <div>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
+    <div><span class="tag cattag">${esc(catLabel(e.exId))}</span>${ex.equipment ? `<span class="tag">${esc(ex.equipment)}</span>` : ''}${ex.muscles ? `<span class="tag">${esc(ex.muscles)}</span>` : ''}</div>
     ${/Physio plan: ([^]*)$/.test(ex.guide || '') ? `<p class="prev" style="color:#8fd8ff">🩺 ${esc((ex.guide.match(/Physio plan: ([^]*)$/) || [])[1].replace(/\.$/, ''))}</p>` : ''}${lastBox(e)}
     ${e.sets.map((s, j) => `<div class="set ${s.done ? 'isdone' : ''} ${noWeight(e) ? 'hold' : ''}" data-i="${i}" data-j="${j}">
       <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="${isHold(e) ? `Start hold ${j + 1}` : `Set ${j + 1} done`}">${s.done ? '✓' : isHold(e) ? '▶' : j + 1}</button>
@@ -995,6 +1034,7 @@ function bindSession() {
   v.querySelectorAll('[data-flip]').forEach(b => b.onclick = () => flipCard(curCard() + Number(b.dataset.flip)));
   v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => flipCard(+b.dataset.lvl));
   const cdb = v.querySelector('[data-cd]'); if (cdb) cdb.onclick = () => cancelFlip(true);
+  const ob = $('#orderBtn'); if (ob) ob.onclick = orderToday;
   const sa = $('#seeAll'); if (sa) sa.onclick = () => { setCardMode(cardMode() === 'one' ? 'all' : 'one'); cancelFlip(); renderToday(); window.scrollTo(0, 0); };
   $('#sessNotes').oninput = e => { S.active.notes = e.target.value; saveActiveSoon(); };
   v.querySelectorAll('[data-rmentry]').forEach(b => b.onclick = async () => {
