@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.2 — 15 Dec 2026 — Green means press me
+- The set to do now has a green number, the sets after it are orange, and finished sets get the green ✓. As you check one off, the next one turns green.
+
 ## v0.7.1 — 15 Dec 2026 — Delete your own exercises
 - Exercises you created get a 🗑 in the exercise list, and a "Delete this exercise" button when you edit them. They're also taken out of your routines; past workouts keep them. Built-in exercises can't be deleted, but you can still remove them from a routine (✕) or from today's workout.
 - Start buttons are green (Start workout and each routine's Start).

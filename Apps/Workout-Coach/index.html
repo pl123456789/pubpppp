@@ -51,6 +51,8 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .prev{font-size:15px;color:var(--amber);margin:8px 0 4px}
 .set{display:grid;grid-template-columns:56px 1.7fr 1fr;gap:8px;align-items:center;margin:10px 0}
 .check{height:60px;width:56px;border-radius:16px;font-size:28px;font-weight:800;padding:0;color:var(--text);background:none;border:none}
+.check.now{color:var(--green)}
+.check.next{color:var(--amber)}
 .check.done{background:none;border:none;font-size:36px;color:var(--green);-webkit-text-stroke:1.5px var(--green)}
 .step{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:3px;align-items:center}
 .step button{min-height:52px;padding:0;font-size:24px;font-weight:700}
@@ -296,10 +298,10 @@ body.left .cflip{flex-direction:row-reverse}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.1"></script>
+<script src="catalog.js?v=0.7.2"></script>
 <script>
 'use strict';
-const VERSION = '0.7.1';
+const VERSION = '0.7.2';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -948,12 +950,19 @@ function exerciseCard(e, i, nav) {
       <button class="nav primary" data-flip="1" aria-label="Next exercise" ${nav.pos === nav.n - 1 ? 'disabled' : ''}>▶</button></div></div>` : ''}
   </article>`;
 }
+function paintSets() {
+  const a = S.active; if (!a) return;
+  a.entries.forEach((e, i) => { const first = e.sets.findIndex(x => !x.done);
+    e.sets.forEach((x, j) => { const c = document.querySelector(`.set[data-i="${i}"][data-j="${j}"] .check`); if (!c) return;
+      c.classList.toggle('now', !x.done && j === first); c.classList.toggle('next', !x.done && j !== first); }); });
+}
 function updateSummary() {
   const a = S.active; if (!a) return;
   const t = sessionTotals(a);
   $('#summary').innerHTML = `<div class="between"><div><span class="muted small">Workload lifted</span><div class="big">${fmtLb(t.vol)} lb</div></div>
     <div style="text-align:right"><b style="font-size:24px">${t.done}/${t.sets}</b><div class="muted small">sets · ${t.reps} reps</div></div></div>
     <div class="bar"><i style="width:${t.sets ? (t.done / t.sets * 100) : 0}%"></i></div>${t.stretchSec ? `<p style="margin-top:8px">🧘 ${fmtMin(t.stretchSec)} stretched</p>` : ''}${t.vol ? funInline(t.vol) : ''}`;
+  paintSets();
   cardOrder().forEach((i, k) => { const b = document.querySelector(`[data-lvl="${k}"]`); if (b) { b.classList.toggle('done', a.entries[i].sets.every(s => s.done)); b.classList.toggle('cur', k === curCard()); } });
   a.entries.forEach((e, i) => { const c = document.querySelector(`[data-count="${i}"]`); if (c) { const d = e.sets.filter(s => s.done).length; c.textContent = d === e.sets.length ? '✅ done' : `${d}/${e.sets.length}`; } });
 }
