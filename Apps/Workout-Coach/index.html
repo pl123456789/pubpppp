@@ -306,10 +306,33 @@ body.cards [data-ex] details:not(.lastbox){display:none}
 body.cards .levels{margin-bottom:8px}
 .cflip .sbtns button[data-tnotes]{padding:0 10px}
 
-@media (max-width:380px){body.cards .cflip .fb{gap:4px}body.cards .cflip .fb>button{width:50px;height:50px;min-height:50px}body.cards .cflip .fb>button.cd{width:34px;font-size:26px}body.cards .cflip .sbtns{gap:4px}body.cards .cflip .sbtns button{min-width:42px;padding:0 6px}
+@media (max-width:380px){body.cards .cflip .fb{gap:4px}body.cards .cflip .fb>button{width:50px;height:50px;min-height:50px}body.cards .cflip .sbtns{gap:4px}body.cards .cflip .sbtns button{min-width:42px;padding:0 6px}
 body.cards .set{margin:4px 0}body.cards .cflip{margin-top:6px;padding-top:6px}body.cards .lastbox{margin-top:6px}}
 .crumb{font-size:13px;color:var(--amber);font-weight:600;letter-spacing:.01em;margin:-2px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xtagrow{display:none}
+
+.sline{display:none}
+.set.shut{grid-template-columns:56px minmax(0,1fr);margin:4px 0}
+body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
+.set.shut>.lock{display:none}
+.set.shut>.sline{display:block;text-align:left;min-height:52px;padding:0 14px;font-size:18px;font-weight:700;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.set.shut.isdone>.sline{border-color:var(--green);color:var(--muted)}
+.set.shut>.check{height:52px}
+.lastbox .mu{margin-top:6px;color:var(--green);font-weight:700;font-size:14px;line-height:1.3}
+
+.set.shut>.reststrip{padding:4px 8px;gap:4px}
+.set.shut .reststrip .rt{font-size:0;line-height:0}
+.set.shut .reststrip:not(.over) .rt::before{content:'⏱';font-size:20px;line-height:1}
+.set.shut .reststrip.holding .rt::before{content:'🧘'}
+.set.shut .reststrip.over .rt::before{content:'✅ Rest done';font-size:15px;line-height:1.2}
+.set.shut .rtime{flex-direction:row;gap:4px}
+.set.shut .rtime b{font-size:24px;min-width:62px;text-align:center}
+.set.shut .rtime button{width:40px;height:40px;min-height:40px!important}
+.set.shut .reststrip>button{min-height:40px;padding:0 8px}
+.cflip .fb{position:relative;gap:8px}
+.cflip .fb>button.cd{position:absolute;left:50%;top:-58px;transform:translateX(-50%);width:52px;height:52px;min-height:52px;border-radius:50%;background:var(--card2);border:2px solid var(--amber);font-size:26px;z-index:3}
+.cflip .sbtns button{min-width:44px;padding:0 6px}
+.cflip .fb>button.nav{width:52px;height:52px;min-height:52px}
 </style>
 </head>
 <body>
@@ -339,10 +362,10 @@ body.cards .set{margin:4px 0}body.cards .cflip{margin-top:6px;padding-top:6px}bo
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.7"></script>
+<script src="catalog.js?v=0.7.8"></script>
 <script>
 'use strict';
-const VERSION = '0.7.7';
+const VERSION = '0.7.8';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -496,11 +519,11 @@ const CAT_RANK = id => { const ex = { ...(exById(id) || {}), ...(CATALOG.find(x 
 function lastBox(e) {
   const ls = lastSessions(e.exId, 3), mu = moveUp(e);
   const target = isHold(e) || noWeight(e) ? '' : (e.sets[0] ? `Target ${e.sets[0].r} reps${e.range ? ` (${esc(e.range)})` : ''}` : '');
-  const muHTML = mu ? `<div class="moveup" data-mu><p>🎉 Good job! 2 workouts in a row of ${mu.sets} × ${mu.top}. You can try moving up in weight 📈</p></div>` : '';
+  const muHTML = mu ? `<div class="mu" data-mu>🎉 Good job! 2 workouts in a row of ${mu.sets} × ${mu.top}. Try moving up in weight 📈</div>` : '';
   if (!ls.length) return `<p class="prev">${isHold(e) ? 'Hold steady, breathe slowly' : e.kind === 'reps' ? 'Reps only, no weight' : 'First time logging this one'}${target ? ' · ' + target : ''}</p>`;
   const l = ls[0], more = ls.length > 1 || l.notes;
-  return `<details class="lastbox"><summary><div class="lh">Last time · ${fmtDate(l.date)}${target ? ' · 🎯 ' + target.replace('Target ', '') : ''}${more ? ' ›' : ''}</div><div class="lv">${fmtSets(l.e)}</div></summary>
-    ${more ? `<div class="older">${l.notes ? `<div class="muted">📝 ${esc(l.notes.length > 120 ? l.notes.slice(0, 117) + '…' : l.notes)}</div>` : ''}${ls.slice(1).map(x => `<div><span class="muted">${fmtDate(x.date)}:</span> ${fmtSets(x.e)}</div>`).join('')}</div>` : ''}</details>${muHTML}`;
+  return `<details class="lastbox"><summary><div class="lh">Last time · ${fmtDate(l.date)}${target ? ' · 🎯 ' + target.replace('Target ', '') : ''}${more ? ' ›' : ''}</div><div class="lv">${fmtSets(l.e)}</div>${muHTML}</summary>
+    ${more ? `<div class="older">${l.notes ? `<div class="muted">📝 ${esc(l.notes.length > 120 ? l.notes.slice(0, 117) + '…' : l.notes)}</div>` : ''}${ls.slice(1).map(x => `<div><span class="muted">${fmtDate(x.date)}:</span> ${fmtSets(x.e)}</div>`).join('')}</div>` : ''}</details>`;
 }
 function ask(msg, yes = 'Yes') {
   return new Promise(res => {
@@ -945,7 +968,7 @@ function warmPage(a) {
 }
 function flipCard(k) {
   const a = S.active; if (!a) return; cancelFlip();
-  const from = curCard(); a.cur = Math.min(Math.max(-1, k), a.entries.length - 1); saveActiveSoon();
+  OPENSET = { i: -1, j: -1 }; const from = curCard(); a.cur = Math.min(Math.max(-1, k), a.entries.length - 1); saveActiveSoon();
   renderToday(); window.scrollTo(0, 0);
   const c = document.querySelector('[data-ex]'); if (c && a.cur !== from) c.classList.add(a.cur > from ? 'inR' : 'inL');
 }
@@ -1035,6 +1058,7 @@ function exerciseCard(e, i, nav) {
       <button class="check ${s.done ? 'done' : ''}" aria-pressed="${s.done}" aria-label="${isHold(e) ? `Start hold ${j + 1}` : `Set ${j + 1} done`}">${s.done ? '✓' : isHold(e) ? '▶' : j + 1}</button>
       ${noWeight(e) ? '' : lockHTML('w', s.w, unit(e.kind))}
       ${isHold(e) ? lockHTML('r', s.r, 'seconds', true) : lockHTML('r', s.r, 'reps')}
+      <button class="sline" data-openset aria-label="Change set ${j + 1}">${setText(e, s)}</button>
     </div>`).join('')}
     ${nav ? '' : `<div class="row"><button class="ghost small" data-addset="${i}">+ Add ${isHold(e) ? 'hold' : 'set'}</button><button class="ghost small" data-rmset="${i}" ${e.sets.length < 2 ? 'disabled' : ''}>− Remove ${isHold(e) ? 'hold' : 'set'}</button></div>`}
     <details><summary>Technique notes</summary>${ex.equipment || ex.muscles ? `<p class="muted small xinfo">${esc([ex.equipment, ex.muscles].filter(Boolean).join(' · '))}</p>` : ''}
@@ -1047,11 +1071,16 @@ function exerciseCard(e, i, nav) {
       <button class="nav primary" data-flip="1" aria-label="Next exercise" ${nav.pos === nav.n - 1 ? 'disabled' : ''}>▶</button></div></div>` : ''}
   </article>`;
 }
+const setText = (e, s) => isHold(e) ? `${s.r} sec` : noWeight(e) ? `${s.r} reps` : `${fmtW(s.w)} ${unit(e.kind)} × ${s.r}`;
+let OPENSET = { i: -1, j: -1 };   // card mode: the one set showing its dials
 function paintSets() {
   const a = S.active; if (!a) return;
   a.entries.forEach((e, i) => { const first = e.sets.findIndex(x => !x.done);
     e.sets.forEach((x, j) => { const c = document.querySelector(`.set[data-i="${i}"][data-j="${j}"] .check`); if (!c) return;
-      c.classList.toggle('now', !x.done && j === first); c.classList.toggle('next', !x.done && j !== first); }); });
+      c.classList.toggle('now', !x.done && j === first); c.classList.toggle('next', !x.done && j !== first);
+      const row = c.closest('.set'), openJ = OPENSET.i === i ? OPENSET.j : first;
+      row.classList.toggle('shut', cardMode() === 'one' && j !== openJ);
+      const sl = row.querySelector('.sline'); if (sl) sl.textContent = setText(e, x); }); });
 }
 function updateSummary() {
   const a = S.active; if (!a) return;
@@ -1081,7 +1110,7 @@ function bindSession() {
       unlockAudio();
       if (s.done) startRest(i, j, isHold(e) ? 30 : restDur());
       else if (!s.done && REST.i === i && REST.j === j) stopRest();
-      if (!s.done) cancelFlip();
+      if (!s.done) cancelFlip(); OPENSET = { i: -1, j: -1 };
       updateSummary(); saveActiveSoon();
     };
     bindLock(row, i, j, 'w'); bindLock(row, i, j, 'r');
@@ -1098,6 +1127,7 @@ function bindSession() {
     sc.addEventListener('touchstart', ev => { if (ev.touches.length !== 1 || ev.target.closest('input,textarea,select,.reststrip')) { x0 = null; return; } x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; t0 = Date.now(); }, { passive: true });
     sc.addEventListener('touchend', ev => { if (x0 === null) return; const t = ev.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 1.6 * Math.abs(dy) && Date.now() - t0 < 800) flipCard(curCard() + (dx < 0 ? 1 : -1)); }, { passive: true }); }
+  v.querySelectorAll('[data-openset]').forEach(b => b.onclick = () => { const r = b.closest('.set'); OPENSET = { i: +r.dataset.i, j: +r.dataset.j }; paintSets(); });
   v.querySelectorAll('[data-tnotes]').forEach(b => b.onclick = () => howTo(S.active.entries[+b.closest('[data-ex]').dataset.ex].exId));
   const ob = $('#orderBtn'); if (ob) ob.onclick = orderToday;
   const sa = $('#seeAll'); if (sa) sa.onclick = () => { setCardMode(cardMode() === 'one' ? 'all' : 'one'); cancelFlip(); renderToday(); window.scrollTo(0, 0); };

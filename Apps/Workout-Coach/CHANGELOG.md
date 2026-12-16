@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.8 — 16 Dec 2026 — Less going on
+- Card mode: only the set you're on shows its dials. Done and upcoming sets shrink to one line (e.g. 40 lb each × 12); tap a line to open it. Checking a set opens the next one.
+- The move-up note is one slim green line inside the Last-time box.
+
 ## v0.7.7 — 15 Dec 2026 — Warm-up page is back
 - 🚶 Warm-up & walking is page 1 of the card flipper (the short first dot). Workouts open on it: warm-up km, treadmill time/speed/incline/heart rate, gym total and end-of-day walking. Swipe or ▶ to your first exercise. The dot turns green once warm-up km is in.
 
