@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 — 16 Dec 2026 — Save a workout as a routine
+- 💾 Save as new routine: on today's workout (below Notes) and on any past workout (History → ✏️ Edit). It keeps the same exercises, number of sets, weight and reps; you pick the name.
+- Add exercise is now folders: big rows for 🏋️ Free weights, ⚙️ Machines, 🤸 Bodyweight, 🧘 Stretching (and ⭐ Mine), then body part, then exercises. A path at the top (Add / Free weights / Chest /) takes you back; search still works from anywhere.
+- Physio is no longer a category: the scalene stretches are in Stretching, pelvic tilt and side plank in Bodyweight, the rhomboid row in Machines. Your Physio routine is unchanged.
+
 ## v0.7.9 — 16 Dec 2026 — Real map + treadmill climbing
 - Map: real Canada map with province and territory borders, province names, the Great Lakes and other big lakes, the US for context, and more cities (Vancouver, Edmonton, Toronto, the capitals). "Across Canada" shows the whole country. Shapes: Natural Earth (public domain).
 - ⛰️ Treadmill climbing: warm-up km × incline % = metres climbed, compared with towers, bridges and mountains (CN Tower, Eiffel Tower, Lions Gate Bridge, Grouse Mountain, Mount Baker, Everest…) with 🎲. Shown on the warm-up page as you type, on the finish screen, in summaries, and as a dashboard card (7 days, 30 days, all-time).

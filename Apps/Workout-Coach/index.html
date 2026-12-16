@@ -151,7 +151,7 @@ body.left .card.between{flex-direction:row-reverse}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
 .chips button{flex:0 0 auto;min-height:44px;border-radius:999px;padding:0 16px;font-size:16px}
 .chips button[aria-pressed=true]{background:var(--green-d);border-color:var(--green);color:#fff}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .pick b{display:block;font-size:17px}.pick .muted{font-size:15px}
 .pick a{font-size:15px;white-space:nowrap}
 .pick button{min-height:48px;padding:0 16px}
@@ -340,6 +340,14 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 .lbl-prov{fill:#e0b48a;font-weight:600;letter-spacing:.08em;opacity:.9}
 .lbl-city{fill:#cdb29c;font-weight:600}
 .lbl-us{fill:#8f8478;font-weight:600;letter-spacing:.08em}
+
+.crumbnav{font-size:15px;color:var(--amber);font-weight:600;margin:4px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.crumbnav button{background:none;border:none;color:var(--amber);font-weight:700;min-height:40px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;min-height:58px;padding:0 14px;margin:6px 0;text-align:left;font-size:18px;font-weight:700;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+.frow .chev{font-size:24px;color:var(--amber)}
+.pacts{display:flex;gap:6px;align-items:center}
+.pacts a{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.pacts button{min-height:44px}.pacts .danger{min-width:44px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -369,11 +377,11 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.9"></script>
-<script src="geo.js?v=0.7.9"></script>
+<script src="catalog.js?v=0.8.0"></script>
+<script src="geo.js?v=0.8.0"></script>
 <script>
 'use strict';
-const VERSION = '0.7.9';
+const VERSION = '0.8.0';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -508,7 +516,7 @@ const topReps = e => { const m = String(e.range || '').match(/(\d+)\D+(\d+)/); r
 /* double progression: every set done at the top of the rep range, two workouts in a row, at today's weight or more → suggest moving up (never changes the weight) */
 function moveUp(e) {
   const ex = exById(e.exId);
-  if (e.muSeen || noWeight(e) || isStretch(e) || (ex && ex.cat === 'physio') || !e.sets.length) return null;
+  if (e.muSeen || noWeight(e) || isStretch(e) || isPhysio(e.exId) || !e.sets.length) return null;
   const top = topReps(e); if (!top) return null;
   const two = lastSessions(e.exId, 2); if (two.length < 2) return null;
   const today = Math.max(...e.sets.map(s => s.w));
@@ -523,7 +531,8 @@ function catLabel(exId) {
   const ex = { ...(exById(exId) || {}), ...(CATALOG.find(x => x.id === exId) || {}) }, c = CATS.find(([k]) => k === ex.cat);
   return c ? c[1] + (ex.part ? ' · ' + ex.part : '') : '⭐ Mine';
 }
-const CAT_RANK = id => { const ex = { ...(exById(id) || {}), ...(CATALOG.find(x => x.id === id) || {}) }; const r = ['free', 'machine', 'body', 'physio', 'stretch'].indexOf(ex.cat); return r < 0 ? (isStretch({ kind: ex.kind }) ? 5 : 3.5) : r; };
+const isPhysio = id => !!(CATALOG.find(c => c.id === id) || {}).physio;
+const CAT_RANK = id => { const ex = { ...(exById(id) || {}), ...(CATALOG.find(x => x.id === id) || {}) }; const r = ['free', 'machine', 'body', 'stretch'].indexOf(ex.cat === 'physio' ? (isStretch({ kind: ex.kind }) ? 'stretch' : ex.kind === 'machine' ? 'machine' : 'body') : ex.cat); return r < 0 ? (isStretch({ kind: ex.kind }) ? 5 : 3.5) : r; };
 function lastBox(e) {
   const ls = lastSessions(e.exId, 3), mu = moveUp(e);
   const target = isHold(e) || noWeight(e) ? '' : (e.sets[0] ? `Target ${e.sets[0].r} reps${e.range ? ` (${esc(e.range)})` : ''}` : '');
@@ -1064,6 +1073,7 @@ function renderToday() {
     ${solo ? '' : kmCard(a, 'Kilometres')}
     <button class="wide" id="addEx" style="min-height:56px;font-size:18px;margin-top:4px">+ Add exercise</button>
     ${notesBox(a, 'sessNotes')}
+    <button class="wide" id="saveRt" style="margin-top:4px">💾 Save as new routine</button>
     <button class="discard" id="discard">Discard this session</button>`;
   updateSummary();
   bindSession();
@@ -1144,6 +1154,7 @@ function bindSession() {
   v.querySelectorAll('[data-rmset]').forEach(b => b.onclick = () => { const e = S.active.entries[+b.dataset.rmset]; if (e.sets.length > 1) { e.sets.pop(); saveActiveSoon(); keepScroll(renderToday); } });
   v.querySelectorAll('[data-editex]').forEach(b => b.onclick = () => editExercise(b.dataset.editex, () => keepScroll(renderToday)));
   $('#addEx').onclick = addToSession;
+  $('#saveRt').onclick = () => saveAsRoutine(S.active);
   v.querySelectorAll('[data-flip]').forEach(b => b.onclick = () => flipCard(curCard() + Number(b.dataset.flip)));
   v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => flipCard(+b.dataset.lvl));
   const cdb = v.querySelector('[data-cd]'); if (cdb) cdb.onclick = () => cancelFlip(true);
@@ -1228,7 +1239,7 @@ function ensureEx(c) {
   if (!exById(c.id)) { S.exercises.push({ id: c.id, name: c.name, equipment: c.equipment, muscles: c.muscles, kind: c.kind, guide: c.guide, notes: '', video: '' }); save('exercises'); }
   return c.id;
 }
-const pickState = { cat: 'free', part: 'Arms', q: '' };
+const pickState = { cat: null, part: null, q: '' };
 
 /* delete an exercise you created: out of the list and your routines; past workouts keep it */
 async function deleteOwnExercise(id) {
@@ -1240,32 +1251,41 @@ async function deleteOwnExercise(id) {
   await save('exercises', 'templates'); toast(`${x.name} deleted`); return true;
 }
 function pickExercise({ title = 'Add an exercise', note = '', exclude = new Set(), extra = '', onExtra, onPick, onBack }) {
-  pickState.q = '';
+  Object.assign(pickState, { q: '', cat: null, part: null });
   const draw = () => {
-    const q = pickState.q.trim().toLowerCase();
+    const q = pickState.q.trim().toLowerCase(), { cat, part } = pickState;
     const catalogIds = new Set(CATALOG.map(c => c.id));
-    const own = S.exercises.filter(x => !catalogIds.has(x.id));
-    const CAT = [...CATALOG.filter(c => !(S.settings.noPhysio && c.cat === 'physio')), ...own.filter(x => x.cat && x.part)];
+    const fixCat = x => x.cat === 'physio' ? { ...x, cat: isStretch(x) ? 'stretch' : x.kind === 'machine' ? 'machine' : 'body' } : x;
+    const own = S.exercises.filter(x => !catalogIds.has(x.id)).map(fixCat);
+    const CAT = [...CATALOG.filter(c => !(S.settings.noPhysio && c.physio)), ...own.filter(x => x.cat && x.part)];
     const mine = own.filter(x => !(x.cat && x.part)).map(x => ({ ...x, cat: 'mine', part: '' }));
-    let list = q ? [...CAT, ...mine].filter(c => (c.name + ' ' + c.muscles).toLowerCase().includes(q))
-      : pickState.cat === 'mine' ? mine : CAT.filter(c => c.cat === pickState.cat && c.part === pickState.part);
+    const FOLDERS = [...CATS, ...(mine.length ? [['mine', '⭐ Mine']] : [])];
+    const catName = k => (FOLDERS.find(f => f[0] === k) || [, ''])[1];
+    const inCat = k => k === 'mine' ? mine : CAT.filter(c => c.cat === k);
+    // what to show: search results, top folders, body-part folders, or exercises
+    const list = q ? [...CAT, ...mine].filter(c => (c.name + ' ' + (c.muscles || '')).toLowerCase().includes(q))
+      : cat && (cat === 'mine' || part) ? inCat(cat).filter(c => cat === 'mine' || c.part === part) : null;
+    const folderRow = (attr, label, n) => `<button class="frow" ${attr}><span>${label}</span><span class="muted">${n}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    const body = list ? (list.length ? list.map(c => `<div class="pick"><div><b>${esc(c.name)}</b>${c.muscles ? `<span class="muted">${esc(c.muscles)}</span>` : ''}</div>
+        <span class="pacts"><a href="${esc(videoLink(exById(c.id) || c))}" target="_blank" rel="noopener" aria-label="Watch a Short for ${esc(c.name)}">▶︎</a>${catalogIds.has(c.id) ? '' : `<button class="ghost danger" data-delx="${esc(c.id)}" aria-label="Delete ${esc(c.name)}">🗑</button>`}${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</span></div>`).join('') : '<p class="muted">Nothing found.</p>')
+      : !cat ? FOLDERS.map(([k, l]) => folderRow(`data-cat="${k}"`, esc(l), inCat(k).length)).join('')
+      : PARTS.filter(pp => inCat(cat).some(c => c.part === pp)).map(pp => folderRow(`data-part="${pp}"`, esc(pp), inCat(cat).filter(c => c.part === pp).length)).join('');
+    const crumbs = q || !cat ? '' : `<nav class="crumbnav" aria-label="Folders"><button data-go="root">Add</button> /${cat ? ` <button data-go="cat">${esc(catName(cat))}</button> /` : ''}${part ? ` ${esc(part)} /` : ''}</nav>`;
     openSheet(`<h2>${esc(title)}</h2>${note ? `<p class="muted small">${note}</p>` : ''}${extra}
       <input id="pq" placeholder="🔍 Search, e.g. curl, hamstring" value="${esc(pickState.q)}" style="margin:6px 0 8px">
-      ${q ? '' : `<div class="chips" role="group" aria-label="Category">${[...CATS, ['mine', '⭐ Mine']].map(([k, l]) => `<button data-cat="${k}" aria-pressed="${pickState.cat === k}">${l}</button>`).join('')}</div>
-      ${pickState.cat === 'mine' ? '' : `<div class="chips" role="group" aria-label="Body part">${PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)).map(pp => `<button data-part="${pp}" aria-pressed="${pickState.part === pp}">${pp}</button>`).join('')}</div>`}`}
-      <div>${list.map(c => `<div class="pick"><div><b>${esc(c.name)}</b><span class="muted">${esc(c.equipment || '')}${c.muscles ? ' · ' + esc(c.muscles) : ''}</span></div>
-        <a href="${esc(videoLink(exById(c.id) || c))}" target="_blank" rel="noopener" aria-label="Watch a Short for ${esc(c.name)}">▶︎ Short</a>
-        <span style="display:flex;gap:6px;align-items:center">${catalogIds.has(c.id) ? '' : `<button class="ghost danger" data-delx="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" style="min-width:44px;padding:0 10px">🗑</button>`}${exclude.has(c.id) ? '<span class="muted">✓ in</span>' : `<button class="primary" data-pick="${esc(c.id)}">Add</button>`}</span></div>`).join('') || `<p class="muted">Nothing here yet. Tap “+ Create my own exercise” to add one${pickState.cat !== 'mine' && !q ? ' here' : ''}.</p>`}</div>
+      ${crumbs}<div class="flist">${body}</div>
       <button class="wide" id="pNew" style="margin-top:14px">+ Create my own exercise</button>
-      <button class="wide ghost" id="pBack" style="margin-top:8px">${onBack ? '← Back' : 'Cancel'}</button>`);
+      <button class="wide ghost" id="pBack" style="margin-top:8px">${cat && !q ? '← Back' : onBack ? '← Back' : 'Cancel'}</button>`);
     $('#pq').oninput = e => { pickState.q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
-    $('#sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; const parts = PARTS.filter(pp => CAT.some(c => c.cat === pickState.cat && c.part === pp)); if (!parts.includes(pickState.part)) pickState.part = parts[0]; draw(); });
-    $('#sheet').querySelectorAll('[data-part]').forEach(b => b.onclick = () => { pickState.part = b.dataset.part; draw(); });
-    $('#sheet').querySelectorAll('[data-delx]').forEach(b => b.onclick = async () => { if (await deleteOwnExercise(b.dataset.delx)) draw(); });
-    $('#sheet').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const c = CATALOG.find(x => x.id === b.dataset.pick); onPick(c ? ensureEx(c) : b.dataset.pick); });
+    const sh = $('#sheet');
+    sh.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pickState.cat = b.dataset.cat; pickState.part = null; draw(); });
+    sh.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { pickState.part = b.dataset.part; draw(); });
+    sh.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'root') pickState.cat = null; pickState.part = null; draw(); });
+    sh.querySelectorAll('[data-delx]').forEach(b => b.onclick = async () => { if (await deleteOwnExercise(b.dataset.delx)) draw(); });
+    sh.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const c = CATALOG.find(x => x.id === b.dataset.pick); onPick(c ? ensureEx(c) : b.dataset.pick); });
     if (onExtra) onExtra();
-    $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw, pickState.cat !== 'mine' && !pickState.q.trim() ? { cat: pickState.cat, part: CAT.some(c => c.cat === pickState.cat && c.part === pickState.part) ? pickState.part : (pickState.cat === 'physio' ? 'Neck' : pickState.part) } : null);
-    $('#pBack').onclick = () => onBack ? onBack() : closeSheet();
+    $('#pNew').onclick = () => editExercise(null, id => { if (typeof id === 'string') onPick(id); }, draw, cat && cat !== 'mine' && !q ? { cat, part: part || '' } : undefined);
+    $('#pBack').onclick = () => { if (cat && !q) { if (part && cat !== 'mine') pickState.part = null; else pickState.cat = null; draw(); } else if (onBack) onBack(); else closeSheet(); };
   };
   draw();
 }
@@ -1467,6 +1487,22 @@ function showSession(id) {
 }
 
 /* ---------- Edit a finished workout (fix mistakes) ---------- */
+
+/* 💾 save any workout (today's, or one from History) as a new routine: same exercises, sets, weights and reps */
+function saveAsRoutine(o, after) {
+  const items = o.entries.filter(e => exById(e.exId)).map(e => { const s0 = e.sets.find(x => x.done) || e.sets[0] || { w: 0, r: 10 };
+    return { exId: e.exId, sets: Math.max(1, e.sets.length), reps: s0.r, weight: s0.w || 0, range: e.range || '' }; });
+  if (!items.length) { toast('No exercises to save'); return; }
+  const back = () => after ? after() : closeSheet();
+  const dflt = `${o.name || 'Workout'} (${new Date(o.date.slice(0, 10) + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })})`;
+  openSheet(`<h2>💾 Save as new routine</h2><p class="muted">${items.length} exercise${items.length > 1 ? 's' : ''}, with the same sets, weights and reps.</p>
+    <label for="rtName">Routine name</label><input id="rtName" maxlength="60" value="${esc(dflt)}" style="font-size:18px;min-height:52px">
+    <div class="row acts" style="margin-top:16px"><button id="rtNo">Cancel</button><button class="primary" id="rtYes">Save routine</button></div>`);
+  const inp = $('#rtName'); inp.focus(); inp.select();
+  $('#rtNo').onclick = back;
+  $('#rtYes').onclick = async () => { const name = inp.value.trim(); if (!name) { toast('Give it a name'); inp.focus(); return; }
+    S.templates.push({ id: uid('t'), name, items }); await save('templates'); toast(`Routine “${name}” saved 💾`); back(); };
+}
 function editWorkout(id) {
   const orig = S.history.find(x => x.id === id); if (!orig) return;
   const d = JSON.parse(JSON.stringify(orig));
@@ -1485,7 +1521,9 @@ function editWorkout(id) {
         <button class="ghost small" data-adds="${i}">+ Add set</button></div>`).join('')}
       <button class="wide" id="wab" style="margin-top:12px;min-height:56px">+ Add exercise</button>
       <label for="wn">📝 Notes & questions</label><textarea id="wn" placeholder="Anything to remember, or to ask your trainer…">${esc(d.notes || '')}</textarea>
+      <button class="wide" id="wrt" style="margin-top:8px">💾 Save as new routine</button>
       <div class="row acts" style="margin-top:16px"><button id="wc">Cancel</button><button class="primary" id="ws">Save changes</button></div>`);
+    $('#wrt').onclick = () => saveAsRoutine(d, draw);
     $('#sheet').scrollTop = y;
     const at = v => v.split(',').map(Number);
     $('#wd').onchange = e => { if (e.target.value) d.date = e.target.value + d.date.slice(10); };
