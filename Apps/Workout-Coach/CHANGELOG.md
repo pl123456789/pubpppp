@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.9 — 16 Dec 2026 — Real map + treadmill climbing
+- Map: real Canada map with province and territory borders, province names, the Great Lakes and other big lakes, the US for context, and more cities (Vancouver, Edmonton, Toronto, the capitals). "Across Canada" shows the whole country. Shapes: Natural Earth (public domain).
+- ⛰️ Treadmill climbing: warm-up km × incline % = metres climbed, compared with towers, bridges and mountains (CN Tower, Eiffel Tower, Lions Gate Bridge, Grouse Mountain, Mount Baker, Everest…) with 🎲. Shown on the warm-up page as you type, on the finish screen, in summaries, and as a dashboard card (7 days, 30 days, all-time).
+- Fix: the offline file and the app manifest had been shipped empty since v0.7.0, so the app didn't work offline and couldn't be freshly installed. Both are restored. Your workout data was never affected.
+
 ## v0.7.8 — 16 Dec 2026 — Less going on
 - Card mode: only the set you're on shows its dials. Done and upcoming sets shrink to one line (e.g. 40 lb each × 12); tap a line to open it. Checking a set opens the next one.
 - The move-up note is one slim green line inside the Last-time box.

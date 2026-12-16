@@ -169,19 +169,19 @@ body.left .card.between{flex-direction:row-reverse}
 .fold.open>.foldbody{display:block}
 .fold>:nth-child(2):not(.foldbody){margin-bottom:16px}
 /* route map */
-.routemap{width:100%;height:auto;display:block;background:var(--well);border-radius:12px;margin-top:8px}
-.rt-all{fill:none;stroke:#3a4d59;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.routemap{width:100%;height:auto;display:block;background:#0e2230;border-radius:12px;margin-top:8px}
+.rt-all{fill:none;stroke:#8a6a4c;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .rt-done{fill:none;stroke:var(--green);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
 .rt-7{fill:none;stroke:var(--amber);stroke-width:4;stroke-dasharray:7 6;stroke-linecap:round;animation:dash 1.2s linear infinite}
 .rt-30{fill:none;stroke:#8fd8ff;stroke-width:3;stroke-dasharray:4 7;stroke-linecap:round;animation:dash 1.6s linear infinite}
-.town{fill:var(--well);stroke:#7d93a0;stroke-width:2}
+.town{fill:#2a1f16;stroke:#e8d3bf;stroke-width:2}
 .town-done{fill:var(--green);stroke:#d7ffe9;stroke-width:1.5;animation:blink 2.4s ease-in-out infinite}
 .you{fill:#fff;stroke:var(--green);stroke-width:3}
 .you-glow{fill:var(--green);opacity:.35;animation:glow 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mk-7{fill:none;stroke:var(--amber);stroke-width:3;animation:blink 1s ease-in-out infinite}
 .mk-30{fill:none;stroke:#8fd8ff;stroke-width:3;animation:blink 1.4s ease-in-out infinite}
-.routemap text{font-family:inherit;font-weight:700;paint-order:stroke;stroke:var(--well);stroke-width:4px}
-.lbl-done{fill:#bff3d7}.lbl-next{fill:#9fb3bc}.lbl-you{fill:#fff}.lbl-7{fill:var(--amber)}.lbl-30{fill:#8fd8ff}
+.routemap text{font-family:inherit;font-weight:700;paint-order:stroke;stroke:#14100c;stroke-width:4px}
+.lbl-done{fill:#bff3d7}.lbl-next{fill:#f0dcc8}.lbl-you{fill:#fff}.lbl-7{fill:var(--amber)}.lbl-30{fill:#8fd8ff}
 @keyframes blink{50%{opacity:.25}}
 @keyframes glow{50%{transform:scale(1.5);opacity:.1}}
 @keyframes dash{to{stroke-dashoffset:-26}}
@@ -333,6 +333,13 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 .cflip .fb>button.cd{position:absolute;left:50%;top:-58px;transform:translateX(-50%);width:52px;height:52px;min-height:52px;border-radius:50%;background:var(--card2);border:2px solid var(--amber);font-size:26px;z-index:3}
 .cflip .sbtns button{min-width:44px;padding:0 6px}
 .cflip .fb>button.nav{width:52px;height:52px;min-height:52px}
+.prov{fill:#3a2a1c;stroke:#d9b48f;stroke-width:.9;stroke-linejoin:round}
+.us{fill:#262421;stroke:#5c5148;stroke-width:1}
+.lake{fill:#0e2230;stroke:#2e5266;stroke-width:.8}
+.city{fill:#cdb29c}
+.lbl-prov{fill:#e0b48a;font-weight:600;letter-spacing:.08em;opacity:.9}
+.lbl-city{fill:#cdb29c;font-weight:600}
+.lbl-us{fill:#8f8478;font-weight:600;letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -362,10 +369,11 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.7.8"></script>
+<script src="catalog.js?v=0.7.9"></script>
+<script src="geo.js?v=0.7.9"></script>
 <script>
 'use strict';
-const VERSION = '0.7.8';
+const VERSION = '0.7.9';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -776,27 +784,44 @@ document.addEventListener('click', e => {
   const st = foldState(); st['m:' + b.dataset.min] = min; try { localStorage.setItem('wc-fold', JSON.stringify(st)); } catch {}
 });
 const notesBox = (o, id) => `<div class="card notes ${isMin('notes') ? 'min' : ''}">${cardHead('notes', '<h2>📝 Notes & questions</h2>')}<textarea id="${id}" placeholder="Anything to remember, or to ask your trainer…" aria-label="Notes and questions">${esc(o.notes || '')}</textarea></div>`;
+
+/* ⛰️ treadmill climbing: warm-up km × incline % → metres, compared to tall things */
+const HEIGHTS = [['🌊', 'Horseshoe Falls at Niagara', 51], ['🗽', 'Statue of Liberty', 93], ['🕰️', 'Big Ben tower', 96], ['🌉', 'Lions Gate Bridge tower', 111], ['🔺', 'Great Pyramid of Giza', 139],
+  ['🗼', 'Space Needle', 184], ['🌉', 'Golden Gate Bridge tower', 227], ['🗼', 'Eiffel Tower', 330], ['🏙️', 'Empire State Building', 443], ['🗼', 'CN Tower', 553],
+  ['🪨', 'Stawamus Chief', 702], ['🏙️', 'Burj Khalifa', 828], ['⛰️', 'Grouse Mountain', 1231], ['🏔️', 'Mount Baker', 3286], ['🏔️', 'Mount Robson', 3954], ['🏔️', 'Mount Everest', 8849]];
+const climbOf = o => { const k = (o && o.km) || {}; return k.warm && k.warmIncline ? Math.round(k.warm * k.warmIncline * 10) : 0; };
+function climbFacts(m, n = 2) {
+  const ok = HEIGHTS.filter(h => m / h[2] >= 0.2 && m / h[2] <= 60), pool = ok.length ? [...ok] : [HEIGHTS[0]], out = [];
+  while (out.length < n && pool.length) { const [e, name, h] = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; const r = m / h;
+    out.push(r >= 1 ? `${e} ${r >= 10 ? Math.round(r) : Number(r.toFixed(1))}× the ${name}` : `${e} ${Math.round(r * 100)}% of the ${name}`); }
+  return out;
+}
+const climbHTML = (m, label = 'Climbed') => m > 0 ? `<div class="funline" data-climb="${m}" data-clabel="${esc(label)}"><span>⛰️ ${label} ${fmtLb(m)} m ≈ ${climbFacts(m).map(esc).join(' · ')}</span><button class="ghost" data-reclimb aria-label="Show different comparisons">🎲</button></div>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-reclimb]'); if (!b) return; const box = b.closest('[data-climb]'); box.outerHTML = climbHTML(Number(box.dataset.climb), box.dataset.clabel); });
+const climbSince = from => S.history.filter(h => h.date.slice(0, 10) >= from).reduce((a, h) => a + climbOf(h), 0) + (S.active && localISO().slice(0, 10) >= from ? climbOf(S.active) : 0);
 function kmSummary(o) {
   const k = o.km || {}, parts = [];
   if (k.warm != null) parts.push(`${fmtKm(k.warm)} km warm-up`);
   const wd = warmDetails(k); if (wd) parts.push(wd);
+  if (climbOf(o)) parts.push(`⛰️ ${fmtLb(climbOf(o))} m climbed`);
   if (k.gym != null) parts.push(`${fmtKm(k.gym)} km gym`);
   if (k.day != null) parts.push(`${fmtKm(k.day)} km day`);
   return parts.join(' · ');
 }
 function warmxHTML(k) {
   return `<div class="warmx" aria-label="Warm-up details">${WARM_X.map(([f, label, u, , , im]) => `<label class="wx"><span>${label}</span><span class="wxin"><input data-kx="${f}" inputmode="${im}" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} (${u})"><small>${u}</small></span></label>`).join('')}</div>
-    <p class="muted small" style="margin:4px 0 0">Time × speed fills in the warm-up km if it’s empty.</p>`;
+    <p class="muted small" style="margin:4px 0 0">Time × speed fills in the warm-up km if it’s empty. Km × incline = how high you climbed.</p>`;
 }
 function kmCard(o, title) {
   const k = kmOf(o);
   return `<div class="card ${isMin('km') ? 'min' : ''}" data-kmcard>${cardHead('km', `<h2>🚶 ${title}</h2>`)}
     ${KM_FIELDS.map(([f, label]) => `<div class="kmrow"><div><span>${label}</span>${f === 'warm' ? `<select data-kact aria-label="Warm-up activity">${WARM_ACTS.map(a => `<option ${k.warmAct === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
-      <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>${f === 'warm' ? warmxHTML(k) : ''}`).join('')}
+      <div class="step"><button data-kd="-0.1" data-kf="${f}" aria-label="Less ${label}">−</button><input data-kf="${f}" inputmode="decimal" placeholder="–" value="${k[f] != null ? k[f] : ''}" aria-label="${label} km"><button data-kd="0.1" data-kf="${f}" aria-label="More ${label}">+</button><small>km</small></div></div>${f === 'warm' ? warmxHTML(k) + `<div data-climbslot>${climbHTML(climbOf(o))}</div>` : ''}`).join('')}
   </div>`;
 }
-function bindKm(root, o, onSave) {
+function bindKm(root, o, onSave0) {
   const k = kmOf(o);
+  const onSave = () => { onSave0(); const sl = root.querySelector('[data-climbslot]'); if (sl) sl.innerHTML = climbHTML(climbOf(o)); };
   root.querySelectorAll('input[data-kx]').forEach(inp => {
     const [f, label, , lo, hi, im] = WARM_X.find(x => x[0] === inp.dataset.kx);
     inp.onfocus = () => inp.select();
@@ -1285,6 +1310,7 @@ async function finishSession() {
   openSheet(`<h2>Did you do your best today?</h2><p class="muted">${t.done} sets · ${t.reps} reps · ${fmtLb(t.vol)} lb${t.stretchSec ? ' · 🧘 ' + fmtMin(t.stretchSec) + ' stretched' : ''}${kmSummary(S.active) ? '<br>' + kmSummary(S.active) : ''}</p>
     ${(() => { const w = periodStats(localDay(6)).vol + t.vol, m = periodStats(localDay(29)).vol + t.vol;
       return funGrid([{ label: 'Workout', vol: t.vol }, { label: '7 days', vol: w }, { label: '30 days', vol: m }]); })()}
+    ${climbHTML(climbOf(S.active), 'You climbed')}
     ${notesBox(S.active, 'finNotes')}
     <div class="best">
       <button data-best="yes">💪 Yes — I gave it my best</button>
@@ -1667,12 +1693,17 @@ function walkProgress() {
   return { km: cum, reached, pace, start };
 }
 /* SVG route map. Labels are placed so they never overlap each other or the edges. */
-function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260, labelAll = true, forecast = true } = {}) {
+const PROV_LBL = { BC: [[-124, 55.5], [-120.5, 52.6], [-118.6, 50.2], [-123.3, 50.3]], AB: [[-114.5, 55.5], [-113.2, 52.7], [-111.8, 49.6]], SK: [[-106, 55], [-106.5, 52.3], [-103.2, 49.4]], MB: [[-98, 56], [-98.8, 51.6], [-97.5, 50.9]],
+  ON: [[-86, 50.5], [-87.5, 49.6], [-82.5, 48.6], [-79.5, 44.6]], QC: [[-72, 51.5], [-74.5, 47.9], [-70.5, 48.1], [-70.2, 46.1]], NB: [[-66.4, 46.8]], NS: [[-63.2, 45.2]], PE: [[-63.2, 46.5]], NL: [[-61, 53.6]], YT: [[-135.5, 63]], NT: [[-120, 64]], NU: [[-96, 66]] };
+const CITIES = [['Vancouver', -123.12, 49.28], ['Victoria', -123.37, 48.43], ['Edmonton', -113.49, 53.55], ['Saskatoon', -106.67, 52.13], ['Toronto', -79.38, 43.65], ['Fredericton', -66.64, 45.96],
+  ['Charlottetown', -63.13, 46.24], ["St. John's", -52.71, 47.56], ['Whitehorse', -135.06, 60.72], ['Yellowknife', -114.37, 62.45], ['Iqaluit', -68.52, 63.75]];
+function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260, labelAll = true, forecast = true, bounds = null } = {}) {
   const k7 = wp.km + wp.pace * 7, k30 = wp.km + wp.pace * 30, fc = forecast && wp.pace > 0;
   const inRange = ROUTE.filter(r => r[1] >= kmFrom && r[1] <= kmTo);
   const pts = [routeAt(kmFrom), ...inRange.map(r => [r[2], r[3]]), routeAt(kmTo)];
   const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
   let lo0 = Math.min(...lons), lo1 = Math.max(...lons), la0 = Math.min(...lats), la1 = Math.max(...lats);
+  if (bounds) [lo0, lo1, la0, la1] = bounds;
   const cx = Math.cos(50 * Math.PI / 180), pad = 26;
   const latSpan = Math.max(la1 - la0, 0.6);
   const sx = (W - 2 * pad) / Math.max((lo1 - lo0) * cx, 0.5);
@@ -1702,7 +1733,18 @@ function routeSVG(kmFrom, kmTo, wp, { W = 340, ex = 1.6, minH = 150, maxH = 260,
   if (fc && k7 <= kmTo) place('7 days', x7, y7, 'lbl-7', 14);
   if (fc && k30 <= kmTo) place('30 days', x30, y30, 'lbl-30', 14);
   towns.filter(r => labelAll || MAJOR.has(r[0])).sort((a, b) => (MAJOR.has(b[0]) - MAJOR.has(a[0]))).forEach(r => place(r[0], X(r[2]), Y(r[3]), r[1] <= wp.km ? 'lbl-done' : 'lbl-next', 14));
+  // provinces, then other cities, only where they fit
+  const full = !!bounds, ptsIn = (x, y) => x > 4 && x < W - 4 && y > 4 && y < H - 4;
+  if (typeof GEO !== 'undefined') GEO.p.forEach(([code, name]) => { for (const [lo, la] of PROV_LBL[code] || []) { const x = X(lo), y = Y(la); if (!ptsIn(x, y)) continue;
+    const t = full ? code : name, w = t.length * 12 * 0.6, h = 14; if (fits(x - w / 2, y - h / 2, w, h)) { boxes.push([x - w / 2, y - h / 2, w, h]); labels.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="lbl-prov" font-size="12" text-anchor="middle">${esc(t)}</text>`); break; } } });
+  for (const [lo, la] of [[-100, 46.5], [-112, 45.5], [-88, 44], [-118, 47.5], [-76, 43.6], [(lo0 + lo1) / 2, 48.3], [(lo0 + lo1) / 2 + 1.5, 48.3]]) { const x = X(lo), y = Y(la), w = 30, h = 14; if (ptsIn(x, y) && fits(x - w / 2, y - h / 2, w, h)) { boxes.push([x - w / 2, y - h / 2, w, h]); labels.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="lbl-us" font-size="12" text-anchor="middle">USA</text>`); break; } }
+  const cityDots = [];
+  CITIES.forEach(([n, lo, la]) => { const x = X(lo), y = Y(la); if (!ptsIn(x, y) || !fits(x - 4, y - 4, 8, 8)) return; const nb = boxes.length; boxes.push([x - 4, y - 4, 8, 8]);
+    if (place(n, x, y, 'lbl-city', 12)) cityDots.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="city"/>`); else boxes.length = nb; });
+  const ring = r => { let d = ''; for (let k = 0; k < r.length; k += 2) d += (k ? 'L' : 'M') + X(r[k] / 100).toFixed(1) + ',' + Y(r[k + 1] / 100).toFixed(1); return d + 'Z'; };
+  const geo = typeof GEO === 'undefined' ? '' : `<path class="us" d="${GEO.us.map(ring).join('')}"/>${GEO.p.map(([c, n, rs]) => `<path class="prov" d="${rs.map(ring).join('')}"><title>${esc(n)}</title></path>`).join('')}<path class="lake" d="${GEO.lk.map(ring).join('')}"/>`;
   return `<svg class="routemap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map">
+    ${geo}${cityDots.join('')}
     <polyline points="${line(kmFrom, kmTo)}" class="rt-all"/>
     <polyline points="${line(kmFrom, Math.min(wp.km, kmTo))}" class="rt-done"/>
     ${fc ? `<polyline points="${line(Math.min(wp.km, kmTo), Math.min(k30, kmTo))}" class="rt-30"/><polyline points="${line(Math.min(wp.km, kmTo), Math.min(k7, kmTo))}" class="rt-7"/>` : ''}
@@ -1722,7 +1764,7 @@ function renderMap() {
     <div class="card"><div class="big">${fmtKm(Math.round(wp.km))} km</div><p class="muted small">walked since ${fmtDate(wp.start + 'T12:00')} · ${fmtKm(Math.round(wp.pace * 10) / 10)} km/day lately</p>
       <h3>Close-up</h3>${routeSVG(Math.max(0, wp.km - 350), Math.min(end, Math.max(wp.km + 450, k30 + 120)), wp, { minH: 190 })}
       <div class="legend"><span><i class="lg-done"></i>Walked</span><span><i class="lg-7"></i>Next 7 days</span><span><i class="lg-30"></i>Next 30 days</span></div></div>
-    <div class="card"><h3 style="margin-top:0">Across Canada</h3>${routeSVG(0, end, wp, { ex: 1.5, minH: 130, maxH: 190, labelAll: false, forecast: false })}
+    <div class="card"><h3 style="margin-top:0">Across Canada</h3>${routeSVG(0, end, wp, { ex: 1.25, minH: 130, maxH: 300, labelAll: false, forecast: false, bounds: [-141, -52, 41.5, 70] })}
       <div class="bar" style="height:12px;margin-top:6px"><i style="width:${Math.min(100, wp.km / end * 100)}%"></i></div>
       <p class="small">${Math.round(wp.km / end * 100)}% of the way to Halifax (${fmtKm(end)} km)</p></div>
     <div class="card"><h3 style="margin-top:0">🔮 At your current pace</h3>
@@ -1779,6 +1821,11 @@ function renderDash() {
         <div><b>${avg30}</b><span>km/day, 30 days</span></div><div><b>${best ? fmtKm(Math.round(allKm[best] * 10) / 10) : '–'}</b><span>best day${best ? ', ' + new Date(best + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</span></div></div>
       <p class="muted small">${walkTo ? `Samsung Health data up to ${fmtDate(walkTo + 'T12:00')}.` : 'No Samsung Health data yet. Days use the km from your workouts.'}</p>
       ${importButton()}`)}
+    ${(() => { const c7 = climbSince(localDay(6)), c30 = climbSince(localDay(29)), cAll = climbSince('0000');
+      return fold('climb', '⛰️ Treadmill climbing', cAll ? `${fmtLb(c30)} m in 30 days` : 'Add incline to your warm-up',
+      cAll ? `<div class="stats"><div><b>${fmtLb(c7)} m</b><span>7 days</span></div><div><b>${fmtLb(c30)} m</b><span>30 days</span></div><div><b>${fmtLb(cAll)} m</b><span>all-time</span></div></div>
+        ${climbHTML(c30, '30 days:')}${climbHTML(cAll, 'All-time:')}<p class="muted small">Warm-up km × treadmill incline %. 1 km at 5% = 50 m up.</p>`
+      : '<p class="muted">Log your warm-up km and treadmill incline on the 🚶 Warm-up page, and your climbing shows up here, compared with towers, bridges and mountains.</p>'); })()}
     ${fold('lift', '🏋️ Lifting', `${fmtLb(p30.vol)} lb in 30 days · ${p30.n} workout${p30.n === 1 ? '' : 's'}`,
       `<div class="stats four"><div><b>${p7.n}</b><span>workouts, 7 days</span></div><div><b>${p30.n}</b><span>workouts, 30 days</span></div>
         <div><b>${fmtLb(p30.vol)}</b><span>lb, 30 days</span></div><div><b>${fmtLb(all.vol)}</b><span>lb all-time</span></div></div>
