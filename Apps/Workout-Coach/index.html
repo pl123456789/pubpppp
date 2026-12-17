@@ -348,6 +348,7 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 .pacts{display:flex;gap:6px;align-items:center}
 .pacts a{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;text-decoration:none}
 .pacts button{min-height:44px}.pacts .danger{min-width:44px;padding:0 8px}
+.sickrow{gap:8px}.sickrow button{flex:1;min-height:48px;font-size:15px}
 </style>
 </head>
 <body>
@@ -377,11 +378,11 @@ body.right .set.shut{grid-template-columns:minmax(0,1fr) 56px}
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="ask" class="modal" hidden style="z-index:40"><div class="sheet"><p id="askMsg" style="font-size:18px"></p><div class="row acts" style="margin-top:14px"><button id="askNo">Cancel</button><button class="primary" id="askYes">Yes</button></div></div></div>
 <div id="toast" class="toast" hidden></div>
-<script src="catalog.js?v=0.8.0"></script>
-<script src="geo.js?v=0.8.0"></script>
+<script src="catalog.js?v=0.8.1"></script>
+<script src="geo.js?v=0.8.1"></script>
 <script>
 'use strict';
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 
 /* ---------- Exercise types & volume ----------
    paired:     two dumbbells, weight entered per dumbbell, one rep = both arms  -> w x r x 2
@@ -1635,21 +1636,28 @@ const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12
 const addDays = (d, n) => new Date(new Date(d + 'T12:00').getTime() + n * 864e5).toISOString().slice(0, 10);
 const niceDay = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
 /* Schedule streak: workouts on plan (every N days). Planned rest days never break it; only going past the due day does. */
+/* 🤒 sick days freeze streaks: they don't break a streak and don't count toward it */
+const sickDays = () => new Set(S.settings.sick || []);
+const sickBetween = (a, b) => { const sk = sickDays(); let n = 0; for (const d of sk) if (d > a && d <= b) n++; return n; };   // sick days after a, up to and including b
+document.addEventListener('click', async e => { const b = e.target.closest('[data-sick]'); if (!b) return; const d = b.dataset.sick, sk = sickDays();
+  if (sk.has(d)) sk.delete(d); else sk.add(d); S.settings.sick = [...sk].sort().filter(x => x >= localDay(400)); await save('settings');
+  toast(sk.has(d) ? '🤒 Marked sick. Your streaks are frozen, rest up' : 'Sick day removed'); keepScroll(render); });
 function schedule() {
   const N = S.settings.everyDays || 2, today = localDay(0);
   const dates = [...new Set(S.history.map(h => h.date.slice(0, 10)))].sort();
   if (!dates.length) return { N, streak: 0, best: 0, type: 'workout', due: today, dates };
   let run = 1, best = 1;
-  for (let k = 1; k < dates.length; k++) { run = dayDiff(dates[k - 1], dates[k]) <= N ? run + 1 : 1; best = Math.max(best, run); }
-  const last = dates.at(-1), since = dayDiff(last, today), alive = since <= N;
-  const due = addDays(last, N);
-  const type = last === today ? 'done' : since >= N ? (alive ? 'workout' : 'missed') : 'rest';
+  for (let k = 1; k < dates.length; k++) { run = dayDiff(dates[k - 1], dates[k]) - sickBetween(dates[k - 1], addDays(dates[k], -1)) <= N ? run + 1 : 1; best = Math.max(best, run); }
+  const last = dates.at(-1), sick = sickBetween(last, today), since = dayDiff(last, today) - sick, alive = since <= N;
+  const due = addDays(last, N + sick);
+  const type = last === today ? 'done' : sickDays().has(today) ? 'sick' : since >= N ? (alive ? 'workout' : 'missed') : 'rest';
   return { N, streak: alive ? run : 0, best, type, due, last, since, dates };
 }
 function walkStreak(minKm, minSteps) {
-  const allKm = kmByDay('0000'); let n = 0, started = false;
+  const allKm = kmByDay('0000'), sk = sickDays(); let n = 0, started = false;
   for (let b = 0; b < 4000; b++) {
     const d = localDay(b), km = allKm[d], steps = S.walk[d]?.steps;
+    if (sk.has(d)) { const hitS = minSteps ? (steps || 0) >= minSteps : (km || 0) >= minKm; if (hitS) { n++; started = true; } continue; }   // sick: frozen (counts only if you hit it anyway)
     if (km === undefined && steps === undefined && !started) continue;
     started = true;
     const hit = minSteps ? (steps || 0) >= minSteps : (km || 0) >= minKm;
@@ -1667,13 +1675,15 @@ function goalsHTML(full) {
     done: ['✅', 'Workout done today', `Schedule streak <b>${sc.streak}</b>. Next one ${niceDay(addDays(today, sc.N))}.`],
     workout: ['💪', 'Workout day', sc.streak ? `Keep your schedule streak alive: <b>${sc.streak}</b> → ${sc.streak + 1}` : 'Start your schedule streak today.'],
     rest: ['😌', 'Rest day', `Recovery is part of the plan. Streak <b>${sc.streak}</b> is safe. Next workout ${niceDay(sc.due)}.`],
+    sick: ['🤒', 'Sick day', `Rest up. Your streaks are frozen today: schedule streak <b>${sc.streak}</b> and walking streaks are safe.`],
     missed: ['🌱', 'Fresh start', `Your last workout was ${sc.since} days ago. Today starts a new streak. No guilt.`]
   }[sc.type];
   const ws = walkStreak(goal), ss = walkStreak(0, 10000);
   const rest30 = Object.entries(kmByDay(localDay(29))).filter(([d, km]) => km >= goal && !sc.dates.includes(d)).length;
   const today_ = `<div class="goal-today"><span class="ico">${head[0]}</span><div><b style="font-size:20px">${head[1]}</b><div class="small">${head[2]}</div></div></div>
     <div style="margin-top:10px"><div class="between small"><span>👟 Walk ${goal} km today</span><b>${fmtKm(Math.round(kmToday * 10) / 10)} / ${goal}</b></div><div class="prog"><i style="width:${Math.min(100, kmToday / goal * 100)}%"></i></div></div>
-    <div><div class="between small"><span>🗓️ Workouts, last 7 days</span><b>${wk} / ${wkTarget}</b></div><div class="prog"><i style="width:${Math.min(100, wk / wkTarget * 100)}%"></i></div></div>`;
+    <div><div class="between small"><span>🗓️ Workouts, last 7 days</span><b>${wk} / ${wkTarget}</b></div><div class="prog"><i style="width:${Math.min(100, wk / wkTarget * 100)}%"></i></div></div>
+    <div class="row sickrow" style="margin-top:10px">${[[today, 'today'], [localDay(1), 'yesterday']].map(([d, l]) => `<button class="${sickDays().has(d) ? 'primary' : 'ghost'}" data-sick="${d}" aria-pressed="${sickDays().has(d)}">🤒 ${sickDays().has(d) ? `Sick ${l} ✓` : `Sick ${l}?`}</button>`).join('')}</div>`;
   if (!full) return `<div class="card ${isMin('goals') ? 'min' : ''}">${cardHead('goals', `<h2>🎯 Today</h2>`, `<span class="muted small">${head[0]} ${head[1]}</span>`)}<div>${today_}</div></div>`;
   const lbAll = periodStats('0000').vol, nW = S.history.length;
   const m = [['🏋️', 'lb lifted all-time', lbAll, MILES.lb, x => fmtLb(x)], ['📅', 'workouts', nW, MILES.workouts, x => x], ['🔥', 'workouts in a row on schedule', sc.best, MILES.streak, x => x]];
@@ -1681,6 +1691,7 @@ function goalsHTML(full) {
   return fold('goals', '🎯 Goals', `streak ${sc.streak} · best ${sc.best} · ${earned.length} badge${earned.length === 1 ? '' : 's'}`, `
     <div class="stats four" style="margin-top:12px"><div><b>${sc.streak}</b><span>schedule streak (every ${sc.N === 2 ? 'other' : sc.N} day${sc.N === 2 ? '' : 's'})</span></div><div><b>${sc.best}</b><span>best schedule streak</span></div>
       <div><b>${ws}</b><span>day ${goal} km streak</span></div><div><b>${ss}</b><span>day 10k-steps streak</span></div></div>
+    ${(() => { const s30 = [...sickDays()].filter(d => d >= localDay(29)); return s30.length ? `<p class="small" style="margin-top:10px">🤒 <b>${s30.length}</b> sick day${s30.length === 1 ? '' : 's'} in 30 days (${s30.map(niceDay).join(', ')}). Streaks were frozen, not broken.</p>` : ''; })()}
     <p class="small" style="margin-top:10px">😌 <b>${rest30}</b> active rest day${rest30 === 1 ? '' : 's'} in 30 days (a rest day where you still walked ${goal} km).</p>
     <h3>Next up</h3>
     ${m.map(([e, label, v, list, f]) => { const x = nextMile(list, v); return x.nx ? `<div class="between small"><span>${e} ${f(x.nx)} ${label}</span><b>${f(v)}</b></div><div class="prog"><i style="width:${Math.min(100, (v - x.prev) / (x.nx - x.prev) * 100)}%"></i></div>` : ''; }).join('')}
@@ -1853,7 +1864,7 @@ function renderDash() {
     ${fold('walk', '👟 Walking', `Today ${todayKm} · ${avg30} km/day lately`,
       `<div class="tot"><span></span><span class="h">Today</span><span class="h">7 days</span><span class="h">30 days</span>
         <span class="l">km</span><b class="g">${fmtKm(Math.round((allKm[today] || 0) * 10) / 10)}</b><b class="g">${fmtKm(Math.round(sum(km7)))}</b><b class="g">${fmtKm(Math.round(sum(km30)))}</b>
-        <span class="l">steps</span><b>${tw ? tw.steps.toLocaleString('en-CA') : '–'}</b><b>${fmtLb(Object.keys(km7).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b><b>${fmtLb(Object.keys(km30).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b></div>
+        <span class="l">steps</span><b>${tw && tw.steps != null ? tw.steps.toLocaleString('en-CA') : '–'}</b><b>${fmtLb(Object.keys(km7).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b><b>${fmtLb(Object.keys(km30).reduce((a, d) => a + (S.walk[d]?.steps || 0), 0))}</b></div>
       ${bars(last14, Math.max(goal * 1.3, ...last14.map(x => x.v)), goal)}
       <div class="stats four" style="margin-top:10px"><div><b>${hit30}/30</b><span>days at ${goal} km+</span></div><div><b>${streak}</b><span>day ${goal} km streak</span></div>
         <div><b>${avg30}</b><span>km/day, 30 days</span></div><div><b>${best ? fmtKm(Math.round(allKm[best] * 10) / 10) : '–'}</b><span>best day${best ? ', ' + new Date(best + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</span></div></div>

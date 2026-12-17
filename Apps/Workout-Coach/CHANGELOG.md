@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.1 — 17 Dec 2026 — Sick days freeze streaks
+- 🤒 Sick today? / Sick yesterday? buttons on the 🎯 Today goals card. A sick day doesn't break your schedule streak or your walking streaks, and doesn't count toward them (unless you hit the walking goal anyway). Your next workout day moves out by the sick days.
+- Goals shows how many sick days you've had in the last 30 days.
+
 ## v0.8.0 — 16 Dec 2026 — Save a workout as a routine
 - 💾 Save as new routine: on today's workout (below Notes) and on any past workout (History → ✏️ Edit). It keeps the same exercises, number of sets, weight and reps; you pick the name.
 - Add exercise is now folders: big rows for 🏋️ Free weights, ⚙️ Machines, 🤸 Bodyweight, 🧘 Stretching (and ⭐ Mine), then body part, then exercises. A path at the top (Add / Free weights / Chest /) takes you back; search still works from anywhere.
