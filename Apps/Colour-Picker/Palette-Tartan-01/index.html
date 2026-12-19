@@ -855,7 +855,8 @@ document.addEventListener('keydown',e=>{if(typing(e)||document.body.dataset.scre
 
 drawSound();
 if(thumb){setThumb(thumb);show('start')}else{setThumb('right');show('thumb')}
-{const h=location.hash;if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st,tt:decodeFriend.tt})}catch(e){toast('That card link didn\'t work')}}}
+{const h=location.hash;if(h.startsWith('#p=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));player='me';store.me={lib:LIB,game:ids.slice(),user:ids.slice(),untested:[],full:false,battles:0,at:Date.now(),style:(store.me||{}).style,from:'blaster'};save();try{history.replaceState(null,'',location.pathname)}catch(e){}if(!thumb)setThumb('right');results()}catch(e){toast('Those colours didn\'t come through. Play a round here instead!')}}
+if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st,tt:decodeFriend.tt})}catch(e){toast('That card link didn\'t work')}}}
 }
 </script>
 </body>

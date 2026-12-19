@@ -264,6 +264,7 @@ function loop(ts){if(!running)return;const dt=Math.min(.05,(ts-last)/1000);last=
  requestAnimationFrame(loop)}
 
 /* ---------- results ---------- */
+function tartanLink(R){const ids=R.slice(0,10).map(c=>c.id);if(!ids.length)return '../Palette-Tartan-01/';return '../Palette-Tartan-01/#p='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:'cw-lib-v2',r:ids})))))}
 function results(){show('res');const ranked=COLS.filter(c=>(score[c.id]||0)>0).sort((a,b)=>score[b.id]-score[a.id]),top=ranked.slice(0,6);
  const bl=Object.keys(blasted).sort((a,b)=>blasted[b]-blasted[a]).slice(0,6).map(id=>CI[id]);
  const rr=shapeSeen.r?shapeCaught.r/shapeSeen.r:0,rg=shapeSeen.g?shapeCaught.g/shapeSeen.g:0;
@@ -272,7 +273,7 @@ function results(){show('res');const ranked=COLS.filter(c=>(score[c.id]||0)>0).s
  $('#resBody').innerHTML=`<h1 class="out">Nice one!</h1><p class="sub">Here are the colours you love.</p>
  ${top.length?`<h2 class="sec">Your palette</h2><div class="pstrip">${top.map(c=>`<div style="background:${c.h};color:${lum(c.h)>.35?'#141414':'#fff'}">${esc(c.n)}</div>`).join('')}</div>`:'<p class="sub">You didn’t catch any. Tough crowd! Try again and tap the ones that make you smile.</p>'}
  ${bl.length?`<h2 class="sec">Left to crash 💥</h2><div class="blasted">${bl.map(c=>`<span><i style="background:${c.h}"></i>${esc(c.n)}</span>`).join('')}</div>`:''}
- <div class="big"><button class="btn" id="rShare">Share my palette</button><a class="btn ghost" href="../Palette-Tartan-01/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Make my tartan &amp; style card</a><button class="btn ghost" id="rAgain">Play again</button></div>`;
+ <div class="big"><button class="btn" id="rShare">Share my palette</button><a class="btn ghost" id="rTartan" href="${tartanLink(ranked)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Make my tartan &amp; style card</a><button class="btn ghost" id="rAgain">Play again</button></div>`;
  $('#rAgain').onclick=()=>{unlock();startGame()};
  $('#rShare').onclick=async()=>{const txt=`My Colour Blaster palette 🎨💥 ${top.map(c=>c.n).join(', ')}`,url=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'Colour Blaster',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+' '+url);toast('Copied')}catch(e){toast('Couldn’t copy here')}}}
