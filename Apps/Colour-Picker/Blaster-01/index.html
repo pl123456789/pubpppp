@@ -53,7 +53,7 @@ h1,h2{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
     <div><i>👎</i><span>Leave the ones you don't<small>They hit the ground, say NO and blow up.</small></span></div>
   </div>
   <p class="tip"><b>☀️ For true colours:</b> brightness up (about ¾), night filters off (Night Shift, Eye comfort, Night Light).</p>
-  <div class="thumbs" role="group" aria-label="Speed">Speed: <button data-sp="slow">Slow</button><button data-sp="normal">Normal</button><button data-sp="fast">Fast</button></div>
+  <div class="thumbs spdrow" role="group" aria-label="Speed">Speed: <button data-sp="slow">Slow</button><button data-sp="normal">Normal</button><button data-sp="fast">Fast</button><button data-sp="turbo" class="turbo">⚡ Turbo</button></div>
   <div class="thumbs" role="group" aria-label="Which thumb do you use?">Thumb: <button data-th="left">Left</button><button data-th="right">Right</button></div>
   <button class="btn" id="go" style="width:min(340px,100%)">Start</button>
 </section>
@@ -112,7 +112,8 @@ body:not([data-screen=play]) .dock{display:none}
 .spd button{width:48px;height:44px;display:grid;place-items:center}.spd button:disabled{opacity:.25}
 .spd svg{width:14px;height:14px;fill:var(--ink)}
 .spm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0}
-.spm span{display:flex;flex-direction:column-reverse;gap:3px}.spm i{width:12px;height:4px;border-radius:2px;background:var(--line)}.spm i.on{background:var(--ink)}
+.spm span{display:flex;flex-direction:column-reverse;gap:3px}.spm i{width:12px;height:4px;border-radius:2px;background:var(--line)}.spm i.on{background:var(--ink)}.spm i.tb{width:14px;height:6px}.spm i.tb.on{background:#ff7a00;box-shadow:0 0 6px #ff7a00}
+.spdrow{flex-wrap:wrap;justify-content:center;max-width:340px;row-gap:8px}.spdrow button{padding:0 14px}button.turbo{color:#c2410c}button.turbo[aria-pressed=true]{background:#ff7a00;color:#fff;box-shadow:0 0 12px rgba(255,122,0,.6)}
 .spm small{font-size:10px;font-weight:900;letter-spacing:.02em;color:var(--soft)}.db svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .flip{display:flex;border-radius:99px;background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
 .flip button{width:30px;height:44px;display:grid;place-items:center;color:var(--soft)}
@@ -165,9 +166,9 @@ const sfx={
  wave(){if(muted||!ac)return;const t=ac.currentTime;[392,523,659,784,659,1046].forEach((f,i)=>tone(f,t+i*.09,.12,'square',.1))}};
 
 /* ---------- speed: slow / normal / fast ---------- */
-const SP={vslow:.45,slow:.65,normal:1,fast:1.45,vfast:1.9},SPN={vslow:'Very slow',slow:'Slow',normal:'Normal',fast:'Fast',vfast:'Very fast'},SPO=Object.keys(SP);let spd='normal';try{spd=localStorage.getItem('cb-speed')||'normal'}catch(e){}if(!SP[spd])spd='normal';
+const SP={vslow:.45,slow:.65,normal:1,fast:1.45,vfast:1.9,turbo:3},SPN={vslow:'Very slow',slow:'Slow',normal:'Normal',fast:'Fast',vfast:'Very fast',turbo:'⚡ TURBO ⚡'},SPO=Object.keys(SP);let spd='normal';try{spd=localStorage.getItem('cb-speed')||'normal'}catch(e){}if(!SP[spd])spd='normal';
 function setSpeed(v){const old=SP[spd];spd=v;$$('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===v));try{localStorage.setItem('cb-speed',v)}catch(e){}
- for(const p of pieces)p.vy*=SP[v]/old;const k=SPO.indexOf(v);$('#spDots').innerHTML=SPO.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#spUp').disabled=k===SPO.length-1;$('#spDn').disabled=k===0;$('#dSpeed').setAttribute('aria-label','Speed: '+SPN[v])}
+ for(const p of pieces)p.vy*=SP[v]/old;const k=SPO.indexOf(v);$('#spDots').innerHTML=SPO.map((_,i)=>`<i class="${i<=k?'on':''}${i===5?' tb':''}"></i>`).join('');$('#spUp').disabled=k===SPO.length-1;$('#spDn').disabled=k===0;$('#dSpeed').setAttribute('aria-label','Speed: '+SPN[v])}
 $$('[data-sp]').forEach(b=>b.onclick=()=>setSpeed(b.dataset.sp));
 const stepSpeed=d=>{const k=Math.max(0,Math.min(SPO.length-1,SPO.indexOf(spd)+d));setSpeed(SPO[k]);toast(SPN[spd])};$('#spUp').onclick=()=>stepSpeed(1);$('#spDn').onclick=()=>stepSpeed(-1);
 /* ---------- screens ---------- */
@@ -244,7 +245,7 @@ function drawShip(){return;drawRing();const [sx,sy]=shipXY();if(aim){lock=lockOn
  cx.fillStyle=getComputedStyle(document.body).color;cx.fill();cx.restore();cx.beginPath();cx.arc(sx,sy,34,0,Math.PI*2);cx.strokeStyle='rgba(128,128,128,.35)';cx.lineWidth=2;cx.stroke();if(!aim)shipA+=(-Math.PI/2-shipA)*.04}
 function loop(ts){if(!running)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;
  if(!document.hidden&&!paused){
-  spawnT-=dt;if(queue.length&&spawnT<=0&&pieces.length<3){spawn();spawnT=Math.max(1.2,1.9-Math.min(wi,2)*.25-(encore?.3:0))/SP[spd]}
+  spawnT-=dt;if(queue.length&&spawnT<=0&&pieces.length<(spd==='turbo'?5:3)){spawn();spawnT=Math.max(1.2,1.9-Math.min(wi,2)*.25-(encore?.3:0))/SP[spd]}
   for(const p of pieces.slice()){p.y+=p.vy*dt;p.rot+=p.vr*dt;if(p.y+p.r*.6>H-46){pieces.splice(pieces.indexOf(p),1);score[p.c.id]=(score[p.c.id]||0)-(encore?2:1);blasted[p.c.id]=(blasted[p.c.id]||0)+1;sfx.blast();done++;boom(p,'NO');if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}}
   if(!queue.length&&!pieces.length){wi++;if(encore)wi=999;nextWave()}}
  cx.clearRect(0,0,W,H);cx.fillStyle='rgba(128,128,128,.18)';cx.fillRect(0,H-46,W,46);
