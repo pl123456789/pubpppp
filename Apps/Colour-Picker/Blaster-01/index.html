@@ -86,6 +86,7 @@ body.left .acts{flex-direction:row-reverse}
 <style>
 #res{display:none;overflow:auto}#res.on{display:block}
 .wrap{max-width:560px;margin:0 auto;padding-bottom:40px}
+#res .again{display:block;margin:22px auto 0;font-weight:800;font-size:17px;text-decoration:underline;text-underline-offset:4px;color:var(--ink);background:none;min-height:44px}
 #res h1{font-size:clamp(40px,12vw,64px);margin-top:6px}
 .sub{color:var(--soft);font-size:17px;margin:6px 0 0}
 h2.sec{font-size:22px;margin:28px 0 8px}
@@ -265,19 +266,22 @@ function loop(ts){if(!running)return;const dt=Math.min(.05,(ts-last)/1000);last=
  requestAnimationFrame(loop)}
 
 /* ---------- results ---------- */
-function tartanLink(R){const ids=R.slice(0,10).map(c=>c.id);if(!ids.length)return '../Palette-Tartan-01/';return '../Palette-Tartan-01/#p='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:'cw-lib-v2',r:ids})))))}
+function tartanLink(R,to){const ids=R.slice(0,10).map(c=>c.id);if(!ids.length)return '../Palette-Tartan-01/';return '../Palette-Tartan-01/#p='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({v:3,lib:'cw-lib-v2',r:ids})))))+(to?'&to='+to:'')}
 function results(){show('res');const ranked=COLS.filter(c=>(score[c.id]||0)>0).sort((a,b)=>score[b.id]-score[a.id]),top=ranked.slice(0,6);
  const bl=Object.keys(blasted).sort((a,b)=>blasted[b]-blasted[a]).slice(0,6).map(id=>CI[id]);
  const rr=shapeSeen.r?shapeCaught.r/shapeSeen.r:0,rg=shapeSeen.g?shapeCaught.g/shapeSeen.g:0;
  const shapeMsg=shapeSeen.r<3||shapeSeen.g<3?'':Math.abs(rr-rg)<.12?'Shapes don’t sway you. Pure colour person.':rr>rg?'You go for round, soft, organic shapes.':'You go for sharp, geometric shapes.';
  try{localStorage.setItem('cb-last',JSON.stringify(top.map(c=>c.id)))}catch(e){}
- $('#resBody').innerHTML=`<h1 class="out">Nice one!</h1><p class="sub">Here are the colours you love.</p>
- ${top.length?`<h2 class="sec">Your palette</h2><div class="pstrip">${top.map(c=>`<div style="background:${c.h};color:${lum(c.h)>.35?'#141414':'#fff'}">${esc(c.n)}</div>`).join('')}</div>`:'<p class="sub">You didn’t catch any. Tough crowd! Try again and tap the ones that make you smile.</p>'}
- ${bl.length?`<h2 class="sec">Left to crash 💥</h2><div class="blasted">${bl.map(c=>`<span><i style="background:${c.h}"></i>${esc(c.n)}</span>`).join('')}</div>`:''}
- <div class="big"><button class="btn" id="rShare">Share my palette</button><a class="btn ghost" id="rTartan" href="${tartanLink(ranked)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Make my tartan &amp; style card</a><button class="btn ghost" id="rAgain">Play again</button></div>`;
- $('#rAgain').onclick=()=>{unlock();startGame()};
- $('#rShare').onclick=async()=>{const txt=`My Colour Blaster palette 🎨💥 ${top.map(c=>c.n).join(', ')}`,url=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'Colour Blaster',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(txt+' '+url);toast('Copied')}catch(e){toast('Couldn’t copy here')}}}
+ $('#resBody').innerHTML=top.length?`<h1 class="out" style="margin-bottom:18px">Your colours!</h1>
+ <div class="pstrip">${top.map(c=>`<div style="background:${c.h};color:${lum(c.h)>.35?'#141414':'#fff'}">${esc(c.n)}</div>`).join('')}</div>
+ <div class="big">
+  <a class="btn" href="${tartanLink(ranked,'style')}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">👕 Add my clothes &amp; sizes</a>
+  <a class="btn" href="${tartanLink(ranked,'card')}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">📤 Send my colours</a>
+  <a class="btn ghost" href="${tartanLink(ranked,'tmk')}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧵 Make a tartan</a>
+ </div>
+ <button class="again" id="rAgain">↺ Play again</button>`
+ :`<h1 class="out">Tough crowd!</h1><p class="sub">You didn’t catch any. Try again and tap the ones that make you smile.</p><div class="big"><button class="btn" id="rAgain">↺ Play again</button></div>`;
+ $('#rAgain').onclick=()=>{unlock();startGame()};}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
 window.__cb={get pieces(){return pieces.map(p=>({x:p.x,y:p.y,vy:p.vy,id:p.c.id}))},get ship(){return shipXY()},get blasts(){return Object.values(blasted).reduce((a,b)=>a+b,0)}};

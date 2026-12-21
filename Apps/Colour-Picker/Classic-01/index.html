@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Colour War: Classic</title>
+<meta name="description" content="A quick, fun game that finds your favourite colours, makes your own tartan, and shares your style and sizes.">
+<meta property="og:title" content="Colour War">
+<meta property="og:description" content="Find your colours. Make your tartan. Share your style &amp; sizes.">
+<meta property="og:image" content="https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/Classic-01/"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +264,9 @@ body[data-screen=style] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 .picks span{font-weight:900;font-size:14px;line-height:1.2}.picks em{display:inline-block;white-space:nowrap;font-style:normal;font-weight:900;font-size:13px;margin-top:4px;padding:2px 8px;border-radius:99px;box-shadow:inset 0 0 0 2.5px var(--ink)}.picks small{display:block;font-weight:700;font-size:13px;color:var(--soft)}
 .lines{margin:10px 0 0;padding-left:20px;line-height:1.7}
 .sub3{font-size:19px;font-weight:900;margin:20px 0 6px}
+.tech{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}.tech summary{font-weight:900;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.cvbar .two2 .btn{min-height:44px;box-shadow:none;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:4px}.cvbar .two2{gap:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three .btn{min-height:48px;font-size:16px;padding:0 6px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .cvbar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:22px;display:grid;gap:10px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.25)}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body[data-screen=cardv] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
@@ -614,7 +624,7 @@ function results(){show('res');const p=store[player],body=$('#resBody');
   else if(a==='css')copy(`:root {\n`+R.map((c,i)=>`  --colour-${i+1}-${c.id}: ${c.h}; /* ${c.n}${c.std?'':' (studio shade)'} */`).join('\n')+`\n}`);
   else if(a==='json')copy(passport());
   else if(a==='sheet')openSheet(b);
-  else if(a==='card')showCard();else if(a==='copycard')copy(cardText(PN[player],top5,p.style));else if(a==='editstyle')showStyle();
+  else if(a==='card')showCard();else if(a==='copycard')copy(cardText('My',top5,p.style));else if(a==='editstyle')showStyle();
   else if(a==='reset'){p.user=p.game.slice();save();results();toast('Back to game order')}
   else if(a==='share')copy((p.style?cardText(PN[player],top5,p.style):list('My Colour War favourites:',top5))+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style)}`);
   else if(a==='load'){try{store.imported=decodeFriend($('#paste').value);store.importedStyle=decodeFriend.st||null;save();const y=scrollY;results();scrollTo(0,y);toast('Their colours are in')}catch(e){toast(e==='old'?'That code is from an older version. Ask them to play again.':'That code or file didn\'t work')}}});
@@ -624,7 +634,7 @@ function results(){show('res');const p=store[player],body=$('#resBody');
   body.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b))}
 }
 /* a chunky paint-strip: one full-width band per colour, name and hex printed on it */
-function strip(cols){return `<div class="pstrip">${cols.map((c,i)=>`<button data-lens="${c.id}" style="background:${c.h};color:${inkOn(c.h)}" aria-label="${i+1}. ${esc(c.n)}, show full screen"><b>${i+1}. ${esc(c.n)}</b><span>${c.h}</span></button>`).join('')}</div>`}
+function strip(cols,plain){return `<div class="pstrip">${cols.map((c,i)=>`<button data-lens="${c.id}" style="background:${c.h};color:${inkOn(c.h)}" aria-label="${i+1}. ${esc(c.n)}, show full screen"><b>${i+1}. ${esc(c.n)}</b>${plain?'':`<span>${c.h}</span>`}</button>`).join('')}</div>`}
 /* ---------- size & style: sizes live under each category; then a share page anyone can open ---------- */
 const TEE='M22 10l-12 6-6 12 8 4 4-6v28h32V26l4 6 8-4-6-12-12-6',LONG='M22 10l-12 6-6 34h8l4-24v28h32V26l4 24h8l-6-34-12-6';
 const ART={
@@ -647,7 +657,7 @@ let draft=null;
 function showStyle(){const p=store[player];draft=cleanStyle(p.style)||{s:[],z:{sz:{}}};show('style');drawStyle()}
 function drawStyle(){const d=draft,z=d.z;
  const sizeRow=k=>`<p class="lab">Size</p><div class="chips">${SIZES.map(x=>`<button data-sz="${k}" data-v="${x}" aria-pressed="${z.sz[k]===x}">${x}</button>`).join('')}</div>`;
- $('#styleBody').innerHTML=`<div class="sg"><h2>Your first name</h2><p class="note">Optional. It goes on your card, so people know whose it is.</p><input type="text" id="nm" maxlength="20" placeholder="e.g. Teresa" value="${esc(z.nm||'')}"></div>`
+ $('#styleBody').innerHTML=``
  +STYLE.map(([g,o,k])=>`<div class="sg"><h2>${g}</h2><div class="tiles">${o.map(([id,l])=>`<button class="st" data-st="${id}" aria-pressed="${d.s.includes(id)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg>${l}</button>`).join('')}</div>${k?sizeRow(k):''}</div>`).join('')
  +`<div class="sg"><h2>Shoes</h2><div class="row2"><select id="shSys" aria-label="Shoe size system"><option value="">System</option>${SYS.map(x=>`<option${z.sh&&z.sh.sys===x?' selected':''}>${x}</option>`).join('')}</select>
  <select id="shNum" aria-label="Shoe size"><option value="">Size</option>${(z.sh&&z.sh.sys?shoeNums(z.sh.sys):[]).map(x=>`<option${z.sh.n===x?' selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -656,7 +666,7 @@ function drawStyle(){const d=draft,z=d.z;
  $$('#styleBody [data-sz]').forEach(b=>b.onclick=()=>{const k=b.dataset.sz;z.sz[k]=z.sz[k]===b.dataset.v?undefined:b.dataset.v;$$(`#styleBody [data-sz="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===z.sz[k]))});
  $('#shSys').onchange=e=>{z.sh=e.target.value?{sys:e.target.value,n:''}:undefined;const y=scrollY;drawStyle();scrollTo(0,y)};
  $('#shNum').onchange=e=>{if(z.sh)z.sh.n=e.target.value};
- $('#brand').oninput=e=>{z.br=e.target.value.slice(0,40)};$('#nm').oninput=e=>{z.nm=e.target.value.slice(0,20)}}
+ $('#brand').oninput=e=>{z.br=e.target.value.slice(0,40)}}
 $('#styDone').onclick=()=>{const p=store[player];p.style=cleanStyle(draft);save();showCard()};
 $('#stySkip').onclick=()=>{results();setTimeout(()=>$('#cardSec')?.scrollIntoView({block:'start'}),50)};
 /* plain shopping lines, sizes next to their category */
@@ -666,28 +676,33 @@ function styleLines(st){if(!st)return [];const L=[],z=st.z||{},sz=z.sz||{};
   const size=k&&sz[k]?`size ${sz[k]}`:'';if(t||size)L.push(`${g}: ${[t,size].filter(Boolean).join(' · ')}`)}
  if(z.sh&&z.sh.n)L.push(`Shoes: ${z.sh.sys} ${z.sh.n}`);if(z.br)L.push(`Fits well: ${z.br}`);return L}
 function picksGrid(st){if(!st||!st.s.length)return '';const sz=(st.z&&st.z.sz)||{};return `<div class="picks">${STYLE.flatMap(([g,o,k])=>o.filter(([id])=>st.s.includes(id)).map(([id,l])=>`<div><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg><span>${l}<small>${g}</small></span>${k&&sz[k]?`<em>size ${sz[k]}</em>`:''}</div>`)).join('')}</div>`}
-const whoName=(st,fallback)=>st&&st.z&&st.z.nm?st.z.nm:fallback;
-function cardText(who,cols,st){return `You CAN always get what you want.\n${who}'s colours, style & sizes\n\nColours: ${cols.map(c=>`${c.n} ${c.h}`).join(', ')}\n`+styleLines(st).join('\n')}
+const whoName=(st,fallback)=>fallback;
+function cardText(who,cols,st){return `${who} colours, style & sizes\n\nFavourite colours: ${cols.map(c=>c.n).join(', ')}\n`+styleLines(st).join('\n')}
+function techText(cols,plaids){return `Colour codes\n`+cols.map((c,i)=>`${i+1}. ${c.n}  ${c.h}  ${rgb(c.h)}${c.std?'':'  (studio shade)'}`).join('\n')+(plaids.length&&typeof specRecipe==='function'?'\n\n'+plaids.map(specRecipe).join('\n\n'):'')}
+function techHTML(cols,plaids){return `<details class="tech"><summary>Colour codes &amp; details</summary><ul class="lines">${cols.map(c=>`<li><b>${esc(c.n)}</b> ${c.h} · ${rgb(c.h)}${c.std?'':' · studio shade'}</li>`).join('')}</ul><p class="note" style="margin-top:8px">For printers, designers and makers. Screens and fabric never match exactly; ask for a sample first.</p><button class="mini" id="cvTech">Copy all details${plaids.length?' and plaid recipes':''}</button></details>`}
 function cardLink(ids,st){return PUBLIC+'#c='+encodeURIComponent(shareCode(ids,st).slice(4))}
 /* the share page: your card, or someone else's opened from a link */
 function showCard(view){const own=!view,p=store[player],ids=own?p.user:view.ids,st=own?p.style:view.st,cols=ids.map(id=>CI[id]).filter(Boolean).slice(0,6),name=whoName(st,own?'Your':'Their');
  $('#cardBody').innerHTML=`<p class="round" style="margin:0">You CAN always get what you want.</p>
- <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${esc(name)}${name==='Your'||name==='Their'?'':'’s'} colours, style &amp; sizes</h1>
- ${strip(cols)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
+ <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${own?'My colours, style &amp; sizes':'Colours, style &amp; sizes'}</h1>
+ ${strip(cols,true)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
  <h3 class="sub3">Tartan</h3><div class="tart" style="max-width:320px">${tartan(cols,'tcv')}</div>`;
- $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">Share my card</button><div class="two2"><button class="btn ghost" id="cvEdit">Edit</button><button class="btn ghost" id="cvAll">All results</button></div>`
+ $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">Share my card</button><div class="three"><a class="btn ghost" id="cvSms">Text</a><a class="btn ghost" id="cvMail">Email</a><button class="btn ghost" id="cvLink">Copy link</button></div><div class="two2"><button class="btn ghost" id="cvEdit">Edit</button><button class="btn ghost" id="cvAll">All results</button></div>`
   :`<button class="btn" id="cvMine">Make your own card</button><button class="btn ghost" id="cvPrint">Print or save as PDF</button>`;
+ {const PL=typeof pickedSpecs==='function'?(own?pickedSpecs(p):(view.tt||[])):[];$('#cardBody').insertAdjacentHTML('beforeend',techHTML(cols,PL));$('#cvTech').onclick=()=>copy(techText(cols,PL))}
  show('cardv');$$('#cardBody [data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b));
- if(own){const link=cardLink(p.user,p.style),txt=cardText(name==='Your'?PN[player]:name,cols,st);
-  $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'My colours, style & sizes',text:txt+'\n\nSee my card:',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+'\n\nSee my card: '+link)};
+ if(own){const link=cardLink(p.user,p.style),txt=`My colours, style & sizes 🎨\nTap to see my card:`;
+  $('#cvSms').href='sms:?&body='+encodeURIComponent(txt+' '+link);
+  $('#cvMail').href='mailto:?subject='+encodeURIComponent('My colours, style & sizes')+'&body='+encodeURIComponent('Hi!\n\nHere are my favourite colours, my style and my sizes, so you know exactly what to get me:\n'+link+'\n\nMade with Colour War 🎨');
+  $('#cvLink').onclick=()=>copy(link);
+  $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Colour War card',text:txt,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+' '+link)};
   $('#cvEdit').onclick=showStyle;$('#cvAll').onclick=results}
  else{$('#cvMine').onclick=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}show('start')};$('#cvPrint').onclick=()=>{try{window.print()}catch(e){}}}}
 function cleanStyle(x){if(!x||typeof x!=='object')return null;const s=Array.isArray(x.s)?[...new Set(x.s.filter(i=>SL[i]))].slice(0,20):[],z={sz:{}},y=x.z||{},ys=y.sz||{};
  for(const k of SZK)if(SIZES.includes(ys[k]))z.sz[k]=ys[k];
  if(SIZES.includes(y.t)&&!z.sz.te)z.sz.te=y.t;if(SIZES.includes(y.b)&&!z.sz.pa)z.sz.pa=y.b;if(SIZES.includes(y.t)&&!z.sz.ho)z.sz.ho=y.t;
  if(y.sh&&SYS.includes(y.sh.sys)&&shoeNums(y.sh.sys).includes(String(y.sh.n)))z.sh={sys:y.sh.sys,n:String(y.sh.n)};
- if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();
- if(typeof y.nm==='string')z.nm=y.nm.replace(/[<>]/g,'').slice(0,20).trim();return {s,z}}
+ if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();return {s,z}}
 
 /* full-screen swatch for Google Lens: flat exact colour, Close in the thumb zone, focus returns */
 let lensFrom=null;

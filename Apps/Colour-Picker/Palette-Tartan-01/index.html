@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Colour War: Palette & Tartan</title>
+<meta name="description" content="A quick, fun game that finds your favourite colours, makes your own tartan, and shares your style and sizes.">
+<meta property="og:title" content="Colour War">
+<meta property="og:description" content="Find your colours. Make your tartan. Share your style &amp; sizes.">
+<meta property="og:image" content="https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/Palette-Tartan-01/"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -227,6 +234,9 @@ body.right #style{padding-right:72px}body.left #style{padding-left:72px}
 .chips button{flex:0 0 42px;width:42px;height:42px;border-radius:50%;font-weight:800;font-size:13px;letter-spacing:-.02em;padding:0;color:var(--soft)}
 .chips button[aria-pressed=true]{color:var(--ink);font-weight:900;box-shadow:inset 0 0 0 3px var(--ink)}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
+.chips.sys{justify-content:flex-start;gap:8px}.chips.sys button{flex:0 0 auto;width:auto;height:44px;border-radius:99px;padding:0 18px;font-size:15px;box-shadow:inset 0 0 0 2px var(--line)}.chips.sys button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.shoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-width:360px}.shoes button{min-height:44px;border-radius:12px;font-weight:800;box-shadow:inset 0 0 0 2px var(--line)}.shoes button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+#styleBody .lab{margin:12px 0 4px}
 select,input[type=text]{font:inherit;font-size:16px;min-height:48px;border-radius:14px;padding:0 12px;background:var(--chip);color:var(--ink);border:2px solid var(--line)}
 input[type=text]{width:100%}
 .stybar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:24px;display:grid;gap:10px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.25)}
@@ -236,9 +246,8 @@ body[data-screen=style] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 </style>
 <section class="screen" id="style">
   <div class="wrap">
-    <p class="round" style="margin:0">Last step</p>
-    <h1 style="font-size:clamp(32px,9vw,46px)">Your size &amp; style</h1>
-    <p class="sub">Tap everything you like, then your size right under it. Both is fine. Skip anything you don't care about.</p>
+    <h1 style="font-size:clamp(32px,9vw,46px)">Your clothes &amp; sizes</h1>
+    <p class="sub">Tap what you like. Tap your size. Skip anything you don't care about.</p>
     <div id="styleBody"></div>
     <div class="stybar"><button class="btn" id="styDone">Make my card</button><button class="btn ghost" id="stySkip">Skip</button></div>
   </div>
@@ -252,6 +261,9 @@ body[data-screen=style] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 .picks span{font-weight:900;font-size:14px;line-height:1.2}.picks em{display:inline-block;white-space:nowrap;font-style:normal;font-weight:900;font-size:13px;margin-top:4px;padding:2px 8px;border-radius:99px;box-shadow:inset 0 0 0 2.5px var(--ink)}.picks small{display:block;font-weight:700;font-size:13px;color:var(--soft)}
 .lines{margin:10px 0 0;padding-left:20px;line-height:1.7}
 .sub3{font-size:19px;font-weight:900;margin:20px 0 6px}
+.tech{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}.tech summary{font-weight:900;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.cvbar .two2 .btn{min-height:44px;box-shadow:none;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:4px}.cvbar .two2{gap:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three .btn{min-height:48px;font-size:16px;padding:0 6px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .cvbar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:22px;display:grid;gap:10px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.25)}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body[data-screen=cardv] .dock{bottom:calc(env(safe-area-inset-bottom) + 168px)}
@@ -622,23 +634,24 @@ function results(){show('res');const p=store[player],body=$('#resBody');
  const top=R.slice(0,6),other=player==='me'?'friend':'me';if(p.tv==null)p.tv=0;
  const F=(store.imported||[]).map(id=>CI[id]).filter(Boolean),FT=F.slice(0,6);
  const ours=FT.length?mixTop(top,FT):[];
- body.innerHTML=`<div class="champ"><div class="crown">${PN[player]} · ${p.full?'fully compared':'quick read'}</div><h1>Your palette</h1></div>
+ body.innerHTML=`<div class="champ"><h1>Your colours!</h1></div>
  ${strip(top)}
- <h2 class="sec">Your tartan</h2><p class="note">Make tartans and plaids from your colours. Say yes to the ones you like.</p>
- <div class="tart">${myPlaid(p)?weaveSpec(myPlaid(p),'tt'+(++tuid)):weave(top,'tt',p.tv)}</div>
- <button class="btn" data-a="tmk" style="width:100%;margin-top:12px">Tartan maker</button>
- <div class="acts"><button class="mini" data-a="plaids">See my plaids${(p.plaids||[]).length?` (${p.plaids.length})`:''}</button><button class="mini" data-a="recipe">Copy tartan recipe</button><button class="mini" data-a="pal">Copy palette</button><a class="mini" href="https://coolors.co/${top.map(c=>c.h.slice(1).toLowerCase()).join('-')}" target="_blank" rel="noopener">Open in Coolors</a></div>
- <h2 class="sec" id="cardSec">Your shopping card</h2><p class="note">Your colours, style and sizes on one page. Send it and somebody can get you exactly what you want.</p>
- ${styleLines(p.style).length?`<ul style="margin:0;padding-left:20px;line-height:1.7">${styleLines(p.style).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="note">No style picks yet.</p>'}
- <div class="acts"><button class="mini" data-a="card">Open my share page</button><button class="mini" data-a="copycard">Copy card</button><button class="mini" data-a="editstyle">${p.style?'Edit style':'Add style &amp; sizes'}</button></div>
- <h2 class="sec">Share and compare</h2><p class="note">Send your code. A friend plays, sends theirs back, and you paste it here to see their palette, their tartan and a tartan for both of you.</p>
- <button class="mini" data-a="share" style="font-size:16px;min-height:48px">Copy my palette + code</button>
- <textarea id="paste" placeholder="Paste a friend's code here" aria-label="Friend's code" style="margin-top:12px"></textarea>
- <button class="mini" data-a="load" style="margin-top:8px">Compare</button>
- ${FT.length?`<h2 class="sec">Their palette</h2>${strip(FT)}${styleLines(store.importedStyle).length?`<h2 class="sec">Their style</h2><ul style="margin:0;padding-left:20px;line-height:1.7">${styleLines(store.importedStyle).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}<h2 class="sec">Their tartan</h2><div class="tart">${weave(FT,'tf',0)}</div>
-  <h2 class="sec">Our tartan</h2><p class="note">Your top colours and theirs, woven together.${both(top,FT)}</p><div class="tart">${weave(ours,'to',p.tv)}</div>
-  <div class="acts"><button class="mini" data-a="ourrecipe">Copy our tartan recipe</button></div>`:''}
- <div class="big"><button class="btn" data-a="again">Play again</button><button class="btn ghost" data-a="switch">Switch player</button></div>`;
+ <div class="tart" style="margin-top:16px">${myPlaid(p)?weaveSpec(myPlaid(p),'tt'+(++tuid)):weave(top,'tt',p.tv)}</div>
+ ${styleLines(p.style).length?`<ul class="lines" style="margin-top:14px">${styleLines(p.style).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
+ <div class="big" style="margin-top:20px">
+  <button class="btn" data-a="editstyle">👕 ${p.style&&styleLines(p.style).length?'Change my clothes &amp; sizes':'Add my clothes &amp; sizes'}</button>
+  <button class="btn" data-a="card">📤 Send my colours</button>
+  <button class="btn ghost" data-a="tmk">🧵 Make a tartan</button>
+ </div>
+ ${FT.length?`<h2 class="sec">Their colours</h2>${strip(FT)}${styleLines(store.importedStyle).length?`<ul class="lines">${styleLines(store.importedStyle).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
+  <h2 class="sec">Your tartan together</h2><p class="note">${both(top,FT).trim()||'Your colours and theirs, woven together.'}</p><div class="tart">${weave(ours,'to',p.tv)}</div>`:''}
+ <button class="linkish" data-a="again" style="display:block;margin:22px auto 0;font-size:17px">↺ Play again</button>
+ <details class="tech" style="margin-top:22px"><summary>More options</summary>
+  <div class="acts"><button class="mini" data-a="plaids">My saved tartans${(p.plaids||[]).length?` (${p.plaids.length})`:''}</button><button class="mini" data-a="pal">Copy colour list</button><button class="mini" data-a="recipe">Copy tartan recipe</button><a class="mini" href="https://coolors.co/${top.map(c=>c.h.slice(1).toLowerCase()).join('-')}" target="_blank" rel="noopener">Open in Coolors</a></div>
+  <p class="note" style="margin-top:14px">Got a code from a friend? Paste it here to see their colours next to yours.</p>
+  <textarea id="paste" placeholder="Paste a friend's code" aria-label="Friend's code"></textarea>
+  <div class="acts"><button class="mini" data-a="load">Show theirs</button><button class="mini" data-a="share">Copy my code</button>${FT.length?'<button class="mini" data-a="ourrecipe">Copy our tartan recipe</button>':''}<button class="mini" data-a="switch">Let someone else play</button></div>
+ </details>`;
  bind();
  function bind(){body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
   if(a==='again'){unlock();startYN()}else if(a==='switch'){player=other;show('start')}
@@ -646,13 +659,13 @@ function results(){show('res');const p=store[player],body=$('#resBody');
   else if(a==='recipe')copy(myPlaid(p)?specRecipe(myPlaid(p)):recipe('My tartan',top,p.tv));
   else if(a==='ourrecipe')copy(recipe('Our tartan',ours,p.tv));
   else if(a==='pal')copy(list('My palette:',top));
-  else if(a==='share')copy(cardText(PN[player],top,p.style)+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style,pickedSpecs(p).slice(0,4))}`);
-  else if(a==='card')showCard();else if(a==='copycard')copy(cardText(PN[player],top,p.style));else if(a==='editstyle')showStyle();
+  else if(a==='share')copy(cardText('My',top,p.style)+`\n\nPaste this code into Colour War to compare:\n${shareCode(p.user,p.style,pickedSpecs(p).slice(0,4))}`);
+  else if(a==='card')showCard();else if(a==='copycard')copy(cardText('My',top,p.style));else if(a==='editstyle')showStyle();
   else if(a==='load'){try{store.imported=decodeFriend($('#paste').value);store.importedStyle=decodeFriend.st||null;save();const y=scrollY;results();scrollTo(0,y);toast('Their palette is in')}catch(e){toast(e==='old'?'That code is from an older version. Ask them to play again.':'That code didn\'t work')}}});
   body.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b))}
 }
 /* a chunky paint-strip: one full-width band per colour, name and hex printed on it */
-function strip(cols){return `<div class="pstrip">${cols.map((c,i)=>`<button data-lens="${c.id}" style="background:${c.h};color:${inkOn(c.h)}" aria-label="${i+1}. ${esc(c.n)}, show full screen"><b>${i+1}. ${esc(c.n)}</b><span>${c.h}</span></button>`).join('')}</div>`}
+function strip(cols,plain){return `<div class="pstrip">${cols.map((c,i)=>`<button data-lens="${c.id}" style="background:${c.h};color:${inkOn(c.h)}" aria-label="${i+1}. ${esc(c.n)}, show full screen"><b>${i+1}. ${esc(c.n)}</b>${plain?'':`<span>${c.h}</span>`}</button>`).join('')}</div>`}
 /* alternate the two palettes, skipping shared colours, up to 6 */
 function mixTop(a,b){const out=[];for(let i=0;i<6&&out.length<6;i++){for(const c of [a[i],b[i]])if(c&&!out.includes(c)&&out.length<6)out.push(c)}return out}
 function both(a,b){const s=a.filter(c=>b.includes(c));return s.length?` You both love ${s.map(c=>c.n).join(', ')}.`:''}
@@ -670,63 +683,71 @@ function recipe(t,cols,v){const s=sett(cols,v);return `${t} — thread count (ha
 const TEE='M22 10l-12 6-6 12 8 4 4-6v28h32V26l4 6 8-4-6-12-12-6',LONG='M22 10l-12 6-6 34h8l4-24v28h32V26l4 24h8l-6-34-12-6';
 const ART={
  'pj-baggy':'<path d="M16 8h32l8 50H40l-8-30-8 30H8z"/>','pj-slim':'<path d="M21 8h22l3 50H36l-4-32-4 32H18z"/>','pj-tight':'<path d="M24 8h16l1 50h-6l-3-34-3 34h-6z"/>',
- 'pa-cuff':'<path d="M20 8h24l3 44H35l-3-28-3 28H17z"/><path d="M16 52h14v6H16zM34 52h14v6H34z"/>','pa-nocuff':'<path d="M20 8h24l3 50H35l-3-32-3 32H17z"/>',
+ 'pa-cuff':'<path d="M20 8h24l3 44H35l-3-28-3 28H17z"/><path d="M16 52h14v6H16zM34 52h14v6H34z"/>','pa-nocuff':'<path d="M20 8h24l3 50H35l-3-32-3 32H17z"/>','pa-baggy':'<path d="M16 8h32l8 50H40l-8-30-8 30H8z"/>','pa-slim':'<path d="M21 8h22l3 50H36l-4-32-4 32H18z"/>','pa-tight':'<path d="M24 8h16l1 50h-6l-3-34-3 34h-6z"/>',
+ 'pj-cuff':'<path d="M20 8h24l3 44H35l-3-28-3 28H17z"/><path d="M16 52h14v6H16zM34 52h14v6H34z"/><path d="M26 16l2 3 3 .5-2 2 .5 3-3-1.5-3 1.5.5-3-2-2 3-.5z"/>','pj-nocuff':'<path d="M20 8h24l3 50H35l-3-32-3 32H17z"/><path d="M26 16l2 3 3 .5-2 2 .5 3-3-1.5-3 1.5.5-3-2-2 3-.5z"/>',
  'te-crew':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'te-v':`<path d="${TEE}l-10 12z"/>`,
  'te-short':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'te-long':`<path d="${LONG}c-2 6-18 6-20 0z"/>`,
  'ho-zip':`<path d="${LONG}c0-8-20-8-20 0z"/><path d="M22 10c-2-8 22-8 20 0M32 16v40"/>`,'ho-pull':`<path d="${LONG}c0-8-20-8-20 0z"/><path d="M22 10c-2-8 22-8 20 0M24 40h16v10H24z"/>`,
  'lk-plain':`<path d="${TEE}c-2 6-18 6-20 0z"/>`,'lk-graphic':`<path d="${TEE}c-2 6-18 6-20 0z"/><path d="M32 26l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z"/>`};
-/* [group, options, size key (null = no size row)] in the order you dress: tops then bottoms */
-const STYLE=[['T-shirts',[['te-crew','Crew neck'],['te-v','V-neck'],['te-short','Short sleeve'],['te-long','Long sleeve']],'te'],
- ['Hoodies',[['ho-zip','Zip'],['ho-pull','Pullover']],'ho'],['Pants',[['pa-cuff','Cuff'],['pa-nocuff','No cuff']],'pa'],
- ['PJs',[['pj-baggy','Baggy'],['pj-slim','Slim'],['pj-tight','Tight fit']],'pj'],['Look',[['lk-plain','Plain'],['lk-graphic','Graphics & logos']],null]];
-const SL=Object.fromEntries(STYLE.flatMap(([,o])=>o)),SIZES=['XS','S','M','L','XL','XXL','XXXL'],SZK=STYLE.map(x=>x[2]).filter(Boolean),SYS=["US men's","US women's",'UK','EU'];
-const shoeNums=sys=>{const r=sys==='EU'?[35,50,1]:sys==='UK'?[3,15,.5]:sys==="US women's"?[4,14,.5]:[5,16,.5];const out=[];for(let x=r[0];x<=r[1];x+=r[2])out.push(String(x));return out};
+/* apparel picker: [group, size key, [[question, [[id,label],...]], ...]] */
+const STYLE=[
+ ['Hoodies','ho',[['Type',[['ho-zip','Zip-up'],['ho-pull','Pullover']]]]],
+ ['T-shirts','te',[['Neck',[['te-crew','Crew neck'],['te-v','V-neck']]],['Sleeves',[['te-short','Short'],['te-long','Long']]]]],
+ ['Sweatpants','pa',[['Fit',[['pa-baggy','Loose'],['pa-slim','Regular'],['pa-tight','Slim']]],['Bottoms',[['pa-cuff','Cuffs'],['pa-nocuff','No cuffs']]]]],
+ ['PJs','pj',[['Fit',[['pj-baggy','Loose'],['pj-slim','Regular'],['pj-tight','Slim']]],['Bottoms',[['pj-cuff','Cuffs'],['pj-nocuff','No cuffs']]]]]];
+const OPTS=STYLE.flatMap(([g,k,Q])=>Q.flatMap(([q,o])=>o.map(([id,l])=>[id,l,g,q])));
+const SL=Object.fromEntries(OPTS.map(([id,l])=>[id,l])),SIZES=['XS','S','M','L','XL','XXL','XXXL'],SZK=STYLE.map(x=>x[1]),SYS=["Men's","Women's",'EU'];
+const shoeNums=sys=>{const r=sys==='EU'?[35,50,1]:sys==="Women's"?[4,13,.5]:[5,16,.5];const out=[];for(let x=r[0];x<=r[1];x+=r[2])out.push(String(x));return out};
+const OLDSYS={"US men's":"Men's","US women's":"Women's"};
 const PUBLIC='https://pl123456789.github.io/pubpppp/Apps/Colour-Picker/Palette-Tartan-01/';
 let draft=null;
 function showStyle(){const p=store[player];draft=cleanStyle(p.style)||{s:[],z:{sz:{}}};show('style');drawStyle()}
 function drawStyle(){const d=draft,z=d.z;
+ const tile=(id,l)=>`<button class="st" data-st="${id}" aria-pressed="${d.s.includes(id)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg>${l}</button>`;
  const sizeRow=k=>`<p class="lab">Size</p><div class="chips">${SIZES.map(x=>`<button data-sz="${k}" data-v="${x}" aria-pressed="${z.sz[k]===x}">${x}</button>`).join('')}</div>`;
- $('#styleBody').innerHTML=`<div class="sg"><h2>Your first name</h2><p class="note">Optional. It goes on your card, so people know whose it is.</p><input type="text" id="nm" maxlength="20" placeholder="e.g. Teresa" value="${esc(z.nm||'')}"></div>`
- +STYLE.map(([g,o,k])=>`<div class="sg"><h2>${g}</h2><div class="tiles">${o.map(([id,l])=>`<button class="st" data-st="${id}" aria-pressed="${d.s.includes(id)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg>${l}</button>`).join('')}</div>${k?sizeRow(k):''}</div>`).join('')
- +`<div class="sg"><h2>Shoes</h2><div class="row2"><select id="shSys" aria-label="Shoe size system"><option value="">System</option>${SYS.map(x=>`<option${z.sh&&z.sh.sys===x?' selected':''}>${x}</option>`).join('')}</select>
- <select id="shNum" aria-label="Shoe size"><option value="">Size</option>${(z.sh&&z.sh.sys?shoeNums(z.sh.sys):[]).map(x=>`<option${z.sh.n===x?' selected':''}>${x}</option>`).join('')}</select></div></div>
- <div class="sg"><h2>A brand that fits me well</h2><input type="text" id="brand" maxlength="40" placeholder="Optional" value="${esc(z.br||'')}"></div>`;
+ $('#styleBody').innerHTML=STYLE.map(([g,k,Q])=>`<div class="sg"><h2>${g}</h2>${Q.map(([q,o])=>`<p class="lab">${q}</p><div class="tiles">${o.map(([id,l])=>tile(id,l)).join('')}</div>`).join('')}${sizeRow(k)}</div>`).join('')
+ +`<div class="sg"><h2>Shoes</h2><p class="lab">Sizes for</p><div class="chips sys">${SYS.map(x=>`<button data-sys="${x}" aria-pressed="${!!(z.sh&&z.sh.sys===x)}">${x}</button>`).join('')}</div>
+ ${z.sh&&z.sh.sys?`<p class="lab">Size</p><div class="shoes">${shoeNums(z.sh.sys).map(x=>`<button data-shoe="${x}" aria-pressed="${z.sh.n===x}">${x}</button>`).join('')}</div>`:''}</div>`;
  $$('#styleBody [data-st]').forEach(b=>b.onclick=()=>{const id=b.dataset.st,i=d.s.indexOf(id);i<0?d.s.push(id):d.s.splice(i,1);b.setAttribute('aria-pressed',i<0)});
  $$('#styleBody [data-sz]').forEach(b=>b.onclick=()=>{const k=b.dataset.sz;z.sz[k]=z.sz[k]===b.dataset.v?undefined:b.dataset.v;$$(`#styleBody [data-sz="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===z.sz[k]))});
- $('#shSys').onchange=e=>{z.sh=e.target.value?{sys:e.target.value,n:''}:undefined;const y=scrollY;drawStyle();scrollTo(0,y)};
- $('#shNum').onchange=e=>{if(z.sh)z.sh.n=e.target.value};
- $('#brand').oninput=e=>{z.br=e.target.value.slice(0,40)};$('#nm').oninput=e=>{z.nm=e.target.value.slice(0,20)}}
+ $$('#styleBody [data-sys]').forEach(b=>b.onclick=()=>{const v=b.dataset.sys;z.sh=z.sh&&z.sh.sys===v?undefined:{sys:v,n:''};const y=scrollY;drawStyle();scrollTo(0,y)});
+ $$('#styleBody [data-shoe]').forEach(b=>b.onclick=()=>{z.sh.n=z.sh.n===b.dataset.shoe?'':b.dataset.shoe;$$('#styleBody [data-shoe]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.shoe===z.sh.n))})}
 $('#styDone').onclick=()=>{const p=store[player];p.style=cleanStyle(draft);save();showCard()};
 $('#stySkip').onclick=()=>{results()};
 /* plain shopping lines, sizes next to their category */
 function styleLines(st){if(!st)return [];const L=[],z=st.z||{},sz=z.sz||{};
- for(const [g,o,k] of STYLE){const picks=o.filter(([id])=>st.s.includes(id)).map(([,l])=>l);
-  let t=picks.join(' or ');if(g==='T-shirts'){const neck=picks.filter(x=>/neck/i.test(x)),sl=picks.filter(x=>/sleeve/.test(x));t=[neck.join(' or '),sl.join(' or ')].filter(Boolean).join(', ')}
-  const size=k&&sz[k]?`size ${sz[k]}`:'';if(t||size)L.push(`${g}: ${[t,size].filter(Boolean).join(' · ')}`)}
- if(z.sh&&z.sh.n)L.push(`Shoes: ${z.sh.sys} ${z.sh.n}`);if(z.br)L.push(`Fits well: ${z.br}`);return L}
-function picksGrid(st){if(!st||!st.s.length)return '';const sz=(st.z&&st.z.sz)||{};return `<div class="picks">${STYLE.flatMap(([g,o,k])=>o.filter(([id])=>st.s.includes(id)).map(([id,l])=>`<div><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg><span>${l}<small>${g}</small></span>${k&&sz[k]?`<em>size ${sz[k]}</em>`:''}</div>`)).join('')}</div>`}
-const whoName=(st,fallback)=>st&&st.z&&st.z.nm?st.z.nm:fallback;
-function cardText(who,cols,st){return `You CAN always get what you want.\n${who}'s colours, style & sizes\n\nColours: ${cols.map(c=>`${c.n} ${c.h}`).join(', ')}\n`+styleLines(st).join('\n')}
+ for(const [g,k,Q] of STYLE){const parts=Q.map(([q,o])=>o.filter(([id])=>st.s.includes(id)).map(([,l])=>l).join(' or ')).filter(Boolean);
+  if(g==='T-shirts')parts.forEach((t,i)=>{if(/^(Short|Long)/.test(t))parts[i]=t+' sleeves'});
+  const size=sz[k]?`size ${sz[k]}`:'';if(parts.length||size)L.push(`${g}: ${parts.concat(size?[size]:[]).join(' · ')}`)}
+ if(z.sh&&z.sh.n)L.push(`Shoes: ${z.sh.sys==='EU'?'EU':'US '+z.sh.sys.toLowerCase()} ${z.sh.n}`);if(z.br)L.push(`Fits well: ${z.br}`);return L}
+function picksGrid(st){if(!st||!st.s.length)return '';const sz=(st.z&&st.z.sz)||{};return `<div class="picks">${STYLE.flatMap(([g,k,Q])=>Q.flatMap(([q,o])=>o.filter(([id])=>st.s.includes(id)).map(([id,l])=>`<div><svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]}</svg><span>${l}<small>${g}</small></span>${sz[k]?`<em>size ${sz[k]}</em>`:''}</div>`))).join('')}</div>`}
+const whoName=(st,fallback)=>fallback;
+function cardText(who,cols,st){return `${who} colours, style & sizes\n\nFavourite colours: ${cols.map(c=>c.n).join(', ')}\n`+styleLines(st).join('\n')}
+function techText(cols,plaids){return `Colour codes\n`+cols.map((c,i)=>`${i+1}. ${c.n}  ${c.h}  ${rgb(c.h)}${c.std?'':'  (studio shade)'}`).join('\n')+(plaids.length&&typeof specRecipe==='function'?'\n\n'+plaids.map(specRecipe).join('\n\n'):'')}
+function techHTML(cols,plaids){return `<details class="tech"><summary>Colour codes &amp; details</summary><ul class="lines">${cols.map(c=>`<li><b>${esc(c.n)}</b> ${c.h} · ${rgb(c.h)}${c.std?'':' · studio shade'}</li>`).join('')}</ul><p class="note" style="margin-top:8px">For printers, designers and makers. Screens and fabric never match exactly; ask for a sample first.</p><button class="mini" id="cvTech">Copy all details${plaids.length?' and plaid recipes':''}</button></details>`}
 function cardLink(ids,st,tt){return PUBLIC+'#c='+encodeURIComponent(shareCode(ids,st,tt).slice(4))}
 /* the share page: your card, or someone else's opened from a link */
 function showCard(view){const own=!view,p=store[player],ids=own?p.user:view.ids,st=own?p.style:view.st,cols=ids.map(id=>CI[id]).filter(Boolean).slice(0,6),name=whoName(st,own?'Your':'Their');
  $('#cardBody').innerHTML=`<p class="round" style="margin:0">You CAN always get what you want.</p>
- <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${esc(name)}${name==='Your'||name==='Their'?'':'’s'} colours, style &amp; sizes</h1>
- ${strip(cols)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
+ <h1 style="font-size:clamp(32px,9vw,46px);margin-top:4px">${own?'My colours, style &amp; sizes':'Colours, style &amp; sizes'}</h1>
+ ${strip(cols,true)}${picksGrid(st)}${styleLines(st).length?`<ul class="lines">${styleLines(st).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}
  ${(()=>{const L=own?pickedSpecs(p):(view.tt||[]);return L.length?`<h3 class="sub3">${L.length>1?'Plaids':'Plaid'}</h3><div class="tiles4">${L.map((sp,i)=>`<figure>${weaveTile(sp,'tcv'+i+'_'+(++tuid))}<figcaption>${TSTY[sp.s]}</figcaption></figure>`).join('')}</div>`:`<h3 class="sub3">Tartan</h3><div class="tart" style="max-width:320px">${weave(cols,'tcv',own?(p.tv||0):0)}</div>`})()}${own?'<button class="linkish" id="cvTm">Tartan maker</button>':''}`;
- $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">Share my card</button><div class="two2"><button class="btn ghost" id="cvEdit">Edit</button><button class="btn ghost" id="cvAll">All results</button></div>`
+ $('#cardBar').innerHTML=own?`<button class="btn" id="cvShare">📤 Send</button>${navigator.share?'':`<div class="three"><a class="btn ghost" id="cvSms">Text</a><a class="btn ghost" id="cvMail">Email</a><button class="btn ghost" id="cvLink">Copy link</button></div>`}<div class="two2"><button class="btn ghost" id="cvEdit">Change</button><button class="btn ghost" id="cvAll">Back</button></div>`
   :`<button class="btn" id="cvMine">Make your own card</button><button class="btn ghost" id="cvPrint">Print or save as PDF</button>`;
+ {const PL=typeof pickedSpecs==='function'?(own?pickedSpecs(p):(view.tt||[])):[];$('#cardBody').insertAdjacentHTML('beforeend',techHTML(cols,PL));$('#cvTech').onclick=()=>copy(techText(cols,PL))}
  show('cardv');$$('#cardBody [data-lens]').forEach(b=>b.onclick=()=>openLens(CI[b.dataset.lens],b));
- if(own){const link=cardLink(p.user,p.style,pickedSpecs(p).slice(0,4)),txt=cardText(name==='Your'?PN[player]:name,cols,st);
-  $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'My colours, style & sizes',text:txt+'\n\nSee my card:',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+'\n\nSee my card: '+link)};
+ if(own){const link=cardLink(p.user,p.style,pickedSpecs(p).slice(0,4)),txt=`My colours, style & sizes 🎨\nTap to see my card:`;
+  if(!navigator.share){$('#cvSms').href='sms:?&body='+encodeURIComponent(txt+' '+link);
+  $('#cvMail').href='mailto:?subject='+encodeURIComponent('My colours, style & sizes')+'&body='+encodeURIComponent('Hi!\n\nHere are my favourite colours, my style and my sizes, so you know exactly what to get me:\n'+link+'\n\nMade with Colour War 🎨');
+  $('#cvLink').onclick=()=>copy(link)}
+  $('#cvShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Colour War card',text:txt,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}copy(txt+' '+link)};
   $('#cvEdit').onclick=showStyle;$('#cvAll').onclick=results;$('#cvTm').onclick=startTM}
  else{$('#cvMine').onclick=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}show('start')};$('#cvPrint').onclick=()=>{try{window.print()}catch(e){}}}}
 function cleanStyle(x){if(!x||typeof x!=='object')return null;const s=Array.isArray(x.s)?[...new Set(x.s.filter(i=>SL[i]))].slice(0,20):[],z={sz:{}},y=x.z||{},ys=y.sz||{};
  for(const k of SZK)if(SIZES.includes(ys[k]))z.sz[k]=ys[k];
  if(SIZES.includes(y.t)&&!z.sz.te)z.sz.te=y.t;if(SIZES.includes(y.b)&&!z.sz.pa)z.sz.pa=y.b;
- if(y.sh&&SYS.includes(y.sh.sys)&&shoeNums(y.sh.sys).includes(String(y.sh.n)))z.sh={sys:y.sh.sys,n:String(y.sh.n)};
- if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();
- if(typeof y.nm==='string')z.nm=y.nm.replace(/[<>]/g,'').slice(0,20).trim();return {s,z}}
+ if(y.sh){const sys=OLDSYS[y.sh.sys]||y.sh.sys;if(SYS.includes(sys))z.sh={sys,n:shoeNums(sys).includes(String(y.sh.n))?String(y.sh.n):''}}
+ if(typeof y.br==='string')z.br=y.br.replace(/[<>]/g,'').slice(0,40).trim();return {s,z}}
 
 let tuid=0;
 /* ---------- Tartan maker: variations from your palette (not always all colours), saved to My plaids ---------- */
@@ -855,8 +876,9 @@ document.addEventListener('keydown',e=>{if(typing(e)||document.body.dataset.scre
 
 drawSound();
 if(thumb){setThumb(thumb);show('start')}else{setThumb('right');show('thumb')}
-{const h=location.hash;if(h.startsWith('#p=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));player='me';store.me={lib:LIB,game:ids.slice(),user:ids.slice(),untested:[],full:false,battles:0,at:Date.now(),style:(store.me||{}).style,from:'blaster'};save();try{history.replaceState(null,'',location.pathname)}catch(e){}if(!thumb)setThumb('right');results()}catch(e){toast('Those colours didn\'t come through. Play a round here instead!')}}
+function onHash(){const h=location.hash;if(h.startsWith('#p=')){try{const [pc,to]=h.slice(3).split('&to='),ids=decodeFriend('CW3:'+decodeURIComponent(pc));player='me';store.me={lib:LIB,game:ids.slice(),user:ids.slice(),untested:[],full:false,battles:0,at:Date.now(),style:(store.me||{}).style,from:'blaster'};save();try{history.replaceState(null,'',location.pathname)}catch(e){}if(!thumb)setThumb('right');results();if(to==='style')showStyle();else if(to==='card')showCard();else if(to==='tmk')startTM()}catch(e){toast('Those colours didn\'t come through. Play a round here instead!')}}
 if(h.startsWith('#c=')){try{const ids=decodeFriend('CW3:'+decodeURIComponent(h.slice(3)));showCard({ids,st:decodeFriend.st,tt:decodeFriend.tt})}catch(e){toast('That card link didn\'t work')}}}
+onHash();addEventListener('hashchange',onHash);
 }
 </script>
 </body>
