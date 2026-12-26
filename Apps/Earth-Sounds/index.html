@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Earth Sounds</title>
+<meta name="description" content="Every light is one earthquake. Press play and hear a real year of them as music.">
+<meta property="og:title" content="Earth Sounds"><meta property="og:description" content="Every light is one earthquake. Press play and hear a real year of them as music.">
+<meta property="og:image" content="https://pl123456789.github.io/pubpppp/Apps/Earth-Sounds/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://pl123456789.github.io/pubpppp/Apps/Earth-Sounds/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An interactive globe that plays a year of real earthquakes as music. Press play and each quake lights up where it happened and sounds a note: magnitude sets loudness and instrument, depth sets pitch. Assign any of 34 recorded real instruments to each quake size, with good matches listed first, or start from a ready-made group. Spin the globe, scrub the year, or jump to the largest quakes. Dark red globe with glowing dots; also a data sonification or seismic music box.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3d0c14;--sea:#1b0508;--land:#74252a;--ink:#fdeee2;--soft:#e3b7a8;--line:#6d2a30;--s:#ffd48a;--m:#ff6a4d;--d:#7fe6e2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:700;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:62ch}
+a{color:var(--s)}
+button{font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--soft)}
+:focus-visible{outline:3px solid var(--d);outline-offset:3px}
+#stage{display:grid;gap:12px;padding-block:20px 28px}
+#globe{display:block;width:100%;height:min(92vw,54svh);min-height:270px;touch-action:pan-y;cursor:grab}
+#now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;min-height:62px}
+#mag{font-size:46px;font-weight:700;line-height:1;min-width:1.6em;font-variant-numeric:tabular-nums}
+#mag:empty{display:none}#mag:empty+div{grid-column:1/-1}
+#place{font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sub,.row small{color:var(--soft);font-size:14px}
+#strip{display:block;width:100%;height:64px;touch-action:pan-y;cursor:ew-resize;border-radius:4px}
+#when{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:15px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;font-size:18px;min-height:54px;padding:0 26px;flex:1 1 150px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;padding:0 13px}
+.seg button[aria-pressed=true]{background:var(--line)}
+#mix h2{margin-bottom:14px}
+#sets{display:flex;flex-wrap:wrap;gap:8px}
+#sets button{padding:0 14px}
+#sets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#slots{display:grid;gap:0 40px;margin:14px 0}
+#slots label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:center;min-height:62px;border-bottom:1.5px solid var(--line);font-weight:500;line-height:1.25}
+#slots small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fdeee2' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;border:1.5px solid var(--line);border-radius:10px;min-height:46px;width:100%;padding:0 32px 0 12px;text-overflow:ellipsis}
+option,optgroup{background:#1b0508;color:#fdeee2}
+#note{color:var(--soft);font-size:15px;margin:0}
+section{border-top:1.5px solid var(--line);padding-block:36px}
+.cols{display:grid;gap:36px}
+.demo{display:grid;gap:4px;margin-top:14px}
+.demo button,#big button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1.5px solid var(--line);padding:10px 0;min-height:60px}
+.demo button:hover,#big button:hover{background:#4d131c}
+.demo i{border-radius:50%;justify-self:center;background:var(--c);width:var(--w);height:var(--w)}
+.row b{display:block;line-height:1.25}.row small{display:block}
+#big{columns:1}#big b.n{font-size:28px;font-variant-numeric:tabular-nums}
+footer{border-top:1.5px solid var(--line);padding-block:24px 48px;color:var(--soft);font-size:15px}
+@media(min-width:760px){#slots{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}#big{columns:2;column-gap:36px}#big button{break-inside:avoid}}
+@media(min-width:1000px){#stage{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 48px;min-height:min(760px,94svh);align-content:center}#globe{grid-column:1;grid-row:1/7;height:min(740px,88svh);align-self:center}h1,#now,#strip,#when,#ctl{grid-column:2}h1{align-self:end}}
+</style></head><body><main>
+<div id="stage">
+<h1>A year of earthquakes, played as music</h1>
+<canvas id="globe" role="img" aria-label="Globe with a light at every earthquake"></canvas>
+<div id="now"><div id="mag"></div><div><div id="place">Loading the year…</div><div id="sub"></div></div></div>
+<canvas id="strip" role="slider" tabindex="0" aria-label="Position in the year" aria-valuemin="0" aria-valuemax="365"></canvas>
+<div id="when"><b id="date"></b><span id="tally"></span></div>
+<div id="ctl"><button id="play" disabled>Play the year</button>
+<div class="seg" id="pace" role="group" aria-label="Length of the year"><button data-v="360">6 min</button><button data-v="720" aria-pressed="true">12 min</button><button data-v="1440">24 min</button></div></div>
+</div>
+<section id="mix"><h2>Choose the instruments</h2>
+<div id="sets" role="group" aria-label="Ready-made groups"></div>
+<div id="slots"></div><p id="note" role="status"></p></section>
+<section class="cols"><div><h2>Bigger quakes ring longer</h2><p>Each step up in magnitude releases about 32 times more energy. Tap to hear the instruments you picked.</p><div class="demo" id="dm"></div></div>
+<div><h2>Deeper quakes sound lower</h2><p>Latitude nudges the note up or down too, so aftershocks in one place repeat the same few notes.</p><div class="demo" id="dd"></div></div></section>
+<section><h2>The largest of the year</h2><p>Tap one to start the music just before it hits. The busiest day was 8 June, with 96 quakes, 84 of them in the Philippines after the magnitude 7.8 there.</p><div id="big"></div></section>
+<footer><p id="src"></p><p>Instruments: recordings of real players from the public domain <a href="https://github.com/sgossner/VCSL">VCSL</a> and <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> libraries by Versilian Studios.</p><p>Quakes keep their real order and are nudged to the nearest beat. When many land on one beat, the smallest stay silent but still light up. The chords underneath are composed, and change each week of the year. Drag the globe to turn it; tap a light to see what it was.</p></footer>
+</main>
+<script src="bank.js"></script><script src="audio.js"></script><script src="app.js"></script></body></html>
